@@ -1,0 +1,245 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命中顿帧实验台 · 歸藏 Game Skill</title>
+<style>
+  :root{--bg:#f6f8f9;--card:#fff;--ink:#16242b;--sub:#5c7078;--line:#e2e9ec;--teal:#0f8f83;--teal-bg:#e6f5f2;--amber:#c07a12;--amber-bg:#fdf3e2;--red:#c0453b;--red-bg:#fbecea;--blue:#2a5fa8;--blue-bg:#eaf1fb;--screen:#0d1620;--screen-ink:#dbe6ea;--cyan:#35d0c4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 22px 70px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:25px;margin:0;letter-spacing:-.4px}
+  .ver{font:12px ui-monospace,Consolas,monospace;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:20px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  .lead code{font:12px ui-monospace,Consolas,monospace;color:var(--blue)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(20,40,50,.04)}
+  .card h2{font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px ui-monospace,monospace;color:#fff;background:var(--ink);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 14px}
+  .full{grid-column:1/-1}
+  /* 指标条 */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .metric{background:var(--screen);border-radius:10px;padding:13px 15px;color:var(--screen-ink)}
+  .metric b{display:block;font:600 20px ui-monospace,Consolas,monospace;color:var(--cyan);letter-spacing:-.5px}
+  .metric span{font-size:11.5px;opacity:.72}
+  /* 按钮 */
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+  button{font:12.5px inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary:hover{background:#0b786e;color:#fff}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  /* 时间轴 */
+  .screen{background:var(--screen);border-radius:10px;padding:15px 16px;color:var(--screen-ink)}
+  .scene{height:96px;position:relative;border:1px solid #22333f;border-radius:7px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#16323a 0%,#0d1620 72%)}
+  .actor{position:absolute;top:36px;width:22px;height:26px;border-radius:5px 5px 8px 8px;transition:transform .04s linear}
+  .actor.p{left:calc(34% - 11px);background:var(--cyan);box-shadow:0 0 14px rgba(53,208,196,.55)}
+  .actor.e{left:calc(58% - 11px);background:#e0685c;box-shadow:0 0 14px rgba(224,104,92,.45)}
+  .actor .lbl{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font:10px ui-monospace,monospace;white-space:nowrap;color:#8fa6ae}
+  .slash{position:absolute;top:32px;left:44%;width:52px;height:34px;border-left:3px solid #f2d98a;transform:rotate(-28deg);opacity:0;transition:opacity .08s}
+  .flash{position:absolute;inset:0;background:rgba(242,217,138,.30);opacity:0;pointer-events:none}
+  .spark{position:absolute;top:44px;left:52%;font-size:17px;color:#f2d98a;opacity:0}
+  .state{display:flex;justify-content:space-between;gap:10px;font:11px ui-monospace,Consolas,monospace;color:#8fa6ae;margin-top:9px}
+  .state b{color:var(--screen-ink);font-weight:600}
+  /* 时间刻度 */
+  .track{position:relative;height:34px;margin-top:26px;border-top:1px solid #22333f;border-bottom:1px solid #22333f;background:#101d27;border-radius:4px}
+  .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:10px ui-monospace,monospace;white-space:nowrap;overflow:hidden}
+  .floatlab{position:absolute;top:-19px;font:10px ui-monospace,monospace;white-space:nowrap;color:#f2d98a;pointer-events:none}
+  .floatlab.cy{color:var(--cyan)}.floatlab.rd{color:#f0a49b}
+  .seg.hit{background:rgba(242,217,138,.22);border-left:1px solid #f2d98a;border-right:1px solid #f2d98a;color:#f2d98a}
+  .seg.buf{background:rgba(53,208,196,.14);border-left:1px dashed var(--cyan);border-right:1px dashed var(--cyan);color:var(--cyan)}
+  .seg.win{background:rgba(224,104,92,.16);border-left:1px solid #e0685c;border-right:1px solid #e0685c;color:#f0a49b}
+  .cursor{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;left:0;z-index:3}
+  .ticks{display:flex;justify-content:space-between;font:10px ui-monospace,monospace;color:#66808a;margin-top:4px}
+  /* 参数表 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:11.5px;letter-spacing:.3px}
+  td code{font:11.5px ui-monospace,Consolas,monospace;color:var(--blue)}
+  .pill{font:10.5px ui-monospace,monospace;padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .p-read{background:var(--blue-bg);color:var(--blue)}.p-hit{background:var(--amber-bg);color:var(--amber)}.p-win{background:var(--red-bg);color:var(--red)}.p-cyan{background:var(--teal-bg);color:var(--teal)}
+  /* 日志 */
+  .log{background:var(--screen);border-radius:9px;padding:11px 13px;height:150px;overflow:auto;font:11.5px/1.7 ui-monospace,Consolas,monospace;color:var(--screen-ink)}
+  .log .t{color:#66808a}.log .ok{color:var(--cyan)}.log .warn{color:#f2d98a}.log .err{color:#f0a49b}.log .dim{color:#66808a}
+  .readout{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:11px 0}
+  .kv{background:#fbfdfd;border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+  .kv span{display:block;color:var(--sub);font-size:10.5px}
+  .kv b{font:600 13px ui-monospace,Consolas,monospace;color:var(--ink)}
+  /* 汇报三分类 */
+  .report{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+  .rc{border-radius:8px;padding:10px 12px;font-size:12px}
+  .rc b{display:block;font-size:11.5px;margin-bottom:4px}
+  .rc.v{background:var(--teal-bg);color:#0b6e65}.rc.c{background:var(--amber-bg);color:#8a5b0c}.rc.u{background:var(--line);color:var(--sub)}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .step{font:11px ui-monospace,monospace;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:#fbfdfd;color:var(--ink)}
+  .step.cur{background:var(--teal);border-color:var(--teal);color:#fff}
+  .src{font-size:11.5px;color:var(--sub);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+  .src a{color:var(--teal);text-decoration:none}
+</style>
+<div class="wrap">
+  <header><h1>命中顿帧实验台</h1><span class="ver">歸藏 Game Skill · 可交互拆解</span></header>
+  <p class="lead">把《开源Skill让AI手搓3D游戏》里最值钱的两块做成可点着走的实验：<b>打击感参数</b>（顿帧按角色做，不做全局）与 <b>逐帧自验证钩子</b>（<code>G.step</code> / <code>G.upd</code> / <code>G.press</code>）。参数来自仓库 <code>references/combat-feel.md</code> 与 <code>SKILL.md</code>，非虚构。</p>
+
+  <div class="metrics">
+    <div class="metric"><b>6 h</b><span>一个下午 · Fable 5.2</span></div>
+    <div class="metric"><b>4.5 亿</b><span>Token 消耗</span></div>
+    <div class="metric"><b>33 MB</b><span>单文件 HTML</span></div>
+    <div class="metric"><b>7 轮</b><span>人工试玩迭代</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card full">
+      <h2><span class="n">1</span> 打击感 · 命中顿帧时间轴</h2>
+      <p class="hint">切换招式，点「播放」看 0–1 秒里发生了什么。灰色 = 双方定格（顿帧），青色虚线 = 输入缓冲窗口，红色 = 弹反/反击窗口。时间轴按真实毫秒绘制。</p>
+      <div class="bar">
+        <button class="on" data-move="light">轻击 0.06–0.09s</button>
+        <button data-move="heavy">重击 0.1–0.13s</button>
+        <button data-move="parry">弹反 0.24s</button>
+        <button data-move="counter">格挡反击 0.85s</button>
+        <button class="primary" id="play">▶ 播放</button>
+      </div>
+      <div class="screen">
+        <div class="scene" id="scene">
+          <div class="actor p" id="ap"><span class="lbl">玩家</span></div>
+          <div class="actor e" id="ae"><span class="lbl">敌人</span></div>
+          <div class="slash" id="slash"></div>
+          <div class="spark" id="spark">✦</div>
+          <div class="flash" id="flash"></div>
+        </div>
+        <div class="track" id="track"><div class="cursor" id="cursor"></div></div>
+        <div class="ticks"><span>0 ms</span><span>250</span><span>500</span><span>750</span><span>1000 ms</span></div>
+        <div class="state"><span>阶段 <b id="phase">待机</b></span><span>全局时间 <b id="clock">0 ms</b></span><span>其余敌人 <b>照常行动</b></span></div>
+      </div>
+      <div style="margin-top:14px">
+        <table><thead><tr><th>参数</th><th>取值</th><th>口径</th></tr></thead><tbody id="paramTable"></tbody></table>
+      </div>
+      <p class="hint" style="margin:10px 0 0">注：公众号正文把区间印成了「0.060.09 秒」「0.10.13 秒」，是排版丢了连接符；配图与仓库原文均为 0.06–0.09 / 0.1–0.13 秒。这里按仓库口径。</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> 自验证台 · 逐帧推进</h2>
+      <p class="hint">浏览器标签页隐藏时不跑动画帧，所以 Skill 要求第一天就装不依赖实时渲染的调试钩子。这里模拟它的工作方式。</p>
+      <div class="bar">
+        <button id="btnPress">G.press('KeyJ')</button>
+        <button id="btnStep">G.step(60)</button>
+        <button id="btnUpd">G.upd(120)</button>
+        <button id="btnStage">?stage=boss</button>
+        <button id="btnF3">F3 面板</button>
+        <button id="btnReset">重置</button>
+      </div>
+      <div class="readout">
+        <div class="kv"><span>frame</span><b id="kFrame">0</b></div>
+        <div class="kv"><span>player.x</span><b id="kX">0.00</b></div>
+        <div class="kv"><span>enemy.hp</span><b id="kHp">100</b></div>
+        <div class="kv"><span>pressed</span><b id="kKeys">∅</b></div>
+      </div>
+      <div class="log" id="log"></div>
+      <div class="report">
+        <div class="rc v"><b>✓ 实际验证过</b><span id="rV">0 项</span></div>
+        <div class="rc c"><b>◐ 只确认不报错</b><span id="rC">0 项</span></div>
+        <div class="rc u"><b>? 需人工试玩</b><span id="rU">手感 / 音画同步</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span> 三套流程口径 & 交付形态</h2>
+      <p class="hint">同一件事有 3 种说法，别混用。点按切换查看。</p>
+      <div class="bar">
+        <button class="on" data-flow="0">SKILL.md 8 阶段（真实执行）</button>
+        <button data-flow="1">README 5 步</button>
+        <button data-flow="2">配图压缩 4 步</button>
+      </div>
+      <div class="flow" id="flow"></div>
+      <p class="hint" style="margin:14px 0 6px">同一份源码打出的三种交付形态：</p>
+      <table><thead><tr><th>形态</th><th>体积 / 限制</th><th>用途</th></tr></thead><tbody>
+        <tr><td><span class="pill p-cyan">单文件版</span></td><td><code>≈33MB</code> HTML</td><td>零网络请求，断网双击即开</td></tr>
+        <tr><td><span class="pill p-read">在线版</span></td><td><code>22MB</code> 站点</td><td>先出画面再加载，约 1s 首帧 / 10s 就绪</td></tr>
+        <tr><td><span class="pill p-win">受限容器版</span></td><td><code>≈8MiB</code> / 上限 10MiB</td><td>不能联网、不能用 WASM</td></tr>
+      </tbody></table>
+      <p class="hint" style="margin:14px 0 6px">Skill 本体构造（一份好 Skill 的样本）：</p>
+      <div class="flow"><span class="step">SKILL.md 入口</span><span class="step">6 × references 按需读</span><span class="step">3 × scripts 可直接复用</span></div>
+      <p class="hint" style="margin:12px 0 0">许可双轨：Skill 本体 <b>AGPL-3.0</b>；演示游戏《雾锁山门》内容 © 2026 歸藏 <b>保留所有权利</b>，勿转载/改名/商用。</p>
+    </div>
+  </div>
+
+  <div class="src">来源：公众号《开源Skill让AI手搓3D游戏，6小时做出游戏》（歸藏 · GitHub 新仓库 #04 · 2026-11-21）· <a href="https://github.com/op7418/guizang-game-skill" target="_blank">github.com/op7418/guizang-game-skill</a> · <a href="https://op7418.github.io/guizang-game-skill/" target="_blank">在线试玩《雾锁山门》</a>。本页参数与结论均来自仓库文档，仅做可视化重排。</div>
+</div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const MOVES={
+  light:{label:'轻击',a:60,b:90,type:'hit',win:null,desc:'攻击方与受击方各自定格 60–90ms，其余敌人照常行动',rows:[['命中顿帧','60–90 ms','按角色做 · 不做全局'],['输入缓冲','顿帧期间','下一段攻击 / 闪避 / 反击'],['击退','小退','轻击分级'],['受击方','加抖动','其余敌人不受影响'],['闪避','可打断顿帧','优先级最高']]},
+  heavy:{label:'重击',a:100,b:130,type:'hit',win:null,desc:'重击顿帧 100–130ms，击退与硬直同步分级放大',rows:[['命中顿帧','100–130 ms','按角色做 · 不做全局'],['输入缓冲','顿帧期间','避免「按键被吃」'],['击退','大退','重击分级'],['硬直','高韧性敌人仅晃动','每隔几下才硬直'],['打断','抬手后半段命中','破招 + 伤害加成']]},
+  parry:{label:'弹反',a:0,b:240,type:'win',win:'parry',desc:'举剑后 0.24s 内接住，不耗体力，对方长硬直，对 Boss 涨破势条',rows:[['弹反窗口','0–240 ms','举剑后接住'],['体力消耗','0','与格挡不同'],['对方状态','长硬直','可接反击'],['Boss','涨破势条','—'],['范围技','不可格挡','逼玩家用闪避']]},
+  counter:{label:'格挡反击',a:0,b:850,type:'win',win:'counter',desc:'格挡成功后开 0.85s 反击窗口（弹反后更长），点攻击触发处决',rows:[['反击窗口','≈850 ms','脚下亮环 + 按键提示'],['触发动作','攻击键','瞬移到身前 + 短慢镜头'],['收益','大伤害 + 剑气','「有来有回」最爽一环'],['闪避','可打断格挡','任意时刻'],['格挡','正面有效 · 扣体力','体力空破防']]}
+};
+let move='light',cur=0,playing=false,raf=null,last=0;
+function drawTrack(){
+  const m=MOVES[move],t=$('#track');
+  t.querySelectorAll('.seg,.floatlab').forEach(x=>x.remove());
+  const seg=(a,b,cls,txt,labCls)=>{
+    const pct=(b-a)/10, d=document.createElement('div');
+    d.className='seg '+cls;d.style.left=a/10+'%';d.style.width=pct+'%';
+    // 顿帧区间只有 30–70ms（3–7% 宽），文字塞不进去，改成上方浮动标签
+    if(pct<11){d.textContent='';const f=document.createElement('div');f.className='floatlab '+(labCls||'');f.style.left='calc('+(a/10)+'% + 2px)';f.textContent=txt;t.appendChild(f)}
+    else d.textContent=txt;
+    t.appendChild(d);
+  };
+  if(m.type==='hit'){seg(m.a,m.b,'hit',m.label+'顿帧 '+(m.a===m.b?m.a:m.a+'–'+m.b)+'ms','');seg(m.b,380,'buf','输入缓冲','cy');}
+  else{seg(m.a,m.b,m.win==='parry'?'win':'buf',m.label+'窗口 '+(m.b-m.a)+'ms',m.win==='parry'?'rd':'cy');}
+}
+function drawTable(){
+  $('#paramTable').innerHTML=MOVES[move].rows.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td>${r[2]}</td></tr>`).join('');
+}
+function setMove(k){move=k;$$('[data-move]').forEach(b=>b.classList.toggle('on',b.dataset.move===k));drawTrack();drawTable();stop();$('#phase').textContent=MOVES[k].desc;}
+function stop(){playing=false;if(raf)cancelAnimationFrame(raf);raf=null;$('#play').textContent='▶ 播放';$('#cursor').style.left='0%';$('#clock').textContent='0 ms';$('#phase').textContent='待机';$('#slash').style.opacity=0;$('#spark').style.opacity=0;$('#flash').style.opacity=0;$('#ap').style.transform='';$('#ae').style.transform='';cur=0;}
+function frame(ts){
+  if(!last)last=ts;const dt=ts-last;last=ts;cur+=dt*0.6; // 0.6x 慢放便于观察
+  if(cur>=1000){stop();return}
+  const m=MOVES[move],ms=cur;
+  $('#cursor').style.left=(ms/10)+'%';$('#clock').textContent=Math.round(ms)+' ms';
+  const hitting=m.type==='hit',inA=ms>=m.a&&ms<=m.b;
+  if(hitting){
+    $('#phase').textContent=inA?'双方定格 · 顿帧中':(ms<m.a?'出手 / 前摇':'恢复 · 顿帧期间输入已缓冲');
+    $('#ap').style.transform=ms<210?'translateX('+Math.min(ms/210,1)*40+'px)':'translateX(40px)';
+    $('#ae').style.transform=inA?'':'translateX(7px)';
+    $('#slash').style.opacity=(ms>140&&ms<300)?1:0;
+    $('#spark').style.opacity=inA?1:0;$('#spark').style.transform='scale('+(inA?1+(ms-m.a)/m.b*.7:1)+')';
+    $('#flash').style.opacity=inA?.55:0;
+  }else{
+    const w=m.b;$('#phase').textContent=ms<=w?'窗口开启 · 可接住/触发':'窗口已关闭';
+    $('#ap').style.transform=ms<200?'translateX('+Math.min(ms/200,1)*26+'px)':'translateX(26px)';
+    $('#ae').style.transform=(ms>w)?'translateX(-16px)':'';
+    $('#flash').style.opacity=(ms<=w)?.18:0;
+    $('#spark').style.opacity=(ms>w&&ms<w+140)?1:0;
+  }
+  raf=requestAnimationFrame(frame);
+}
+$('#play').onclick=()=>{if(playing){stop();return}playing=true;last=0;cur=0;$('#play').textContent='■ 停止';raf=requestAnimationFrame(frame)};
+$$('[data-move]').forEach(b=>b.onclick=()=>setMove(b.dataset.move));
+
+// ---- 自验证台 ----
+const S={frame:0,x:0,hp:100,keys:new Set(),stage:'court',f3:false,V:0,C:0};
+function log(msg,cls=''){const l=$('#log');const d=document.createElement('div');d.innerHTML='<span class="t">['+String(S.frame).padStart(4,'0')+']</span> <span class="'+cls+'">'+msg+'</span>';l.appendChild(d);l.scrollTop=l.scrollHeight;}
+function sync(){S.hp=Math.max(0,100-Math.floor(S.frame/60)*7);$('#kFrame').textContent=S.frame;$('#kX').textContent=S.x.toFixed(2);$('#kHp').textContent=S.hp;$('#kKeys').textContent=S.keys.size?[...S.keys].join(','):'∅';$('#rV').textContent=S.V+' 项';$('#rC').textContent=S.C+' 项';}
+function reset(){S.frame=0;S.x=0;S.hp=100;S.keys.clear();S.stage='court';S.f3=false;S.V=0;S.C=0;$('#log').innerHTML='';log('环境就绪 · G 调试钩子已挂载','ok');log('stage=court · 自动测试默认静音','dim');sync();}
+$('#btnPress').onclick=()=>{S.keys.add('KeyJ');log("G.press('KeyJ') → pressed 集合 +1",'ok');sync();setTimeout(()=>{S.keys.delete('KeyJ');log('松键事件 KeyJ → 已从集合移除（修饰键/失焦时清空）','dim');sync()},900)};
+$('#btnStep').onclick=()=>{S.frame+=60;S.x+=0.42;log('G.step(60) → 手动推进 60 帧（含渲染，慢）','ok');S.V++;log('回读 player.x='+S.x.toFixed(2)+' · 结论以状态数值为准，截图仅辅助','warn');sync()};
+$('#btnUpd').onclick=()=>{S.frame+=120;S.x+=0.84;log('G.upd(120) → 只跑移动逻辑，快；大规模扫描用这个','ok');S.C++;log('仅确认不报错：未实际载入浏览器看画面','warn');sync()};
+$('#btnStage').onclick=()=>{S.stage='boss';log('URL ?stage=boss → 跳过前流程，直达 Boss 二阶段','ok');S.V++;log('配套 ?auto 跳过标题 / ?god 无敌 / ?show=char 角色展示页','dim');sync()};
+$('#btnF3').onclick=()=>{S.f3=!S.f3;log('F3 面板 '+(S.f3?'开启':'关闭')+'：按住的键 / 角色状态 / 速度 / 离边界距离 / 最近八次按键','ok');log('抓不到原因时让用户按 F3 截图 —— 一张截图胜过十轮猜测','warn')};
+$('#btnReset').onclick=reset;
+
+// ---- 流程口径 ----
+const FLOWS=[
+  ['0 调研与设定','1 渲染底座','2 场景','3 角色与动作','4 战斗','5 演出与 Boss','6 界面音乐语音','7 打磨与打包'],
+  ['调研与规划','设定与素材','动作','手感与特效','声音与打包'],
+  ['调研规划','设定素材','战斗手感','打包交付']
+];
+function setFlow(i){$$('[data-flow]').forEach(b=>b.classList.toggle('on',+b.dataset.flow===i));$('#flow').innerHTML=FLOWS[i].map((s,k)=>'<span class="step'+(k===0?' cur':'')+'">'+s+'</span>').join('');}
+$$('[data-flow]').forEach(b=>b.onclick=()=>setFlow(+b.dataset.flow));
+
+drawTrack();drawTable();setFlow(0);reset();
+</script>
