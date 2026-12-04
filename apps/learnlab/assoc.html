@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关联学习工作台 · 行书 & 英语单词</title>
+<style>
+  :root{
+    --bg:#faf8f3; --card:#fff; --ink:#2b2b2b; --sub:#6b6b6b;
+    --line:#e7e2d6; --accent:#2f6b52; --accent2:#b8860b; --accent3:#3a5a8c;
+    --shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding:24px}
+  .wrap{max-width:1100px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  h1{font-size:26px;color:var(--accent);letter-spacing:1px}
+  .subtitle{color:var(--sub);font-size:14px;margin-top:6px}
+  .tabs{display:flex;gap:10px;justify-content:center;margin:22px 0}
+  .tab{padding:10px 26px;border:1px solid var(--line);background:var(--card);border-radius:30px;cursor:pointer;font-size:15px;transition:.2s;color:var(--sub)}
+  .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .view{display:none}
+  .view.active{display:block}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:18px;box-shadow:var(--shadow);font-size:14px;color:var(--sub)}
+  .intro b{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .node{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+  .node-head{padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:.2s}
+  .node-head:hover{background:#f7f4ec}
+  .node-key{font-size:18px;font-weight:700;color:var(--accent)}
+  .px .node-key{color:var(--accent2)}
+  .node-meta{font-size:12px;color:var(--sub)}
+  .arrow{color:var(--sub);transition:.2s}
+  .node.open .arrow{transform:rotate(90deg)}
+  .node-body{display:none;padding:0 18px 16px;border-top:1px dashed var(--line)}
+  .node.open .node-body{display:block}
+  .meaning{font-size:13px;color:var(--accent3);margin:12px 0 6px;font-weight:600}
+  .px .meaning{color:var(--accent2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .chip{background:#eef3ef;border:1px solid #d5e2d9;color:#2b2b2b;padding:5px 11px;border-radius:16px;font-size:14px;cursor:pointer;transition:.15s}
+  .px .chip{background:#faf4e4;border-color:#ecdcb0}
+  .chip:hover{transform:translateY(-2px)}
+  .chip.got{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .px .chip.got{background:var(--accent2);border-color:var(--accent2)}
+  .tip{font-size:12px;color:var(--sub);margin-top:8px}
+  .addrow{margin-top:10px;display:flex;gap:6px}
+  .addrow input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff;color:var(--ink)}
+  .addrow button{padding:7px 12px;border:0;background:var(--accent);color:#fff;border-radius:8px;cursor:pointer;font-size:13px}
+  .px .addrow button{background:var(--accent2)}
+  .toolbar{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .btn{padding:9px 18px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;font-size:14px;color:var(--ink)}
+  .btn:hover{border-color:var(--accent)}
+  .progress{text-align:center;color:var(--sub);font-size:13px;margin-top:14px}
+  .footer{text-align:center;color:#999;font-size:12px;margin-top:30px}
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>关联学习工作台</h1>
+    <div class="subtitle">行书 · 英语单词 —— 把孤立的点，连成网</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-v="px">✍️ 行书 · 偏旁关联</div>
+    <div class="tab" data-v="en">🔤 英语 · 词根词族</div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#2f6b52"></i>点一下词条 = 标记"我会了"</span>
+    <span><i class="dot" style="background:#b8860b"></i>行书偏旁</span>
+    <span><i class="dot" style="background:#3a5a8c"></i>词义/词族</span>
+    <span>进度自动存本机</span>
+  </div>
+
+  <!-- 行书 -->
+  <div class="view active px" id="v-px">
+    <div class="intro">每个<b>偏旁</b>是一把钥匙——练透一个，一整类字都会写。点开偏旁看例字串，逐个点词条标记掌握，也能自己补例字。写法要点来自吴玉生行楷体系。</div>
+    <div class="grid" id="px-grid"></div>
+  </div>
+
+  <!-- 英语 -->
+  <div class="view" id="v-en">
+    <div class="intro">每个<b>词根</b>是一个家族的姓——spect=看，记一个根带出一串词。点开看词族，逐个标记掌握，也能补自己的词。配合朱伟「词根词缀大串讲」和墨墨使用。</div>
+    <div class="grid" id="en-grid"></div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="expandAll(true)">全部展开</button>
+    <button class="btn" onclick="expandAll(false)">全部收起</button>
+    <button class="btn" onclick="resetGot()">清空掌握标记</button>
+  </div>
+  <div class="progress" id="prog"></div>
+  <div class="footer">数据存于浏览器 localStorage · 方案见同目录 00/01/02 三份 md</div>
+</div>
+
+<script>
+const PX = [
+  {k:'氵 三点水', m:'三点连成一竖带两点，一笔写成', words:['河','海','没','法','流','清','治']},
+  {k:'亻 单人旁', m:'撇长竖灵，撇竖连带', words:['他','你','们','作','的','但','体']},
+  {k:'扌 提手旁', m:'横短竖挺，提笔上挑', words:['打','把','提','推','找','持','指']},
+  {k:'讠 言字旁', m:'写成 Z 形，点与横折提连写', words:['说','话','认','让','请','语','读']},
+  {k:'木 木字旁', m:'横竖连、撇折提', words:['林','相','机','样','校','根','树']},
+  {k:'忄 竖心旁', m:'竖带两点，点画呼应', words:['情','快','怕','懂','慢','性','恢']},
+  {k:'纟 绞丝旁', m:'两折连写带提', words:['红','纸','给','级','线','织','续']},
+  {k:'艹 草字头', m:'两短提连写', words:['花','草','要','药','菜','茶','节']},
+  {k:'辶 走之底', m:'一波三折，托住上部', words:['这','边','过','道','近','进','远']},
+  {k:'心 心字底', m:'卧钩带点', words:['想','念','意','感','志','思','急']},
+  {k:'口', m:'竖横折连写，扁方', words:['和','叫','听','吗','吃','名','后']},
+  {k:'高频字', m:'占日常书写大头，优先练顺', words:['的','我','不','是','在','有','了']},
+];
+
+const EN = [
+  {k:'spect', m:'看', words:['inspect 检查','respect 尊敬','prospect 前景','retrospect 回顾','spectacle 景象']},
+  {k:'duce/duct', m:'引导', words:['produce 生产','introduce 介绍','conduct 实施','educate 教育','reduce 减少']},
+  {k:'port', m:'搬运', words:['import 进口','export 出口','transport 运输','support 支持','report 报告']},
+  {k:'ject', m:'投掷', words:['reject 拒绝','inject 注射','project 项目','subject 使服从','objective 客观的']},
+  {k:'ceive/cept', m:'拿取', words:['receive 收到','accept 接受','conceive 构想','deceive 欺骗','except 除了']},
+  {k:'mit/miss', m:'发送', words:['submit 提交','transmit 传送','mission 任务','admit 承认','commit 承诺']},
+  {k:'form', m:'形状', words:['reform 改革','transform 转变','inform 通知','uniform 统一','perform 执行']},
+  {k:'pos/pon', m:'放置', words:['position 位置','compose 组成','propose 提议','deposit 存放','postpone 推迟']},
+  {k:'重要义群', m:'近义词，注意程度差异', words:['significant','crucial','vital','essential','prominent']},
+  {k:'观点义群', m:'表达观点的动词', words:['argue','claim','maintain','contend','assert']},
+  {k:'熟词僻义', m:'认识但常考别的义', words:['address 处理','book 预订','subject 使服从','check 遏制','compound 加剧']},
+  {k:'近义辨析', m:'完形考点，成组辨析', words:['rise/arise/raise','adapt/adopt','affect/effect','ensure/assure']},
+];
+
+const KEY='assoc-learn-v1';
+const KEY2='assoc-learn-custom-v1';
+let got = JSON.parse(localStorage.getItem(KEY)||'{}');
+let custom = JSON.parse(localStorage.getItem(KEY2)||'{}');
+// 恢复用户自己补的词条
+Object.keys(custom).forEach(key=>{
+  const [type,idx]=key.split('-');
+  const i=parseInt(idx);
+  const data=type==='px'?PX:EN;
+  if(data[i]) custom[key].forEach(w=>{if(!data[i].words.includes(w))data[i].words.push(w)});
+});
+function save(){localStorage.setItem(KEY,JSON.stringify(got));localStorage.setItem(KEY2,JSON.stringify(custom));renderProg()}
+function gid(type,idx,wi){return type+'-'+idx+'-'+wi}
+
+function render(type,data,gridId){
+  const g=document.getElementById(gridId);
+  g.innerHTML=data.map((n,i)=>`
+    <div class="node" id="${type}-node-${i}">
+      <div class="node-head" onclick="document.getElementById('${type}-node-${i}').classList.toggle('open')">
+        <div><div class="node-key">${n.k}</div><div class="node-meta">${n.m}</div></div>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="node-body">
+        <div class="meaning">${type==='px'?'例字串（点标记会写）':'词族（点标记记住）'}</div>
+        <div class="chips">${n.words.map((w,wi)=>`<span class="chip ${got[gid(type,i,wi)]?'got':''}" onclick="toggle('${gid(type,i,wi)}',this)">${w}</span>`).join('')}</div>
+        <div class="addrow"><input placeholder="补一个${type==='px'?'例字':'单词'}" id="in-${type}-${i}"><button onclick="addWord('${type}',${i})">+</button></div>
+        <div class="tip" id="tip-${type}-${i}"></div>
+      </div>
+    </div>`).join('');
+}
+
+function toggle(id,el){got[id]=!got[id];el.classList.toggle('got',got[id]);save()}
+function addWord(type,i){
+  const inp=document.getElementById(`in-${type}-${i}`);
+  const w=inp.value.trim();if(!w)return;
+  const data=type==='px'?PX:EN;
+  data[i].words.push(w);
+  const key=type+'-'+i;
+  if(!custom[key])custom[key]=[];
+  custom[key].push(w);
+  render(type,data,type==='px'?'px-grid':'en-grid');
+  document.getElementById(`${type}-node-${i}`).classList.add('open');
+  save();
+}
+function expandAll(open){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('open',open))}
+function resetGot(){if(confirm('清空所有掌握标记？（自己补的词条保留）')){got={};save();render('px',PX,'px-grid');render('en',EN,'en-grid')}}
+function renderProg(){
+  const total=Object.keys(got).filter(k=>got[k]).length;
+  document.getElementById('prog').textContent=`已标记掌握 ${total} 个 · 共 ${PX.reduce((a,n)=>a+n.words.length,0)+EN.reduce((a,n)=>a+n.words.length,0)} 个词条（含你补的）`;
+}
+
+function activateTab(v){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='v-'+v));
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>activateTab(t.dataset.v)));
+
+render('px',PX,'px-grid');
+render('en',EN,'en-grid');
+renderProg();
+// 支持统一入口用 ?tab=px|en 直接定位
+const initTab=new URLSearchParams(location.search).get('tab');
+if(initTab==='px'||initTab==='en')activateTab(initTab);
+</script>
+</body>
+</html>

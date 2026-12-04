@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习中心 · 考研 / 行书 / 英语单词</title>
+<style>
+  :root{
+    --cream:#F7F4EC; --paper:#FFFDF8; --ink:#243A34; --gold:#B68E3C;
+    --line:#E4DDCC; --muted:#8B9189; --ok:#3F8A6E; --blue:#3E6E8E;
+    --shadow:0 6px 24px rgba(60,50,30,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;display:flex;flex-direction:column}
+
+  header{background:var(--ink);color:#fff;padding:20px 32px 18px;flex:none}
+  .head-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:700;letter-spacing:.5px}
+  header .badge{font-size:11px;background:var(--gold);color:#fff;padding:3px 10px;border-radius:20px;letter-spacing:1px}
+  header p{color:#BFC9C2;font-size:12px;margin-top:6px}
+
+  .tabs{display:flex;gap:10px;padding:16px 32px 0;background:var(--paper);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+  .tab{display:flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:#f6f2e9;color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;transition:.2s;user-select:none}
+  .tab .ic{font-size:18px;line-height:1}
+  .tab small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px}
+  .tab:hover{color:var(--ink);transform:translateY(-1px)}
+  .tab.on{background:var(--cream);color:var(--ink);border-color:var(--line);border-bottom-color:var(--cream);margin-bottom:-1px}
+  .tab.on .ic{filter:none}
+  .tab.on small{color:var(--gold)}
+
+  .stage{flex:1;position:relative;min-height:0;background:var(--cream)}
+  .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+  .stage iframe.on{display:block}
+
+  .fillbar{display:flex;align-items:center;gap:8px;padding:8px 32px;background:var(--paper);border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex:none}
+  .fillbar a{color:var(--blue);text-decoration:none;margin-left:auto}
+  .fillbar a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-top">
+    <h1>学习中心</h1>
+    <span class="badge">STUDY HUB</span>
+  </div>
+  <p>考研复习 · 行书关联 · 英语词根——三个工作台一个入口，进度各自自动存在本机。</p>
+</header>
+
+<nav class="tabs">
+  <div class="tab on" data-t="kaoyan">
+    <span class="ic">📚</span>
+    <span>考研复习<small>浙大347 · 89个考点自测</small></span>
+  </div>
+  <div class="tab" data-t="px">
+    <span class="ic">✍️</span>
+    <span>行书关联<small>偏旁带字 · 连笔成网</small></span>
+  </div>
+  <div class="tab" data-t="en">
+    <span class="ic">🔤</span>
+    <span>英语词根<small>词族语义 · 熟词僻义</small></span>
+  </div>
+</nav>
+
+<div class="stage">
+  <iframe class="on" id="f-kaoyan" src="kaoyan.html" title="考研复习工作台"></iframe>
+  <iframe id="f-px" src="assoc.html?tab=px" title="行书关联工作台"></iframe>
+  <iframe id="f-en" src="assoc.html?tab=en" title="英语词根工作台"></iframe>
+</div>
+
+<div class="fillbar">
+  <span>提示：三个工作台的记忆进度分别保存在当前浏览器，换设备不会同步。</span>
+  <a href="kaoyan.html" target="_blank" rel="noopener">↗ 单独打开考研工作台</a>
+</div>
+
+<script>
+const FRAMES=['kaoyan','px','en'];
+function show(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  FRAMES.forEach(k=>document.getElementById('f-'+k).classList.toggle('on',k===t));
+}
+document.querySelectorAll('.tab').forEach(x=>x.addEventListener('click',()=>show(x.dataset.t)));
+// 支持 ?view=px|en|kaoyan 直接定位：iframe 内读父页面地址栏参数，单独打开时读自身
+let v=new URLSearchParams(location.search).get('view');
+try{const ps=new URLSearchParams(window.parent.location.search).get('view');if(ps)v=ps}catch(e){}
+if(FRAMES.includes(v))show(v);
+</script>
+</body>
+</html>

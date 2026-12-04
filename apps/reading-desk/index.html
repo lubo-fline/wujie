@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>路小垚 · 读书内容工作台</title>
+<style>
+:root{
+  --paper:#f6f1e7; --paper-2:#fffdf8; --paper-3:#efe8da;
+  --ink:#2c2a26; --ink-2:#5b5750; --ink-3:#9a9284;
+  --line:#e2d9c8; --line-2:#cfc3ad;
+  --cinnabar:#b9402f; --cinnabar-soft:#f6e6e1;
+  --moss:#55705e; --moss-soft:#e7eee6;
+  --gold:#a8802f; --gold-soft:#f5ecd8;
+  --blue:#4a6580; --blue-soft:#e5ecf2;
+  --serif:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  --shadow:0 2px 14px rgba(80,60,30,.07); --shadow-lg:0 12px 40px rgba(60,45,25,.16);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(circle at 12% 8%,rgba(185,64,47,.045),transparent 32%),
+                   radial-gradient(circle at 88% 92%,rgba(85,112,94,.05),transparent 30%);
+  min-height:100vh;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:9px;border:2px solid var(--paper)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 布局 */
+.app{display:flex;min-height:100vh}
+.side{width:216px;flex:0 0 216px;background:var(--paper-2);border-right:1px solid var(--line);
+  padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:5}
+.brand{padding:0 8px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand .seal{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
+  background:var(--cinnabar);color:#fff;border-radius:6px;font-family:var(--serif);font-size:20px;
+  box-shadow:0 3px 10px rgba(185,64,47,.3);margin-bottom:12px;transform:rotate(-3deg)}
+.brand h1{font-family:var(--serif);font-size:19px;letter-spacing:1px;font-weight:700}
+.brand p{font-size:11px;color:var(--ink-3);margin-top:3px;letter-spacing:.5px}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1}
+.nav button{display:flex;align-items:center;gap:11px;padding:11px 13px;border:none;background:transparent;
+  border-radius:9px;color:var(--ink-2);text-align:left;width:100%;transition:.15s;font-size:14px}
+.nav button:hover{background:var(--paper-3);color:var(--ink)}
+.nav button.on{background:var(--ink);color:var(--paper-2);font-weight:600}
+.nav button .ic{font-size:16px;width:20px;text-align:center}
+.nav button .badge{margin-left:auto;font-size:10px;background:var(--cinnabar);color:#fff;
+  padding:1px 7px;border-radius:20px;min-width:20px;text-align:center}
+.nav button.on .badge{background:var(--paper-2);color:var(--ink)}
+.side-foot{border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--ink-3);line-height:1.7}
+.side-foot b{color:var(--moss)}
+
+.main{flex:1;min-width:0;padding:30px 38px 60px;max-width:1240px;margin:0 auto;width:100%}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vhead{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.vhead .kick{font-size:11px;letter-spacing:3px;color:var(--cinnabar);font-weight:700;text-transform:uppercase}
+.vhead h2{font-family:var(--serif);font-size:29px;letter-spacing:1px;margin:5px 0 7px}
+.vhead .sub{color:var(--ink-2);font-size:13.5px;max-width:720px}
+.redline{display:inline-flex;align-items:center;gap:7px;background:var(--gold-soft);border:1px solid #e8d6ab;
+  color:#7a5c1e;padding:6px 12px;border-radius:8px;font-size:12px;margin-top:10px}
+
+/* 通用 */
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{border:1px solid var(--line-2);background:var(--paper-2);padding:8px 15px;border-radius:8px;
+  color:var(--ink);transition:.15s;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--ink-3);background:var(--paper-3)}
+.btn.primary{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+.btn.primary:hover{background:#1a1815}
+.btn.cinnabar{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.btn.cinnabar:hover{background:#a23425}
+.btn.moss{background:var(--moss);color:#fff;border-color:var(--moss)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-3)}
+.btn.ghost:hover{background:var(--paper-3);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.inp,.ta,.sel{width:100%;border:1px solid var(--line-2);background:var(--paper-2);border-radius:8px;
+  padding:10px 12px;outline:none;transition:.15s}
+.inp:focus,.ta:focus,.sel:focus{border-color:var(--cinnabar);box-shadow:0 0 0 3px var(--cinnabar-soft)}
+.ta{resize:vertical;min-height:80px;line-height:1.7}
+.lbl{display:block;font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+.field{margin-bottom:14px}
+.row{display:flex;gap:12px}
+.row>*{flex:1;min-width:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.t-moss{background:var(--moss-soft);color:var(--moss)}
+.t-cinnabar{background:var(--cinnabar-soft);color:var(--cinnabar)}
+.t-gold{background:var(--gold-soft);color:var(--gold)}
+.t-blue{background:var(--blue-soft);color:var(--blue)}
+.t-gray{background:#ece7dd;color:var(--ink-2)}
+.t-purple{background:#efe7f2;color:#84649b}
+.empty{color:var(--ink-3);text-align:center;padding:44px 20px;border:1px dashed var(--line-2);
+  border-radius:var(--r);font-size:13px}
+.tip-line{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin-top:6px}
+
+/* 概览 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{padding:18px 20px;position:relative;overflow:hidden}
+.stat .n{font-family:var(--serif);font-size:32px;font-weight:700;line-height:1}
+.stat .k{font-size:12px;color:var(--ink-2);margin-top:7px}
+.stat .deco{position:absolute;right:-6px;top:-10px;font-size:54px;opacity:.07;font-family:var(--serif)}
+.stat:nth-child(1) .deco{color:var(--cinnabar)} .stat:nth-child(2) .deco{color:var(--blue)}
+.stat:nth-child(3) .deco{color:var(--gold)} .stat:nth-child(4) .deco{color:var(--moss)}
+.panel{padding:22px 24px;margin-bottom:20px}
+.panel h3{font-family:var(--serif);font-size:17px;margin-bottom:4px}
+.panel .hint{font-size:12px;color:var(--ink-3);margin-bottom:16px}
+.flowitem{display:flex;align-items:center;gap:11px;padding:9px 0;font-size:13px}
+.flowitem .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.flowitem .bar{flex:1;height:7px;background:var(--paper-3);border-radius:7px;overflow:hidden}
+.flowitem .bar i{display:block;height:100%;border-radius:7px}
+.flowitem .num{width:24px;text-align:right;font-weight:700;font-family:var(--serif)}
+.weekbox{background:linear-gradient(135deg,var(--cinnabar-soft),transparent);border-left:3px solid var(--cinnabar)}
+.weekbox b{color:var(--cinnabar)}
+
+/* 书架 */
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.book{padding:0;overflow:hidden;cursor:pointer;transition:.18s}
+.book:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--line-2)}
+.book-top{display:flex;gap:14px;padding:18px}
+.book-cover{width:74px;height:104px;flex:0 0 74px;border-radius:4px;object-fit:cover;background:var(--paper-3);
+  border:1px solid var(--line);box-shadow:2px 3px 8px rgba(60,45,25,.15)}
+.book-cover.ph{display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:26px;color:var(--line-2)}
+.book-info{min-width:0;flex:1}
+.book-name{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.35;margin-bottom:4px}
+.book-author{font-size:11.5px;color:var(--ink-3);margin-bottom:9px}
+.book-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.book-prog{border-top:1px solid var(--line);padding:12px 18px;background:var(--paper-3)}
+.book-prog .pb{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:8px}
+.book-prog .pb i{display:block;height:100%;background:var(--moss);border-radius:6px}
+.prog-squares{display:flex;gap:5px;flex-wrap:wrap}
+.psq{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;background:var(--paper-2);border:1px solid var(--line-2);color:var(--ink-3)}
+.psq.done{background:var(--moss);color:#fff;border-color:var(--moss)}
+.psq.draft{background:var(--gold-soft);color:var(--gold);border-color:#e0c98f}
+
+/* 书详情 */
+.detail-head{display:flex;gap:20px;padding:22px;align-items:center;margin-bottom:20px}
+.detail-head .book-cover{width:92px;height:130px;flex-basis:92px}
+.detail-title{font-family:var(--serif);font-size:24px;font-weight:700}
+.style-chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-soft);color:var(--blue);
+  padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px}
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px}
+.post{padding:18px;transition:.15s}
+.post:hover{border-color:var(--line-2);box-shadow:var(--shadow-lg)}
+.post-kind{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.post-kind .kn{font-family:var(--serif);font-size:16px;font-weight:700}
+.post-title{font-size:13px;color:var(--ink-2);min-height:38px;line-height:1.5;margin-bottom:12px}
+.steps-mini{display:flex;gap:4px;margin-bottom:14px}
+.sm-step{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.sm-step.on{background:var(--moss)}
+.post-foot{display:flex;align-items:center;justify-content:space-between}
+.kind-ic{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:var(--paper-3)}
+
+/* 灵感墙 */
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.quick button{border:1px solid var(--line);background:var(--paper-2);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--ink-2)}
+.quick button:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.spark-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.spark{padding:18px 18px 14px;position:relative}
+.spark .qmark{font-family:var(--serif);font-size:38px;color:var(--cinnabar);opacity:.25;line-height:.8}
+.spark .txt{font-family:var(--serif);font-size:14px;line-height:1.8;margin:6px 0 14px;min-height:50px}
+.spark .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--ink-3)}
+.spark .acts{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+.spark .del{position:absolute;right:10px;top:8px}
+
+/* 流水线工作台（全屏模态） */
+.mask{position:fixed;inset:0;background:rgba(30,25,18,.55);backdrop-filter:blur(3px);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.sheet{background:var(--paper);border-radius:16px;box-shadow:var(--shadow-lg);width:min(1080px,100%);
+  height:min(94vh,940px);display:flex;flex-direction:column;border:1px solid var(--line-2);overflow:hidden}
+.sh-head{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  background:var(--paper-2);gap:14px}
+.sh-head .ht{font-family:var(--serif);font-size:18px;font-weight:700}
+.sh-head .hs{font-size:11px;color:var(--ink-3);margin-top:2px}
+.sh-body{flex:1;overflow:auto;display:flex;flex-direction:column}
+.sh-foot{padding:13px 24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+  background:var(--paper-2);gap:10px}
+.wiz-tabs{display:flex;gap:2px;padding:12px 24px;background:var(--paper-2);border-bottom:1px solid var(--line);overflow-x:auto}
+.wiz-tabs button{border:none;background:transparent;padding:8px 13px;border-radius:8px;font-size:12.5px;
+  color:var(--ink-3);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.wiz-tabs button .st{width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--ink-2);
+  font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.wiz-tabs button.on{background:var(--ink);color:var(--paper-2)}
+.wiz-tabs button.on .st{background:var(--cinnabar);color:#fff}
+.wiz-tabs button.done .st{background:var(--moss);color:#fff}
+.wiz-pane{display:none;padding:24px 28px;animation:fade .3s ease}
+.wiz-pane.on{display:block}
+.wiz-pane h4{font-family:var(--serif);font-size:18px;margin-bottom:5px}
+.wiz-pane .lead{font-size:12.5px;color:var(--ink-2);margin-bottom:18px;line-height:1.7}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}}
+
+/* 标题候选 */
+.title-opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;
+  padding:10px 12px;margin-bottom:9px;background:var(--paper-2)}
+.title-opt .no{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--gold-soft);color:var(--gold);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.title-opt input{border:none;background:transparent;flex:1;outline:none;font-family:var(--serif);font-size:14px}
+.title-opt.pick{border-color:var(--cinnabar);background:var(--cinnabar-soft)}
+.title-opt .pickbtn{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.title-opt.pick .pickbtn{color:var(--cinnabar);font-weight:700}
+
+/* 拍摄脚本 */
+.shoot-type{display:flex;gap:8px;margin-bottom:16px}
+.shoot-type button{padding:7px 18px;border:1px solid var(--line-2);background:var(--paper-2);border-radius:8px;font-size:13px}
+.shoot-type button.on{background:var(--moss);color:#fff;border-color:var(--moss)}
+.shot{border:1px solid var(--line);border-left:3px solid var(--moss);border-radius:9px;padding:13px 15px;margin-bottom:11px;background:var(--paper-2)}
+.shot .sh-t{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.shot .sh-n{width:22px;height:22px;border-radius:50%;background:var(--moss);color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.shot .sh-name{font-weight:700;font-size:13.5px;font-family:var(--serif)}
+.shot .sh-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px 14px;font-size:12px;color:var(--ink-2)}
+.shot .sh-grid b{color:var(--cinnabar);margin-right:5px}
+
+/* 封面 canvas */
+.cover-wrap{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+@media(max-width:820px){.cover-wrap{grid-template-columns:1fr}}
+#coverCanvas{width:340px;max-width:100%;border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--paper-3);aspect-ratio:3/4}
+.tpl-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.tpl-row button{border:1px solid var(--line-2);background:var(--paper-2);padding:6px 12px;border-radius:7px;font-size:12px}
+.tpl-row button.on{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.upload{border:2px dashed var(--line-2);border-radius:10px;padding:22px;text-align:center;color:var(--ink-3);
+  font-size:12.5px;cursor:pointer;background:var(--paper-2);margin-bottom:14px}
+.upload:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.upload b{display:block;color:var(--ink-2);font-size:13px;margin-bottom:3px}
+
+/* 正文 */
+.out-block{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;background:var(--paper-2)}
+.out-block .ob-l{font-size:11.5px;color:var(--cinnabar);font-weight:700;letter-spacing:.5px;margin-bottom:9px}
+.out-block textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:8px;padding:12px;
+  font-family:var(--serif);font-size:14px;line-height:1.9;resize:vertical;outline:none}
+.out-block textarea:focus{border-color:var(--cinnabar)}
+.mine-box{border:1px solid var(--line);border-radius:8px;padding:11px;background:var(--paper-3);font-size:12px;color:var(--ink-2)}
+
+/* 互动钩子 */
+.hook-list{display:flex;flex-direction:column;gap:9px}
+.hook{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:var(--paper-2);cursor:pointer}
+.hook.on{border-color:var(--moss);background:var(--moss-soft)}
+.hook input{margin-top:4px;accent-color:var(--moss)}
+.hook .hk-t{font-size:13px;font-weight:600}
+.hook .hk-d{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.hook .hk-k{font-size:10px;color:var(--gold);background:var(--gold-soft);padding:1px 7px;border-radius:10px;margin-left:auto;white-space:nowrap}
+
+/* 排期 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{text-align:center;font-size:11px;color:var(--ink-3);padding:6px 0;font-weight:600}
+.cal .cell{min-height:74px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--paper-2);cursor:pointer;font-size:12px}
+.cal .cell:hover{border-color:var(--cinnabar)}
+.cal .cell.pad{border:none;background:transparent;cursor:default}
+.cal .cell.today{border-color:var(--cinnabar);background:var(--cinnabar-soft)}
+.cal .cell .d{font-weight:600;margin-bottom:4px}
+.cal .chip{font-size:10px;background:var(--moss);color:#fff;border-radius:5px;padding:2px 5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 复盘表格 */
+.rtable{width:100%;border-collapse:collapse;font-size:12px}
+.rtable th{text-align:left;padding:9px 8px;border-bottom:2px solid var(--line);color:var(--ink-2);font-weight:600;font-size:11px;white-space:nowrap}
+.rtable td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.metric.good{color:var(--moss);font-weight:700} .metric.bad{color:var(--cinnabar)}
+.rule-item{display:flex;gap:9px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.rule-item .from{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+
+/* 风格库 */
+.style-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.stylecard{padding:20px 22px}
+.stylecard .sc-name{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:6px}
+.stylecard .sc-desc{font-size:12.5px;color:var(--ink-2);line-height:1.75}
+.stylecard .sc-ex{background:var(--paper-3);border-left:3px solid var(--moss);padding:10px 13px;
+  font-family:var(--serif);font-size:12px;color:var(--ink-2);margin:12px 0;line-height:1.7;border-radius:0 7px 7px 0}
+.stylecard .sc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.stylecard .sc-foot{display:flex;gap:8px;align-items:center}
+.swatches{display:flex;gap:5px;margin:10px 0}
+.swatches i{width:22px;height:22px;border-radius:6px;display:block;border:1px solid var(--line)}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--paper-2);padding:11px 22px;border-radius:30px;font-size:13px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:100;box-shadow:var(--shadow-lg)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="seal">垚</div>
+      <h1>读书工作台</h1>
+      <p>路小垚 · 一本一本书做出来</p>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="dash" class="on"><span class="ic">◫</span>概览</button>
+      <button data-v="books"><span class="ic">▤</span>我的书架<span class="badge" id="nav-books">0</span></button>
+      <button data-v="sparks"><span class="ic">✎</span>灵感池<span class="badge" id="nav-sparks">0</span></button>
+      <button data-v="plan"><span class="ic">▦</span>排期</button>
+      <button data-v="review"><span class="ic">◈</span>复盘</button>
+      <button data-v="styles"><span class="ic">❖</span>风格库</button>
+    </nav>
+    <div class="side-foot">
+      <b>全流程</b>：灵感→选题→标题→拍摄→封面→正文→互动→排期→复盘<br>
+      数据存本机浏览器，记得定期备份。
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 概览 -->
+    <section class="view on" id="v-dash">
+      <div class="vhead">
+        <div><div class="kick">Overview</div><h2>今天，从哪本书开始？</h2>
+          <p class="sub">一本书 = 一组笔记（新书装修 / 读书笔记 / 金句感受 / 纯金句），每篇都走一遍完整流水线。同一本书风格锁定，不同书可以不一样。</p>
+          <div class="redline">✦ 你提供真实（书、那句话、你的场景），工具负责把它做成能发的成品。</div>
+        </div>
+        <button class="btn cinnabar" data-go="books">＋ 新建一本书</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="card panel weekbox"><h3>本周主题</h3><p class="hint">按主题周聚焦一个关键词，比零散更新更容易被记住</p>
+        <div class="row" style="align-items:center"><input class="inp" id="weekKeyword" placeholder="例：治愈系书单周">
+          <button class="btn primary" id="saveWeek" style="flex:0 0 auto">保存</button></div>
+        <div class="tip-line" id="weekTip"></div>
+      </div>
+      <div class="card panel"><h3>流水线进度</h3><p class="hint">所有笔记按当前阶段汇总</p><div id="flow"></div></div>
+    </section>
+
+    <!-- 书架 -->
+    <section class="view" id="v-books">
+      <div class="vhead">
+        <div><div class="kick">Bookshelf</div><h2>我的书架</h2>
+          <p class="sub">每本书是一个项目。先定风格，再排笔记。点开一本书进入它的笔记矩阵。</p></div>
+        <div style="display:flex;gap:8px"><button class="btn" id="importBook">导入书单</button><button class="btn cinnabar" id="newBook">＋ 新建一本书</button></div>
+      </div>
+      <div class="books" id="bookList"></div>
+    </section>
+
+    <!-- 书详情 -->
+    <section class="view" id="v-detail">
+      <div class="vhead"><div><div class="kick">Book · 笔记矩阵</div><h2 id="detailTitle">—</h2>
+        <p class="sub" id="detailSub"></p></div>
+        <div style="display:flex;gap:8px"><button class="btn ghost" data-go="books">← 返回书架</button>
+          <button class="btn" id="editBook">编辑</button><button class="btn cinnabar" id="planPosts">⚡ 一键排笔记</button></div>
+      </div>
+      <div class="card detail-head" id="detailHead"></div>
+      <div class="posts-grid" id="postGrid"></div>
+    </section>
+
+    <!-- 灵感池 -->
+    <section class="view" id="v-sparks">
+      <div class="vhead"><div><div class="kick">Inspiration</div><h2>灵感池</h2>
+        <p class="sub">读到的一句话、一个瞬间、一个问题，先扔进来。之后可以变成某一本书的笔记。</p></div></div>
+      <div class="card panel">
+        <div class="quick" id="quickType">
+          <button data-q="这本书里有一句话，让我停了很久">一句话触动</button>
+          <button data-q="为什么我越想读，越读不进去？">一个疑问</button>
+          <button data-q="读到这页，我想起自己…">一个场景</button>
+          <button data-q="topic">#读书笔记 收藏钩子</button>
+        </div>
+        <div class="row" style="margin-bottom:10px"><input class="inp" id="sparkBook" placeholder="关联书名（可留空）">
+          <select class="sel" id="sparkType" style="flex:0 0 130px"><option>金句</option><option>触动</option><option>问题</option><option>场景</option></select></div>
+        <textarea class="ta" id="sparkText" rows="2" placeholder="想到什么就写什么…"></textarea>
+        <button class="btn cinnabar" id="addSpark" style="margin-top:10px">＋ 记下灵感</button>
+      </div>
+      <div class="card panel"><div class="row" style="align-items:center"><h3>我的灵感</h3>
+        <span id="sparkCount" style="font-size:12px;color:var(--ink-3);text-align:right"></span></div>
+        <div class="spark-grid" id="sparkGrid"></div></div>
+    </section>
+
+    <!-- 排期 -->
+    <section class="view" id="v-plan">
+      <div class="vhead"><div><div class="kick">Schedule</div><h2>发布排期</h2>
+        <p class="sub">点日历格子把待发布笔记排进去，默认晚 20:00。点掉的卡片可取消排期。</p></div></div>
+      <div class="card panel">
+        <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:14px">
+          <button class="btn sm" id="prevM">‹ 上月</button><b id="calTitle" style="font-family:var(--serif);font-size:17px"></b>
+          <button class="btn sm" id="nextM">下月 ›</button></div>
+        <div class="cal" id="cal"></div>
+      </div>
+      <div class="card panel"><h3>待排期</h3><p class="hint">设为「待发布」但还没排进日历的笔记</p><div id="schedPool"></div></div>
+    </section>
+
+    <!-- 复盘 -->
+    <section class="view" id="v-review">
+      <div class="vhead"><div><div class="kick">Review</div><h2>数据复盘</h2>
+        <p class="sub">飞书表格是<b>唯一数据源</b>，这里只读展示小红书真实流水。有效结论「写进规则」，变成下次创作的约束。</p>
+        <div class="redline">✦ 收藏率是核心（收藏÷小眼睛）。收藏&gt;点赞，说明值得复用这个结构。</div></div></div>
+      <div class="card panel" id="reviewSource">
+        <h3>数据来源</h3>
+        <p class="hint" id="xhsMeta"></p>
+        <p class="hint" style="line-height:1.9;margin:0">发布新笔记后，在飞书「小红书笔记流水」记一行，再跑 <code>python scripts/sync_xhs.py</code> 并重新构建，这里就会更新。<b>不要在两处各记一份</b>。</p>
+      </div>
+      <div class="card panel" style="overflow-x:auto"><h3>发布表现</h3><p class="hint">按收藏数排序，🏆 表现最好</p>
+        <table class="rtable"><thead><tr><th>标题</th><th>日期</th><th>小眼睛</th><th>点赞</th><th>收藏</th><th>评论</th><th>转发</th><th>收藏率</th><th>备注</th><th></th></tr></thead>
+        <tbody id="reviewBody"></tbody></table></div>
+      <div class="card panel"><h3>沉淀的规则</h3><p class="hint">下次创作会自动参考</p><div id="ruleList"></div></div>
+    </section>
+
+    <!-- 风格库 -->
+    <section class="view" id="v-styles">
+      <div class="vhead"><div><div class="kick">Style Library</div><h2>风格库</h2>
+        <p class="sub">每套风格是一本书的"调性"。给书绑定一套，这本书的所有笔记都按它生成——同一主题保持一致，不同主题可以完全不同。</p></div>
+        <button class="btn cinnabar" id="newStyle">＋ 新建风格</button></div>
+      <div class="style-grid" id="styleList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- 流水线工作台 -->
+<div class="mask" id="wizMask">
+  <div class="sheet">
+    <div class="sh-head">
+      <div><div class="ht" id="wizTitle">笔记流水线</div><div class="hs" id="wizSub"></div></div>
+      <button class="btn ghost" id="closeWiz">✕</button>
+    </div>
+    <div class="wiz-tabs" id="wizTabs"></div>
+    <div class="sh-body" id="wizBody"></div>
+    <div class="sh-foot">
+      <span class="tip-line" id="wizEngine" style="margin:0"></span>
+      <div style="display:flex;gap:9px"><button class="btn" id="wizPrev">← 上一步</button>
+        <button class="btn primary" id="wizNext">下一步 →</button>
+        <button class="btn cinnabar" id="wizSave">完成并保存</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="xhs-data.js"></script>
+<script>
+(function(){
+  'use strict';
+  var KEY='rd-desk-v2';
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  var uid=function(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var today=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+  /* ===== 固化方法论 ===== */
+  var KINDS=[
+    {k:'新书装修',ic:'📦',d:'刚拿到书的第一反应：开箱、书封、期待、为什么读。种草向，配书的美图。'},
+    {k:'读书笔记',ic:'📖',d:'读完的干货：核心观点 + 我的场景。可做两篇，各讲一个侧面。'},
+    {k:'金句感受',ic:'✍️',d:'一句金句 + 它被我怎么用了、让我改变了什么。观点大于书名。'},
+    {k:'纯金句',ic:'❝',d:'只分享一句扎心的原文 + 一句大白话解读。最省力，收藏高。'}
+  ];
+  var STATUS=['待写','大纲','草稿','待发布','已发布'];
+  var STEPS=[
+    {id:'idea',n:'① 灵感选题',ic:'✎'},
+    {id:'title',n:'② 爆款标题',ic:'T'},
+    {id:'shoot',n:'③ 拍摄脚本',ic:'▣'},
+    {id:'cover',n:'④ 封面配图',ic:'◈'},
+    {id:'body',n:'⑤ 正文内容',ic:'¶'},
+    {id:'hook',n:'⑥ 互动钩子',ic:'?'},
+    {id:'plan',n:'⑦ 发布排期',ic:'▦'}
+  ];
+  var HOOKS=[
+    {k:'提问',t:'结尾轻轻问一句"你呢？"',d:'有没有哪句话，是你早就懂、却一直没敢认的？评论区想听听。'},
+    {k:'投票',t:'给两个选项让人选',d:'A 先照顾自己 / B 先把事做完——你是哪种？评论区扣个字母。'},
+    {k:'收藏',t:'引导收藏备用',d:'这篇值得先收藏，下次读不进去的时候翻出来看看。'},
+    {k:'连载',t:'预告下一篇',d:'下一篇讲我怎么把这本书的方法用在一个具体的晚上，想看的扣 1。'},
+    {k:'争议',t:'抛个温和的相反观点',d:'我知道有人会说"读书哪有这么矫情"，来，评论区聊聊你怎么看。'},
+    {k:'身份',t:'喊话同类人',d:'带娃还在坚持读书的姐妹，让我在评论区看到你。'}
+  ];
+  var SHOOT_TPL={
+    '新书装修':{
+      '图文':[
+        {name:'开箱全景',shot:'俯拍 45°，书放桌面中央，留出书房/咖啡一角',light:'靠窗自然光，上午 9–11 点',prop:'书 + 一杯咖啡 + 读书笔记 + 一支笔',caption:'终于等到这本，翻开第一页就想写点什么'},
+        {name:'书封特写',shot:'竖构图，书立起来，手轻扶书脊',light:'侧光打书封纹理',prop:'素色桌布/木纹桌面',caption:'这个封面我盯着看了好久'},
+        {name:'随手翻页',shot:'抓拍翻页瞬间，焦点在纸页',light:'柔光，避免反光',prop:'翻到最想分享的那页',caption:'先不剧透，等读完一起聊'},
+        {name:'期待宣言',shot:'书 + 手写卡片同框，卡片写字',light:'顶光均匀',prop:'手写卡：本月要读完 it',caption:'立个 flag，读完来交作业'}
+      ],
+      '视频':[
+        {name:'开场·快递到手',shot:'First-person 拆封，2 秒特写封胶带',light:'自然光',prop:'剪刀、快递盒',caption:'等了一周，终于到了'},
+        {name:'书封亮相',shot:'慢推镜头，书封由远及近',light:'侧逆光',prop:'干净背景',caption:'《书名》，就是它'},
+        {name:'为什么读它',shot:'中景，人对镜头说话',light:'正面柔光',prop:'书拿在手里',caption:'三个理由，第三个最戳我'},
+        {name:'收尾·立 flag',shot:'书放进书单/书架',light:'自然',prop:'书架',caption:'读完来评论区交作业'}
+      ]
+    },
+    '读书笔记':{
+      '图文':[
+        {name:'划线页特写',shot:'微距，焦点在划线那句',light:'侧光突出纸张质感',prop:'荧光笔/铅笔划线',caption:'这句我划线了三遍'},
+        {name:'笔记本书写',shot:'俯拍，正在写下你的理解',light:'暖光台灯',prop:'笔记本 + 书摊开',caption:'读完不写点什么，等于没读'},
+        {name:'咖啡 + 书',shot:'氛围中景，书半摊、咖啡冒热气',light:'窗边柔光',prop:'马克杯、毯子',caption:'一个下午，只读这一本'},
+        {name:'观点大字卡',shot:'纯文字卡，白底黑字',light:'—',prop:'一句核心观点 ≤14 字',caption:'（封面用这张）'}
+      ],
+      '视频':[
+        {name:'钩子开场',shot:'对镜头，手里举着书',light:'正面柔光',prop:'书',caption:'这本书讲的是…（一句话）'},
+        {name:'观点一',shot:'切书页特写 + 手写标注',light:'自然',prop:'划线页',caption:'第一个观点，配我的场景'},
+        {name:'观点二',shot:'中景口播 + 插入 B-roll',light:'自然',prop:'笔记',caption:'第二个观点，反常识那个'},
+        {name:'收尾反问',shot:'对镜头，轻问',light:'正面',prop:'书合上',caption:'你呢？评论区聊聊'}
+      ]
+    },
+    '金句感受':{
+      '图文':[
+        {name:'金句页特写',shot:'书页 + 手指点在那一句',light:'柔光',prop:'书摊开到那页',caption:'就是这一句，停了很久'},
+        {name:'手写金句',shot:'俯拍手写卡片',light:'顶光',prop:'手写卡：金句原文',caption:'抄下来贴在书桌前'},
+        {name:'氛围空镜',shot:'窗边/书架一角',light:'黄金时刻',prop:'书、光、影子',caption:'读完，天已经黑了'},
+        {name:'我的话',shot:'文字卡，白底',light:'—',prop:'我的一句话理解',caption:'它不是让我读更多，是让我慢下来'}
+      ],
+      '视频':[
+        {name:'金句开场',shot:'念出那句，书页特写',light:'柔光',prop:'书',caption:'（念金句）'},
+        {name:'我的场景',shot:'中景口播或生活 B-roll',light:'自然',prop:'日常场景',caption:'这让我想起…'},
+        {name:'改变',shot:'前后对比或结果',light:'自然',prop:'笔记/行动',caption:'后来我试着…'},
+        {name:'反问收尾',shot:'对镜头',light:'正面',prop:'—',caption:'你有没有这样的瞬间？'}
+      ]
+    },
+    '纯金句':{
+      '图文':[
+        {name:'金句 + 书封',shot:'书封半遮，金句大字叠加',light:'自然',prop:'书 + 文字排版',caption:'一句顶一万句'},
+        {name:'纯文字卡',shot:'米白底 + 黑字，居中',light:'—',prop:'金句 ≤14 字',caption:'（封面/首图）'},
+        {name:'解读卡',shot:'同模板，第二张',light:'—',prop:'大白话解读',caption:'翻译成人话就是…'}
+      ],
+      '视频':[
+        {name:'金句念白',shot:'黑底白字 + 画外音',light:'—',prop:'金句卡',caption:'（念金句 3 秒）'},
+        {name:'大白话解读',shot:'同画面第二句',light:'—',prop:'解读卡',caption:'意思是…'},
+        {name:'收藏引导',shot:'文字卡',light:'—',prop:'—',caption:'收藏，留给需要的那天'}
+      ]
+    }
+  };
+  var COVER_TPLS=['观点大字','金句卡','杂志风','新书开箱'];
+  var STYLE_SEED=[
+    {id:'st1',name:'温柔拆解派',desc:'不端着、不说教。把书里最扎心的那句话，放进你正在经历的场景里，轻轻问一句"你呢"。',
+     ex:'以前我总怕别人失望，直到看到这句：别人的评价，不是你的课题。合上书我才敢承认——我不是不够好，是一直在替别人活。',
+     tags:'#读书笔记 #小红书读书 #读书感悟 #治愈系书单',tone:'温柔、克制、第一人称、场景化',cpl:['#b9402f','#f6f1e7','#2c2a26']},
+    {id:'st2',name:'清醒反常识',desc:'观点在前、结论先行。用一句反常识的话打破惯性，再用书和经历把它立住。',
+     ex:'越想读书，越读不进去——问题不在你自控力差，是你一开始就选错了书。',
+     tags:'#读书笔记 #认知觉醒 #自我成长 #清醒读书',tone:'犀利、短句、结论先行、反常识',cpl:['#2c2a26','#f5ecd8','#a8802f']},
+    {id:'st3',name:'带娃读书妈妈',desc:'真实、生活气。书桌旁的奶瓶、娃睡后的半小时，读书是缝隙里的事。',
+     ex:'娃睡了，书翻到那一页。这半小时不属于任何身份，只属于我自己。',
+     tags:'#读书笔记 #带娃读书 #妈妈成长 #睡前阅读',tone:'生活化、细碎、真实、有烟火气',cpl:['#55705e','#fffdf8','#9a9284']}
+  ];
+
+  /* ===== 数据 ===== */
+  function seed(){
+    return {
+      books:[], styles:STYLE_SEED.map(function(s){return Object.assign({},s)}),
+      sparks:[
+        {id:uid(),text:'"课题分离"不是冷漠，是终于不用为别人的情绪负责。',book:'被讨厌的勇气',type:'金句',created:today()},
+        {id:uid(),text:'为什么我越想读书，越读不进去？可能一开始就选错了书。',book:'',type:'问题',created:today()},
+        {id:uid(),text:'读完《认知觉醒》才明白，元认知不是想更多，是知道自己在想什么。',book:'认知觉醒',type:'触动',created:today()}
+      ],
+      schedule:[],rules:[
+        {id:uid(),text:'标题用「书名｜数字观点」结构，观点在前',from:'爆款方法论'},
+        {id:uid(),text:'结尾带 #读书笔记 #小红书读书 + 一个垂直词',from:'爆款方法论'}
+      ],
+      week:{keyword:'',date:today()}
+    };
+  }
+  var S,curBook=null,curPost=null;
+  function load(){try{var raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):seed()}catch(e){S=seed()};
+    if(!S.books)S.books=[];if(!S.styles)S.styles=STYLE_SEED.map(function(s){return Object.assign({},s)})}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('本地存储已满，试试删掉不用的封面照片')}}
+  function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2400)}
+  function findBook(id){return S.books.find(function(b){return b.id===id})}
+  function findPost(bid,pid){var b=findBook(bid);return b?b.posts.find(function(p){return p.id===pid}):null}
+  function styleOf(b){return S.styles.find(function(s){return s.id===b.styleId})||S.styles[0]}
+  function newPost(kind,seq){return {id:uid(),kind:kind,seq:seq||0,status:'待写',step:0,
+    spark:'',angle:'',titles:[],titleChosen:'',shootType:'图文',shots:[],shootNote:'',
+    cover:{photo:'',tpl:0,headline:'',sub:''},body:'',bodyOrigin:'',hooks:[],tags:'',date:'',time:'20:00'}}
+
+  /* ===== 导航 ===== */
+  function go(v){
+    $$('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+    $$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(v==='dash')renderDash();
+    if(v==='books')renderBooks();
+    if(v==='sparks')renderSparks();
+    if(v==='plan'){renderCal();renderPool()}
+    if(v==='review')renderReview();
+    if(v==='styles')renderStyles();
+  }
+  $('#nav').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+  /* ===== 概览 ===== */
+  function renderDash(){
+    var allPosts=S.books.reduce(function(a,b){return a.concat(b.posts.map(function(p){p.bid=b.id;return p}))},[]);
+    var done=allPosts.filter(function(p){return p.status==='已发布'}).length;
+    $('#stats').innerHTML=[
+      ['▤',S.books.length,'本书在做'],['✎',allPosts.length,'笔记总数'],
+      ['▦',allPosts.filter(function(p){return p.status==='待发布'}).length,'待发布'],['◈',done,'已发布']
+    ].map(function(x){return '<div class="card stat"><div class="deco">'+x[0]+'</div><div class="n">'+x[1]+'</div><div class="k">'+x[2]+'</div></div>'}).join('');
+    var c={};STATUS.forEach(function(s){c[s]=allPosts.filter(function(p){return p.status===s}).length});
+    var mx=Math.max(1,STATUS.reduce(function(a,s){return Math.max(a,c[s])},0));
+    var cols={'待写':'#b9402f','大纲':'#a8802f','草稿':'#4a6580','待发布':'#8c7ab0','已发布':'#55705e'};
+    $('#flow').innerHTML=STATUS.map(function(s){return '<div class="flowitem"><span class="dot" style="background:'+cols[s]+'"></span><span style="width:48px">'+s+'</span><span class="bar"><i style="width:'+(c[s]/mx*100)+'%;background:'+cols[s]+'"></i></span><span class="num">'+c[s]+'</span></div>'}).join('');
+    $('#weekKeyword').value=S.week.keyword||'';
+    $('#weekTip').innerHTML='<b>本周主题：'+(S.week.keyword||'未设定')+'</b><br>按主题周聚焦一个关键词，3 篇一组比零散更新更容易被记住。';
+    $('#nav-books').textContent=S.books.length;
+    $('#nav-sparks').textContent=S.sparks.length;
+  }
+  $('#saveWeek').onclick=function(){S.week={keyword:$('#weekKeyword').value.trim(),date:today()};save();toast('本周主题已保存')};
+
+  /* ===== 书架 ===== */
+  function renderBooks(){
+    $('#nav-books').textContent=S.books.length;
+    if(!S.books.length){$('#bookList').innerHTML='<div class="empty" style="grid-column:1/-1">书架还是空的。点「新建一本书」，先定风格，再排笔记。</div>';return}
+    $('#bookList').innerHTML=S.books.map(function(b){
+      var st=styleOf(b),done=b.posts.filter(function(p){return p.status==='已发布'}).length;
+      var pct=b.posts.length?Math.round(done/b.posts.length*100):0;
+      var sq=b.posts.map(function(p){var c=p.status==='已发布'?'done':(p.status==='待写'?'':'draft');
+        return '<div class="psq '+c+'" title="'+esc(p.kind)+'">'+KINDS.find(function(k){return k.k===p.kind}).ic+'</div>'}).join('');
+      return '<div class="card book" data-book="'+b.id+'"><div class="book-top">'+
+        (b.cover?'<img class="book-cover" src="'+b.cover+'" alt="">':'<div class="book-cover ph">封</div>')+
+        '<div class="book-info"><div class="book-name">《'+esc(b.name)+'》</div>'+
+        '<div class="book-author">'+(b.author?'· '+esc(b.author):'作者待补')+' · '+esc(b.status||'在读')+'</div>'+
+        '<div class="book-meta"><span class="tag t-blue">❖ '+esc(st.name)+'</span><span class="tag t-gray">'+b.posts.length+' 篇笔记</span></div></div></div>'+
+        '<div class="book-prog"><div class="pb"><i style="width:'+pct+'%"></i></div><div class="prog-squares">'+sq+'</div></div></div>';
+    }).join('');
+  }
+  $('#bookList').addEventListener('click',function(e){var c=e.target.closest('[data-book]');if(c)openBook(c.dataset.book)});
+  $('#newBook').onclick=function(){editBookDialog(null)};
+  $('[data-go="books"]');
+  $('#importBook').onclick=function(){toast('把书名一行一个粘进来（后续可接豆瓣/书单导入）');
+    var txt=prompt('每行一个书名，可用「书名 · 作者」格式');if(!txt)return;
+    txt.split('\n').map(function(x){return x.trim()}).filter(Boolean).forEach(function(line){
+      var parts=line.split(/[··—\-]/),name=parts[0].trim(),author=(parts[1]||'').trim();
+      S.books.unshift({id:uid(),name:name,author:author,styleId:S.styles[0].id,status:'在读',cover:'',posts:[],created:today()});
+    });save();renderBooks();toast('已导入 '+txt.split('\n').filter(function(x){return x.trim()}).length+' 本书')};
+
+  function editBookDialog(book){
+    var isNew=!book;book=book||{id:uid(),name:'',author:'',styleId:S.styles[0].id,status:'在读',cover:'',posts:[],created:today()};
+    var name=prompt('书名',book.name);if(name===null)return;
+    var author=prompt('作者（可留空）',book.author);if(author===null)return;
+    var status=prompt('状态：在读 / 读完 / 想读',book.status||'在读');if(status===null)return;
+    var opts=S.styles.map(function(s){return (s.id===book.styleId?'✓ ':'')+s.name+'（'+s.tone+'）'}).join('\n');
+    var pick=prompt('给这本书选一套风格（输入序号，同一本书风格锁定）\n\n'+S.styles.map(function(s,i){return (i+1)+'. '+s.name}).join('\n'),S.styles.findIndex(function(s){return s.id===book.styleId})+1);
+    if(pick!==null){var idx=(+pick)-1;if(S.styles[idx])book.styleId=S.styles[idx].id}
+    book.name=name.trim()||'未命名';book.author=author.trim();book.status=status.trim()||'在读';
+    if(isNew)S.books.unshift(book);
+    save();if(isNew){openBook(book.id)}else{renderDetail();renderBooks()}
+  }
+  $('#editBook').onclick=function(){if(curBook)editBookDialog(findBook(curBook))};
+
+  function openBook(id){curBook=id;go('detail');renderDetail()}
+  function renderDetail(){
+    var b=findBook(curBook);if(!b){go('books');return}
+    var st=styleOf(b);
+    $('#detailTitle').textContent='《'+b.name+'》';
+    $('#detailSub').textContent=(b.author?'· '+b.author+' · ':'')+'同一本书风格锁定为「'+st.name+'」，所有笔记按它生成。';
+    $('#detailHead').innerHTML=(b.cover?'<img class="book-cover" src="'+b.cover+'" alt="">':'<div class="book-cover ph">封</div>')+
+      '<div><div class="detail-title">《'+esc(b.name)+'》</div><div class="book-author">'+(b.author?esc(b.author):'作者待补')+' · '+esc(b.status||'在读')+'</div>'+
+      '<div class="style-chip">❖ '+esc(st.name)+' · '+esc(st.tone)+'</div>'+
+      '<div class="tip-line">调性：'+esc(st.desc)+'</div></div>';
+    if(!b.posts.length){$('#postGrid').innerHTML='<div class="empty" style="grid-column:1/-1">还没有笔记。点右上「⚡ 一键排笔记」按流程生成：新书装修 → 读书笔记×2 → 金句感受。</div>';return}
+    $('#postGrid').innerHTML=b.posts.map(function(p,i){
+      var ki=KINDS.find(function(k){return k.k===p.kind})||KINDS[0];
+      var done=p.step+1, all=STEPS.length;
+      var mini=STEPS.map(function(s,si){return '<div class="sm-step'+(si<=p.step?' on':'')+'" title="'+s.n+'"></div>'}).join('');
+      return '<div class="card post" data-post="'+p.id+'"><div class="post-kind"><span class="post-kind"><span class="kind-ic">'+ki.ic+'</span>'+
+        '<span class="kn">'+esc(p.kind)+(p.kind==='读书笔记'&&p.seq?' '+p.seq:'')+'</span></span>'+
+        '<span class="tag '+(p.status==='已发布'?'t-moss':(p.status==='待写'?'t-gray':'t-gold'))+'">'+p.status+'</span></div>'+
+        '<div class="post-title">'+esc(p.titleChosen||p.titles[0]||ki.d)+'</div>'+
+        '<div class="steps-mini">'+mini+'</div>'+
+        '<div class="post-foot"><span class="tip-line" style="margin:0">已走 '+done+' / '+all+' 步</span>'+
+        '<button class="btn sm cinnabar" data-open="'+p.id+'">进入流水线 →</button></div></div>';
+    }).join('');
+  }
+  $('#postGrid').addEventListener('click',function(e){
+    var c=e.target.closest('[data-open]')||e.target.closest('[data-post]');if(c)openWiz(c.dataset.open||c.dataset.post)});
+  $('#planPosts').onclick=function(){
+    var b=findBook(curBook);if(!b)return;
+    var defs=[['新书装修',0],['读书笔记',1],['读书笔记',2],['金句感受',0]];
+    if(b.posts.length){if(!confirm('已排 '+b.posts.length+' 篇，再追加一套？'))return}
+    defs.forEach(function(d){b.posts.push(newPost(d[0],d[1]))});
+    save();renderDetail();toast('已排 4 篇笔记：新书装修 → 读书笔记×2 → 金句感受');
+  };
+
+  /* ===== 灵感池 ===== */
+  $$('#quickType button').forEach(function(b){b.onclick=function(){$('#sparkText').value=b.dataset.q;$('#sparkText').focus()}});
+  $('#addSpark').onclick=function(){
+    var txt=$('#sparkText').value.trim();if(!txt){toast('先写点什么');return}
+    S.sparks.unshift({id:uid(),text:txt,book:$('#sparkBook').value.trim(),type:$('#sparkType').value,created:today()});
+    $('#sparkText').value='';$('#sparkBook').value='';save();renderSparks();toast('已记下 ✓');
+  };
+  function renderSparks(){
+    $('#nav-sparks').textContent=S.sparks.length;
+    $('#sparkCount').textContent='共 '+S.sparks.length+' 条';
+    if(!S.sparks.length){$('#sparkGrid').innerHTML='<div class="empty" style="grid-column:1/-1">这里还没有灵感，想到什么先扔进来 ✎</div>';return}
+    var cls={'金句':'t-cinnabar','触动':'t-gold','问题':'t-blue','场景':'t-moss'};
+    $('#sparkGrid').innerHTML=S.sparks.map(function(s){
+      return '<div class="card spark"><button class="btn ghost del" data-del="'+s.id+'">✕</button>'+
+        '<div class="qmark">“</div><div class="txt">'+esc(s.text)+'</div>'+
+        '<div class="meta"><span class="tag '+(cls[s.type]||'t-gray')+'">'+esc(s.type)+'</span>'+
+        (s.book?'<span>· 《'+esc(s.book)+'》</span>':'')+'<span>· '+esc(s.created)+'</span></div>'+
+        '<div class="acts"><button class="btn sm" data-turn="'+s.id+'">→ 变成笔记</button>'+
+        '<button class="btn sm ghost" data-copy="'+s.id+'">复制</button></div></div>';
+    }).join('');
+  }
+  $('#sparkGrid').addEventListener('click',function(e){
+    var d=e.target.closest('[data-del]'),t=e.target.closest('[data-turn]'),c=e.target.closest('[data-copy]');
+    if(d){S.sparks=S.sparks.filter(function(s){return s.id!==d.dataset.del});save();renderSparks();toast('已删除')}
+    if(t){var s=S.sparks.find(function(x){return x.id===t.dataset.turn});turnSpark(s)}
+    if(c){var s=S.sparks.find(function(x){return x.id===c.dataset.copy});copy(s.text)}
+  });
+  function turnSpark(s){
+    if(!S.books.length){toast('先在书架建一本书');go('books');return}
+    var b=prompt('把这条灵感放进哪本书？输入书名（已有则复用）\n\n'+S.books.map(function(x,i){return (i+1)+'. '+x.name}).join('\n'),s.book||'1');
+    var bk=S.books.find(function(x){return x.name===b});
+    if(!bk){var idx=+b-1;bk=S.books[idx]}
+    if(!bk){bk={id:uid(),name:b||'新书',author:'',styleId:S.styles[0].id,status:'在读',cover:'',posts:[],created:today()};S.books.unshift(bk)}
+    var p=newPost(s.type==='问题'?'读书笔记':'金句感受',0);p.spark=s.text;
+    bk.posts.push(p);S.sparks=S.sparks.filter(function(x){return x.id!==s.id});
+    save();openBook(bk.id);toast('已变成《'+bk.name+'》的一篇笔记');
+  }
+  function copy(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已复制')});else toast('请手动复制')}
+
+  /* ===== 流水线工作台 ===== */
+  var wizStep=0;
+  function openWiz(pid){
+    curPost=findPost(curBook,pid);if(!curPost)return;
+    wizStep=curPost.step||0;renderWizTabs();showWizPane();
+    $('#wizMask').classList.add('on');
+    var b=findBook(curBook),st=styleOf(b);
+    $('#wizTitle').textContent=curPost.kind+(curPost.seq?' '+curPost.seq:'')+' · 《'+b.name+'》';
+    $('#wizSub').textContent='风格：'+st.name+' · '+st.tone;
+    var key=localStorage.getItem('rd-ai-key')||'';
+    $('#wizEngine').innerHTML=key?'生成引擎：<b>DeepSeek AI</b>（高级里可改）':'生成引擎：<b>本地 SOP 引擎</b>（高级里可填 DeepSeek key）';
+  }
+  function closeWiz(){if(curPost)curPost.step=wizStep;save();$('#wizMask').classList.remove('on');renderDetail();renderDash()}
+  $('#closeWiz').onclick=closeWiz;
+  $('#wizMask').addEventListener('click',function(e){if(e.target===this)closeWiz()});
+  function renderWizTabs(){
+    $('#wizTabs').innerHTML=STEPS.map(function(s,i){
+      var cls=i===wizStep?'on':(i<wizStep?'done':'');
+      return '<button class="'+cls+'" data-step="'+i+'"><span class="st">'+(i<wizStep?'✓':(i+1))+'</span>'+s.n+'</button>'}).join('');
+  }
+  $('#wizTabs').addEventListener('click',function(e){var b=e.target.closest('[data-step]');if(!b)return;
+    collectPane();wizStep=+b.dataset.step;renderWizTabs();showWizPane()});
+  function showWizPane(){
+    $$('.wiz-pane').forEach(function(p){p.classList.remove('on')});
+    var pane=$('#pane-'+STEPS[wizStep].id);if(pane)pane.classList.add('on');
+    var fn={idea:paneIdea,title:paneTitle,shoot:paneShoot,cover:paneCover,body:paneBody,hook:paneHook,plan:panePlan}[STEPS[wizStep].id];
+    if(fn)fn();
+    $('#wizPrev').disabled=wizStep===0;
+    $('#wizNext').style.display=wizStep===STEPS.length-1?'none':'';
+  }
+  $('#wizPrev').onclick=function(){if(wizStep>0){collectPane();wizStep--;renderWizTabs();showWizPane()}};
+  $('#wizNext').onclick=function(){if(wizStep<STEPS.length-1){collectPane();wizStep++;renderWizTabs();showWizPane()}};
+  $('#wizSave').onclick=function(){collectPane();closeWiz();toast('已保存《'+findBook(curBook).name+'》的笔记 ✓')};
+
+  function collectPane(){
+    var p=curPost,id=STEPS[wizStep].id;
+    if(id==='idea'){p.spark=$('#inSpark')?$('#inSpark').value:'';p.angle=$('#inAngle')?$('#inAngle').value:''}
+    if(id==='title'){p.titles=$$('.gi-title').map(function(x){return x.value.trim()}).filter(Boolean);p.titleChosen=$$('.title-opt.pick .gi-title').map(function(x){return x.value.trim()})[0]||p.titles[0]||''}
+    if(id==='shoot'){p.shootNote=$('#shootNote')?$('#shootNote').value:''}
+    if(id==='cover'){var c=p.cover;c.headline=$('#cvHead')?$('#cvHead').value:'';c.sub=$('#cvSub')?$('#cvSub').value:''}
+    if(id==='body'){p.body=$('#outBody')?$('#outBody').value:''}
+    if(id==='hook'){p.hooks=$$('.hook.on').map(function(h){return h.dataset.hk});p.tags=$('#postTags')?$('#postTags').value:''}
+    if(id==='plan'){p.date=$('#postDate')?$('#postDate').value:'';p.time=$('#postTime')?$('#postTime').value:'20:00'}
+  }
+  function buildPanes(){
+    var html=STEPS.map(function(s){return '<div class="wiz-pane" id="pane-'+s.id+'"></div>'}).join('');
+    $('#wizBody').innerHTML=html;
+  }
+  buildPanes();
+
+  function paneIdea(){
+    var p=curPost,b=findBook(curBook),ki=KINDS.find(function(k){return k.k===p.kind});
+    $('#pane-idea').innerHTML='<h4>① 灵感与选题</h4><p class="lead">'+esc(ki.d)+'</p>'+
+      '<div class="field"><label class="lbl">这条笔记的灵感 / 那句话 / 触动你的点</label>'+
+      '<textarea class="ta" id="inSpark" rows="3" placeholder="读到的一句话、一个瞬间、一个问题…">'+esc(p.spark)+'</textarea></div>'+
+      '<div class="field"><label class="lbl">这篇打算讲什么角度（一句话）</label>'+
+      '<input class="inp" id="inAngle" value="'+esc(p.angle)+'" placeholder="例：课题分离不是冷漠，是不再替别人的情绪负责"></div>'+
+      '<div class="tip-line">💡 同一本书风格已锁定为「'+esc(styleOf(b).name)+'」，后面标题、正文、封面都按它来。</div>';
+  }
+  function paneTitle(){
+    var p=curPost;
+    $('#pane-title').innerHTML='<h4>② 爆款标题</h4>'+
+      '<p class="lead">观点在前、书名在后，用「书名｜数字观点」结构。用户搜书名、收藏观点句。点一个作为主标题。</p>'+
+      '<button class="btn cinnabar" id="genTitles">✦ 生成 3 个标题</button>'+
+      '<div id="titleOut" style="margin-top:16px">'+titleHtml(p.titles,p.titleChosen)+'</div>';
+    $('#genTitles').onclick=function(){
+      collectPane();
+      var b=findBook(curBook),st=styleOf(b);
+      p.titles=genTitles(b.name,p.angle||p.spark,st,p.kind);
+      p.titleChosen=p.titleChosen||p.titles[0];
+      $('#titleOut').innerHTML=titleHtml(p.titles,p.titleChosen);bindPick();toast('标题生成好了 ✓');
+    };
+    bindPick();
+  }
+  function titleHtml(titles,chosen){
+    if(!titles||!titles.length)return '<div class="tip-line">点上面按钮生成。</div>';
+    return titles.map(function(t,i){return '<div class="title-opt'+(t===chosen?' pick':'')+'">'+
+      '<span class="no">'+(i+1)+'</span><input class="gi-title" value="'+esc(t)+'">'+
+      '<span class="pickbtn">'+(t===chosen?'✓ 主标题':'设为主标题')+'</span></div>'}).join('')+
+      '<div class="tip-line">三个视角：我视角 / 反常识 / 数字观点。封面用观点大字，不用书名。</div>';
+  }
+  function bindPick(){$$('.title-opt').forEach(function(o){o.onclick=function(e){
+    if(e.target.tagName==='INPUT')return;
+    $$('.title-opt').forEach(function(x){x.classList.remove('on');x.classList.remove('pick');x.querySelector('.pickbtn').textContent='设为主标题'});
+    o.classList.add('pick');o.querySelector('.pickbtn').textContent='✓ 主标题';
+  }})}
+
+  function paneShoot(){
+    var p=curPost;
+    if(!p.shots||!p.shots.length)p.shots=(SHOOT_TPL[p.kind][p.shootType]||[]).map(function(s){return Object.assign({done:false},s)});
+    $('#pane-shoot').innerHTML='<h4>③ 拍摄脚本</h4>'+
+      '<p class="lead">照着拍就行——每帧给了机位、光线、道具和配文。你拍的照片在下一步用来合成封面。</p>'+
+      '<div class="shoot-type"><button data-st="图文" class="'+(p.shootType==='图文'?'on':'')+'">📷 图文笔记</button>'+
+      '<button data-st="视频" class="'+(p.shootType==='视频'?'on':'')+'">🎬 短视频</button></div>'+
+      '<div id="shotList">'+shotHtml(p.shots)+'</div>'+
+      '<div class="field" style="margin-top:16px"><label class="lbl">拍摄备注（你自己记）</label>'+
+      '<textarea class="ta" id="shootNote" rows="2" placeholder="例：周末上午光线好，把窗边那盆绿萝入镜">'+esc(p.shootNote)+'</textarea></div>';
+    $$('.shoot-type button').forEach(function(b){b.onclick=function(){
+      collectShoot();p.shootType=b.dataset.st;
+      p.shots=(SHOOT_TPL[p.kind][p.shootType]||[]).map(function(s){return Object.assign({done:false},s)});
+      paneShoot()}});
+    function collectShoot(){var n=$('#shootNote');if(n)p.shootNote=n.value}
+  }
+  function shotHtml(shots){
+    return shots.map(function(s,i){return '<div class="shot"><div class="sh-t"><span class="sh-n">'+(i+1)+'</span>'+
+      '<span class="sh-name">'+esc(s.name)+'</span></div><div class="sh-grid">'+
+      '<div><b>机位构图</b>'+esc(s.shot)+'</div><div><b>光线</b>'+esc(s.light)+'</div>'+
+      '<div><b>道具</b>'+esc(s.prop)+'</div><div><b>配文</b>'+esc(s.caption)+'</div></div></div>'}).join('');
+  }
+
+  function paneCover(){
+    var p=curPost,c=p.cover;
+    $('#pane-cover').innerHTML='<h4>④ 封面配图</h4>'+
+      '<p class="lead">上传你拍的照片，选一个模板，自动合成小红书封面（3:4）。文字用大字，不用书名。合成后可下载 PNG。</p>'+
+      '<div class="cover-wrap"><div><canvas id="coverCanvas"></canvas></div>'+
+      '<div><div class="field"><label class="lbl">1. 上传你拍的照片</label>'+
+      '<label class="upload"><b>点击选择照片</b>支持 JPG/PNG，会压缩后存在本机'+'<input type="file" id="cvFile" accept="image/*" style="display:none"></label></div>'+
+      '<div class="field"><label class="lbl">2. 选封面模板</label><div class="tpl-row" id="cvTpl">'+
+      COVER_TPLS.map(function(t,i){return '<button data-t="'+i+'" class="'+(i===c.tpl?'on':'')+'">'+t+'</button>'}).join('')+'</div></div>'+
+      '<div class="field"><label class="lbl">3. 封面大字（观点，≤14 字）</label><input class="inp" id="cvHead" value="'+esc(c.headline)+'" placeholder="例：不是冷漠，是不再替别人活"></div>'+
+      '<div class="field"><label class="lbl">副标题 / 角标（可留空）</label><input class="inp" id="cvSub" value="'+esc(c.sub)+'" placeholder="例：《被讨厌的勇气》｜读书笔记"></div>'+
+      '<button class="btn moss" id="cvDownload">↓ 下载封面 PNG</button>'+
+      '<div class="tip-line">没有照片也能生成纯色文字封面。所有模板同本书保持一致。</div></div></div>';
+    drawCover();
+    $('#cvFile').onchange=function(e){var f=e.target.files[0];if(!f)return;
+      var r=new FileReader();r.onload=function(){shrinkImage(r.result,900,function(data){p.cover.photo=data;drawCover();toast('照片已加上 ✓')})};r.readAsDataURL(f)};
+    $('#cvTpl').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;p.cover.tpl=+b.dataset.t;
+      $$('#cvTpl button').forEach(function(x){x.classList.toggle('on',x===b)});drawCover()};
+    ['cvHead','cvSub'].forEach(function(id){$('#'+id).oninput=function(){drawCover()}});
+    $('#cvDownload').onclick=function(){var a=document.createElement('a');a.download='封面-'+p.kind+'.png';a.href=$('#coverCanvas').toDataURL('image/png');a.click()};
+  }
+  function shrinkImage(src,max,cb){
+    var img=new Image();img.onload=function(){var s=Math.min(1,max/Math.max(img.width,img.height));
+      var cv=document.createElement('canvas');cv.width=img.width*s;cv.height=img.height*s;
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.72))};img.src=src;
+  }
+  function drawCover(){
+    var p=curPost,c=p.cover,cv=$('#coverCanvas');if(!cv)return;
+    var W=600,H=800;cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    var st=styleOf(findBook(curBook));var col=(st.cpl&&st.cpl[0])||'#b9402f';
+    var head=$('#cvHead')?$('#cvHead').value||'一句触动我的话':(c.headline||'一句触动我的话');
+    var sub=$('#cvSub')?$('#cvSub').value:'';
+    var img=c.photo?new Image():null;
+    function paint(){
+      x.fillStyle='#f6f1e7';x.fillRect(0,0,W,H);
+      if(img&&img.complete&&img.naturalWidth){
+        // cover 裁切
+        var ir=img.width/img.height,cr=W/H,sx=0,sy=0,sw=img.width,sh=img.height;
+        if(ir>cr){sw=img.height*cr;sx=(img.width-sw)/2}else{sh=img.width/cr;sy=(img.height-sh)/2}
+        x.drawImage(img,sx,sy,sw,sh,0,0,W,H);
+      }
+      var tpl=c.tpl||0;
+      if(tpl===0){// 观点大字：图 + 下半纯色
+        var g=x.createLinearGradient(0,H*.35,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(20,16,10,.82)');g.addColorStop(1,'rgba(20,16,10,.95)');
+        x.fillStyle=g;x.fillRect(0,H*.3,W,H*.7);
+        x.fillStyle='#fff';x.font='bold 54px "Songti SC",serif';x.textAlign='left';
+        wrapText(x,head,44,H*.62,W-88,64);
+        if(sub){x.font='22px sans-serif';x.fillStyle='#d8cfc0';x.fillText(sub,44,H-52)}
+      }else if(tpl===1){// 金句卡：纯色 + 居中大字
+        x.fillStyle='#fffdf8';x.fillRect(0,0,W,H);
+        if(img){x.globalAlpha=.12;x.drawImage(img,0,0,W,H);x.globalAlpha=1}
+        x.fillStyle=col;x.fillRect(0,0,W,10);x.fillRect(0,H-10,W,10);
+        x.fillStyle='#2c2a26';x.font='bold 52px "Songti SC",serif';x.textAlign='center';
+        wrapText(x,head,W/2,H*.44,W-90,68,true);
+        if(sub){x.font='22px sans-serif';x.fillStyle='#9a9284';x.fillText(sub,W/2,H*.72)}
+      }else if(tpl===2){// 杂志风：全图 + 顶部小标 + 底部白字
+        var g2=x.createLinearGradient(0,0,0,H);g2.addColorStop(0,'rgba(0,0,0,.45)');g2.addColorStop(.4,'rgba(0,0,0,0)');g2.addColorStop(.7,'rgba(0,0,0,.6)');g2.addColorStop(1,'rgba(0,0,0,.85)');
+        x.fillStyle=g2;x.fillRect(0,0,W,H);
+        x.fillStyle=col;x.fillRect(40,42,60,6);
+        x.fillStyle='#fff';x.font='20px sans-serif';x.textAlign='left';x.fillText('READING NOTES',40,86);
+        x.font='bold 48px "Songti SC",serif';wrapText(x,head,40,H*.76,W-80,60);
+        if(sub){x.font='20px sans-serif';x.fillStyle='#e8e0d4';x.fillText(sub,40,H-46)}
+      }else{// 新书开箱：书照片留白 + 标签
+        x.fillStyle='#f6f1e7';x.fillRect(0,0,W,H);
+        if(img){x.drawImage(img,0,0,W,H*.75)}
+        x.fillStyle=col;x.fillRect(0,H*.75,W,H*.25);
+        x.fillStyle='#fff';x.font='bold 44px "Songti SC",serif';x.textAlign='center';
+        wrapText(x,head,W/2,H*.84,W-70,54,true);
+        if(sub){x.font='20px sans-serif';x.fillStyle='#f6e6e1';x.fillText(sub,W/2,H-34)}
+      }
+    }
+    if(img){img.onload=paint;img.onerror=paint;img.src=c.photo}else paint();
+  }
+  function wrapText(ctx,text,x,y,maxW,lineH,center){
+    var chars=String(text).split(''),line='',lines=[];
+    chars.forEach(function(ch){var t=line+ch;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=ch}else line=t});
+    if(line)lines.push(line);
+    lines=lines.slice(0,4);
+    lines.forEach(function(l,i){ctx.textAlign=center?'center':'left';ctx.fillText(l,center?(x):x,y+i*lineH)});
+  }
+
+  function paneBody(){
+    var p=curPost,b=findBook(curBook),st=styleOf(b);
+    $('#pane-body').innerHTML='<h4>⑤ 正文内容</h4>'+
+      '<p class="lead">两种用法：① 直接生成一篇完整初稿你来改；② 把你自己写的贴进来，让工具按风格优化结构、分段、补钩子。</p>'+
+      '<div class="two-col"><div><div class="field"><label class="lbl">书名</label><input class="inp" id="bdBook" value="'+esc(b.name)+'"></div>'+
+      '<div class="field"><label class="lbl">触动你的那句话（原文金句）</label><textarea class="ta" id="bdQuote" rows="2" placeholder="别人的评价，不是你的课题。">'+esc(p.spark)+'</textarea></div>'+
+      '<div class="field"><label class="lbl">你的真实场景</label><textarea class="ta" id="bdScene" rows="2" placeholder="昨晚娃睡了，我趴在床头读到这一页…">'+esc(p.angle)+'</textarea></div>'+
+      '<div class="field"><label class="lbl">模板</label><select class="sel" id="bdTpl">'+
+        '<option value="T1"'+((p.bodyTpl||'T1')==='T1'?' selected':'')+'>T1 金句拆解（一句→我的解释→场景→反问）</option>'+
+        '<option value="T2"'+((p.bodyTpl||'T1')==='T2'?' selected':'')+'>T2 问题回答（读前问→原答案→书给的答案→现在）</option>'+
+        '<option value="T3"'+((p.bodyTpl||'T1')==='T3'?' selected':'')+'>T3 场景共鸣（瞬间→那句→我的一句话）</option></select></div>'+
+      '<button class="btn cinnabar" id="bdGen">✦ 生成完整初稿</button></div>'+
+      '<div><div class="out-block"><div class="ob-l">最终正文（可直接改）</div>'+
+      '<textarea id="outBody" placeholder="生成的正文会出现在这里，也可以直接写你的版本…">'+esc(p.body)+'</textarea></div>'+
+      '<div class="field"><label class="lbl">我写的原稿（可选，用来优化）</label>'+
+      '<textarea class="ta" id="bdMine" rows="3" placeholder="把你写的草稿贴进来，点下面的按钮按风格优化">'+esc(p.mine||'')+'</textarea></div>'+
+      '<button class="btn moss" id="bdOpt">✧ 按《'+esc(b.name)+'》的风格优化我的原稿</button>'+
+      '<div class="tip-line" id="bdEngine"></div></div></div>'+
+      '<details style="margin-top:14px"><summary style="font-size:12px;color:var(--ink-3);cursor:pointer">⚙ 高级：用我自己的 DeepSeek key（更聪明）</summary>'+
+      '<div class="tip-line" style="margin-top:8px">留空用内置 SOP 引擎（离线、不花钱）。填 key 后走 DeepSeek，key 只存本机。</div>'+
+      '<input class="inp" id="aiKey" type="password" value="'+esc(localStorage.getItem('rd-ai-key')||'')+'" placeholder="sk-…" style="margin-top:8px"></details>';
+    $('#bdGen').onclick=function(){
+      collectPane();var key=$('#aiKey').value.trim();if(key)localStorage.setItem('rd-ai-key',key);
+      var inp={book:$('#bdBook').value.trim(),quote:$('#bdQuote').value.trim(),scene:$('#bdScene').value.trim(),
+        tpl:$('#bdTpl').value,kind:p.kind,style:st};
+      var btn=this;btn.textContent='生成中…';btn.disabled=true;
+      function show(txt){$('#outBody').value=txt;p.body=txt;p.bodyOrigin='ai';$('#bdEngine').textContent='已生成完整初稿，直接在上面改。最后那句真话换成你的。';btn.textContent='✦ 生成完整初稿';btn.disabled=false;toast('初稿写好了 ✓')}
+      if(key)genRemoteBody(inp,key).then(show).catch(function(){show(genBody(inp))});
+      else setTimeout(function(){show(genBody(inp))},240);
+    };
+    $('#bdOpt').onclick=function(){
+      var mine=$('#bdMine').value.trim();if(!mine){toast('先把你的原稿贴进来');return}
+      p.mine=mine;var opt=optimizeMine(mine,p.kind,st,$('#bdBook').value.trim());
+      $('#outBody').value=opt;p.body=opt;p.bodyOrigin='mine';toast('已按本书风格优化 ✓');
+    };
+  }
+
+  /* ===== 生成引擎（本地 SOP） ===== */
+  function pick(a,s){return a[Math.abs(s||0)%a.length]}
+  function coreOf(s){s=String(s||'').replace(/^[「"'【]/,'');var m=s.split(/[。！？!?\n]/);return (m[0]||s).slice(0,14)}
+  function genTitles(book,angle,st,kind){
+    var seed=(book+angle).length,core=coreOf(angle||book);
+    var pre={'新书装修':'终于读到','读书笔记':'读完','金句感受':'那句','纯金句':''}[kind]||'';
+    return [
+      pick(['我读完《'+book+'》，才敢承认'+core,'《'+book+'》里这句话，让我停了很久','读完《'+book+'》，我把'+core+'记在了本子上'],seed),
+      pick(['不是书太难，是你读晚了《'+book+'》','越读不进去的时候，越该翻《'+book+'》','别再假装读懂了《'+book+'》'],seed+1),
+      '《'+book+'》｜让我'+pick(['停止内耗','重新做选择','看懂自己','睡个好觉'],seed+2)+'的 3 个瞬间'
+    ];
+  }
+  function genBody(inp){
+    var book=inp.book||'这本书',quote=inp.quote||'那句话',scene=inp.scene||'',tpl=inp.tpl||'T1',core=coreOf(quote),seed=(book+quote+scene).length;
+    if(inp.kind==='纯金句'){
+      return '「'+quote+'」\n\n翻译成人话就是：'+pick(['别把别人的课题，扛成自己的责任。','不是做得不够多，是没给自己留位置。','读不完也没关系，读过就算数。'],seed)+'\n\n先收藏，留给需要的那一天。\n\n#读书笔记 #小红书读书 #金句摘抄';
+    }
+    if(inp.kind==='新书装修'){
+      return '【终于等到《'+book+'》】\n\n'+(scene||'拆开快递的那一刻，先愣了一下——比想象中薄，封面却很抓人。')+'\n\n为什么想读它？'+pick(['最近总在反复想同一个问题，希望书里有人替我说清楚。','被一句话种草：'+core,'想给忙乱的日子，找个安静的角落。'],seed+1)+'\n\n先不剧透，读完来评论区交作业。你最近在读哪本？';
+    }
+    var open,p2,p3,end;
+    if(tpl==='T1'){
+      open='【'+(scene||'昨晚娃睡了，我趴在床头翻《'+book+'》')+'】';
+      p2='书里那句「'+quote+'」让我停住了。我的第一反应是——原来我一直'+pick(['想多了','在替别人活','把自己排在最后'],seed+3)+'。';
+      p3='说回我自己。'+pick(['带娃、写代码、断更的小说，一样都没落下，可越忙越空。','我以前总怕别人失望，把"应该"活成了"必须"。','三十岁以后才发现，很多书得重新读，很多事得重新想。'],seed+4)+'这本书没教我大道理，只是把那句话，放进了我正在过的日子里。';
+      end='所以想问你一句：有没有哪句话，是你"早就懂、却一直没敢认"的？';
+    }else if(tpl==='T2'){
+      open='读《'+book+'》之前，我一直有个问题：'+pick(['为什么我越想读书，越读不进去？','怎么才能不那么在意别人的评价？','努力了这么久，为什么还是内耗？'],seed+5);
+      p2='我原来的答案是「'+pick(['再多读几本就好了','忍一忍就过去了','是我不够努力'],seed+6)+'」。书里给的却不一样：「'+quote+'」。';
+      p3='把两个答案放一起，才发现差别在哪——'+(scene||'那天加班到很晚，回家路上突然想明白')+'。现在我现在的答案是：'+pick(['先照顾好自己的感受，再谈别的。','不是读得多，是读到那句能用的。','课题要分开，日子要过给自己看。'],seed+7)+'。';
+      end='你的答案呢？评论区想听听你是怎么想通这件事的。';
+    }else{
+      open=pick(['晚上十点，娃刚睡，书翻到那一页。','地铁上看到有人捧着纸质书，突然觉得很珍贵。','一个很普通的下午，我读到《'+book+'》。'],seed+8);
+      p2='正好对上书里那句「'+quote+'」。那一刻我没记住章节，也没记住作者，只记住了这种被说中的感觉。';
+      p3=(scene||'我想起自己这段时间')+'——'+pick(['一边带娃一边写代码，忙到没时间好好读一本书。','总在别人的期待里找方向，忘了问自己想去哪。','把"没读完"当成失败，却忘了读书本来就不是任务。'],seed+9)+'。';
+      end='你最近有没有一个瞬间，也被某句话轻轻撞了一下？';
+    }
+    return [open,'',p2,'',p3,'',end].join('\n')+'\n\n'+(inp.style&&inp.style.tags?inp.style.tags:'#读书笔记 #小红书读书');
+  }
+  function optimizeMine(mine,kind,st,book){
+    var paras=mine.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+    var head='【'+(book?'《'+book+'》':'我读到的那句话')+'】';
+    var body=paras.length?paras.map(function(p,i){return (i===0?'【开篇】':'')+p}).join('\n\n'):mine;
+    var tail='\n\n——\n\n你呢？评论区想听听你的想法。\n\n'+(st&&st.tags?st.tags:'#读书笔记 #小红书读书');
+    return head+'\n\n'+body+tail;
+  }
+  function genRemoteBody(inp,key){
+    var st=inp.style||{};
+    var prompt='你是小红书读书博主「路小垚」的写手。风格：'+st.tone+'。'+st.desc+'\n'+
+      '素材：书名《'+inp.book+'》；触动的那句话「'+inp.quote+'」；真实场景「'+inp.scene+'」。笔记类型：'+inp.kind+'。\n'+
+      '写一篇 200-400 字小红书正文：第一句是具体场景，四段式，结尾是一个真问题，最后附标签。直接输出正文，不要解释。';
+    return fetch('https://api.deepseek.com/v1/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:prompt}],temperature:.9})})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(j){return j.choices[0].message.content.trim()});
+  }
+
+  function paneHook(){
+    var p=curPost;
+    $('#pane-hook').innerHTML='<h4>⑥ 互动钩子</h4>'+
+      '<p class="lead">选几个放进正文结尾，把话筒递给读者。评论是小红书最看重的互动信号。</p>'+
+      '<div class="hook-list" id="hookList">'+HOOKS.map(function(h){
+        return '<label class="hook'+(p.hooks.indexOf(h.k)>=0?' on':'')+'" data-hk="'+h.k+'">'+
+          '<input type="checkbox" '+(p.hooks.indexOf(h.k)>=0?'checked':'')+'>'+
+          '<span><span class="hk-t">'+h.t+'</span><span class="hk-d">'+esc(h.d)+'</span></span>'+
+          '<span class="hk-k">'+h.k+'</span></label>'}).join('')+'</div>'+
+      '<div class="field" style="margin-top:16px"><label class="lbl">标签（本书风格已预填）</label>'+
+      '<input class="inp" id="postTags" value="'+esc(p.tags||(styleOf(findBook(curBook)).tags||''))+'" placeholder="#读书笔记 #小红书读书 …"></div>'+
+      '<div class="field"><label class="lbl">可直接复制到正文结尾的钩子文案</label>'+
+      '<div class="mine-box" id="hookCopy">'+hookText(p.hooks)+'</div>'+
+      '<button class="btn sm" id="copyHook" style="margin-top:8px">复制这段</button></div>';
+    $('#hookList').addEventListener('click',function(e){
+      var h=e.target.closest('.hook');if(!h)return;
+      setTimeout(function(){h.classList.toggle('on',h.querySelector('input').checked);
+        p.hooks=$$('.hook.on').map(function(x){return x.dataset.hk});
+        $('#hookCopy').textContent=hookText(p.hooks)},0);
+    });
+    $('#copyHook').onclick=function(){copy($('#hookCopy').textContent)};
+  }
+  function hookText(keys){
+    return HOOKS.filter(function(h){return keys.indexOf(h.k)>=0}).map(function(h){return h.d}).join('\n\n')||'（还没选钩子）';
+  }
+
+  function panePlan(){
+    var p=curPost;
+    $('#pane-plan').innerHTML='<h4>⑦ 发布排期</h4>'+
+      '<p class="lead">定个日期，默认晚 20:00 发布。排好后到「排期」页能看到日历。</p>'+
+      '<div class="row"><div class="field"><label class="lbl">发布日期</label><input class="inp" type="date" id="postDate" value="'+esc(p.date||today())+'"></div>'+
+      '<div class="field"><label class="lbl">时间</label><input class="inp" type="time" id="postTime" value="'+esc(p.time||'20:00')+'"></div></div>'+
+      '<div class="field"><label class="lbl">状态</label><select class="sel" id="postStatus">'+
+      STATUS.map(function(s){return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+      '<div class="tip-line">💡 发布后记得去飞书「小红书笔记流水」记一行真实数据，复盘页会读到它。</div>';
+    $('#postStatus').onchange=function(){p.status=this.value};
+  }
+
+  /* ===== 排期 ===== */
+  var calY,calM;
+  function initCal(){var d=new Date();calY=d.getFullYear();calM=d.getMonth()}
+  $('#prevM').onclick=function(){calM--;if(calM<0){calM=11;calY--}renderCal()};
+  $('#nextM').onclick=function(){calM++;if(calM>11){calM=0;calY++}renderCal()};
+  function allScheduled(){var out=[];S.books.forEach(function(b){b.posts.forEach(function(p){if(p.date)out.push({b:b,p:p})})});return out}
+  function renderCal(){
+    if(calY==null)initCal();
+    $('#calTitle').textContent=calY+' 年 '+(calM+1)+' 月';
+    var wd=['日','一','二','三','四','五','六'],h=wd.map(function(w){return '<div class="wd">'+w+'</div>'}).join('');
+    var first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate();
+    for(var i=0;i<first;i++)h+='<div class="cell pad"></div>';
+    for(var d=1;d<=days;d++){
+      var ds=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var items=allScheduled().filter(function(x){return x.p.date===ds});
+      h+='<div class="cell'+(ds===today()?' today':'')+'" data-date="'+ds+'"><div class="d">'+d+(ds===today()?' ·今':'')+'</div>'+
+        items.map(function(x){return '<div class="chip" title="'+esc(x.b.name+' · '+x.p.kind)+'">'+esc(x.p.kind)+' '+esc(x.p.time||'20:00')+'</div>'}).join('')+'</div>';
+    }
+    $('#cal').innerHTML=h;
+  }
+  function renderPool(){
+    var pool=[];S.books.forEach(function(b){b.posts.forEach(function(p){if(p.status==='待发布'||(!p.date&&p.status!=='已发布'))pool.push({b:b,p:p})})});
+    $('#schedPool').innerHTML=pool.length?pool.slice(0,20).map(function(x){
+      return '<div class="sched-item" style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">'+
+        '<span class="tag t-gray">'+esc(x.b.name)+'</span><span style="flex:1">'+esc(x.p.kind)+' '+esc(x.p.titleChosen||'')+'</span>'+
+        '<button class="btn sm" data-quick="'+x.b.id+'|'+x.p.id+'">排到明天</button></div>'}).join(''):'<div class="empty">没有待排期的笔记</div>';
+  }
+  $('#schedPool').onclick=function(e){var b=e.target.closest('[data-quick]');if(!b)return;
+    var ps=b.dataset.quick.split('|'),p=findPost(ps[0],ps[1]);
+    var d=new Date();d.setDate(d.getDate()+1);p.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    p.status='待发布';save();renderCal();renderPool();toast('已排到明天 20:00')};
+
+  /* ===== 复盘（只读飞书） ===== */
+  function xhsData(){return (window.XHS_DATA)?window.XHS_DATA:{updatedAt:'',flow:[],lib:[]}}
+  function renderReview(){
+    var X=xhsData(),rs=(X.flow||[]).slice().sort(function(a,b){return (b.favs||0)-(a.favs||0)});
+    $('#xhsMeta').innerHTML='<b>同步于 '+(X.updatedAt||'—')+'</b> · 共 '+rs.length+' 条真实流水（来源：飞书「小红书笔记流水」）';
+    $('#reviewBody').innerHTML=rs.length?rs.map(function(r,i){
+      var fr=r.favRate||0,c=fr>=20?'good':(fr>=8?'':'bad');
+      var tp=Array.isArray(r.type)?r.type.join('/'):(r.type||'');
+      return '<tr><td>'+(i===0?'🏆 ':'')+esc(r.title)+'<div style="font-size:10.5px;color:var(--ink-3)">'+esc(tp)+(r.book?' · '+esc(r.book):'')+'</div></td>'+
+        '<td style="white-space:nowrap;color:var(--ink-3)">'+esc(r.date)+'</td><td>'+(r.views||0).toLocaleString()+'</td><td>'+(r.likes||0)+'</td>'+
+        '<td class="metric">'+esc(r.favs||0)+'</td><td>'+(r.comments||0)+'</td><td>'+(r.shares||0)+'</td>'+
+        '<td class="metric '+c+'">'+fr+'%</td><td style="max-width:170px;font-size:11px;color:var(--ink-2)">'+esc(r.note||'')+'</td>'+
+        '<td><button class="btn sm" data-rule="'+i+'">写进规则</button></td></tr>'}).join(''):
+      '<tr><td colspan="10" style="text-align:center;color:var(--ink-3);padding:26px">还没拉到数据，先在飞书表格记几行，再跑 <code>python scripts/sync_xhs.py</code></td></tr>';
+    $('#ruleList').innerHTML=S.rules.length?S.rules.map(function(r){return '<div class="rule-item"><span style="color:var(--moss)">✓</span><span>'+esc(r.text)+
+      '<div class="from">来源：'+esc(r.from)+'</div></span><button class="btn ghost sm" data-ruledel="'+r.id+'" style="margin-left:auto">✕</button></div>'}).join(''):'<div class="empty">还没有沉淀的规则</div>';
+  }
+  $('#reviewBody').addEventListener('click',function(e){var r=e.target.closest('[data-rule]');if(!r)return;
+    var X=xhsData(),rs=(X.flow||[]).slice().sort(function(a,b){return (b.favs||0)-(a.favs||0)}),x=rs[+r.dataset.rule];if(!x)return;
+    var nt=(x.note||'').replace(/收藏率[\d.]+%?/g,'').replace(/[，,、|\s]+$/,'').trim()||'结构值得复用';
+    S.rules.push({id:uid(),text:'复用高收藏结构（参考《'+x.title+'》，收藏率'+(x.favRate||0)+'%｜'+nt+'）',from:'复盘 '+(x.date||'')});
+    save();renderReview();toast('已写进规则 ✓')});
+  $('#ruleList').onclick=function(e){var b=e.target.closest('[data-ruledel]');if(b){S.rules=S.rules.filter(function(x){return x.id!==b.dataset.ruledel});save();renderReview()}};
+
+  /* ===== 风格库 ===== */
+  function renderStyles(){
+    $('#styleList').innerHTML=S.styles.map(function(s){
+      var used=S.books.filter(function(b){return b.styleId===s.id}).length;
+      var sw=(s.cpl||[]).map(function(c){return '<i style="background:'+c+'"></i>'}).join('');
+      return '<div class="card stylecard"><div class="sc-name">'+esc(s.name)+'</div>'+
+        '<div class="sc-desc">'+esc(s.desc)+'</div><div class="tip-line">调性：'+esc(s.tone)+' · '+used+' 本书在用</div>'+
+        '<div class="swatches">'+sw+'</div><div class="sc-ex">'+esc(s.ex)+'</div>'+
+        '<div class="sc-tags">'+esc(s.tags||'').split(/\s+/).filter(Boolean).slice(0,4).map(function(t){return '<span class="tag t-gold">'+esc(t)+'</span>'}).join('')+'</div>'+
+        '<div class="sc-foot"><button class="btn sm" data-edit="'+s.id+'">编辑</button>'+
+        '<button class="btn sm ghost" data-del="'+s.id+'">删除</button>'+(used?'<span class="tip-line" style="margin:0">有书在用，删除后这些书回到默认风格</span>':'')+'</div></div>';
+    }).join('');
+  }
+  $('#newStyle').onclick=function(){editStyle(null)};
+  function editStyle(s){
+    var isNew=!s;s=s||{id:uid(),name:'',desc:'',tone:'',ex:'',tags:'#读书笔记 #小红书读书',cpl:['#b9402f','#f6f1e7','#2c2a26']};
+    var name=prompt('风格名',s.name);if(name===null)return;
+    var desc=prompt('一句说明（你的写法是怎样的）',s.desc);if(desc===null)return;
+    var tone=prompt('调性关键词（用顿号隔开）',s.tone);if(tone===null)return;
+    var ex=prompt('一句示例文案',s.ex);if(ex===null)return;
+    var tags=prompt('默认标签',s.tags);if(tags===null)return;
+    s.name=name.trim()||'未命名风格';s.desc=desc.trim();s.tone=tone.trim();s.ex=ex.trim();s.tags=tags.trim();
+    if(isNew)S.styles.push(s);save();renderStyles();toast('风格已保存')}
+  $('#styleList').addEventListener('click',function(e){
+    var ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+    if(ed)editStyle(S.styles.find(function(s){return s.id===ed.dataset.edit}));
+    if(dl){var id=dl.dataset.del;if(S.books.some(function(b){return b.styleId===id})){if(!confirm('有书正在用这套风格，删除后它们会回到第一套。继续？'))return}
+      S.styles=S.styles.filter(function(s){return s.id!==id});if(!S.styles.length)S.styles=STYLE_SEED.map(function(s){return Object.assign({},s)});
+      S.books.forEach(function(b){if(b.styleId===id)b.styleId=S.styles[0].id});save();renderStyles();toast('已删除')}
+  });
+
+  /* ===== 启动 ===== */
+  load();go('dash');
+})();
+</script>
+</body>
+</html>

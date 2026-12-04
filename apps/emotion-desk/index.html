@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公众号·心理情感工作台 · 路小垚</title>
+<style>
+:root{
+  --paper:#f4f2f7; --paper-2:#fdfcff; --paper-3:#ece8f2;
+  --ink:#2f2b39; --ink-2:#5d576c; --ink-3:#9891a6;
+  --line:#e4dfee; --line-2:#cec6dc;
+  --plum:#7a5c8f; --plum-soft:#efe8f5;
+  --rose:#b25d6e; --rose-soft:#f7e9ec;
+  --calm:#4f7a86; --calm-soft:#e6f0f2;
+  --gold:#a8802f; --gold-soft:#f5ecd8;
+  --moss:#55705e; --moss-soft:#e7eee6;
+  --serif:'Songti SC','STSong','Noto Serif CJK SC',Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  --shadow:0 2px 14px rgba(80,60,100,.07); --shadow-lg:0 12px 40px rgba(60,45,80,.16);
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(circle at 10% 6%,rgba(122,92,143,.06),transparent 32%),
+                   radial-gradient(circle at 90% 94%,rgba(178,93,110,.05),transparent 30%);
+  min-height:100vh;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:9px;border:2px solid var(--paper)}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;min-height:100vh}
+.side{width:218px;flex:0 0 218px;background:var(--paper-2);border-right:1px solid var(--line);
+  padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;z-index:5}
+.brand{padding:0 8px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand h1{font-family:var(--serif);font-size:19px;letter-spacing:.5px;display:flex;align-items:center;gap:9px;line-height:1.3}
+.seal{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--plum);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-family:var(--serif);font-size:17px;box-shadow:0 3px 10px rgba(122,92,143,.35)}
+.brand p{font-size:11px;color:var(--ink-3);margin-top:8px;line-height:1.5}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:transparent;
+  border-radius:9px;color:var(--ink-2);text-align:left;font-size:13.5px;transition:.15s}
+.nav button:hover{background:var(--paper-3)}
+.nav button.on{background:var(--plum);color:#fff;box-shadow:0 3px 10px rgba(122,92,143,.25)}
+.nav .ic{width:18px;text-align:center;font-size:15px}
+.nav .bdg{margin-left:auto;font-size:10px;background:var(--paper-3);color:var(--ink-2);padding:1px 7px;border-radius:9px}
+.nav button.on .bdg{background:rgba(255,255,255,.25);color:#fff}
+.side-foot{border-top:1px solid var(--line);padding-top:14px;margin-top:10px;font-size:11px;color:var(--ink-3);line-height:1.6}
+.side-foot b{color:var(--plum)}
+
+.main{flex:1;min-width:0;padding:32px 40px 60px;max-width:1400px;margin:0 auto;width:100%}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h2{font-family:var(--serif);font-size:26px;letter-spacing:.5px}
+.topbar .sub{color:var(--ink-3);font-size:13px;margin-top:4px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-2);background:var(--paper-2);padding:8px 15px;border-radius:8px;font-size:13px;color:var(--ink);transition:.15s;font-weight:500}
+.btn:hover{border-color:var(--plum);color:var(--plum)}
+.btn.pri{background:var(--plum);color:#fff;border-color:var(--plum);box-shadow:0 3px 10px rgba(122,92,143,.25)}
+.btn.pri:hover{background:#6a4d80;color:#fff}
+.btn.rose{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-3)}
+.btn.ghost:hover{color:var(--plum);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.cards2{grid-template-columns:repeat(2,1fr)}
+.cards3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);position:relative;min-width:0}
+.card.stat .deco{position:absolute;right:14px;top:10px;font-size:26px;opacity:.15;font-family:var(--serif)}
+.card.stat .n{font-family:var(--serif);font-size:32px;line-height:1;color:var(--plum)}
+.card.stat .k{font-size:12px;color:var(--ink-3);margin-top:9px}
+.sec-title{font-family:var(--serif);font-size:17px;margin:26px 0 13px;display:flex;align-items:center;gap:8px}
+.sec-title .n{font-size:11px;font-family:var(--sans);color:var(--ink-3);font-weight:400}
+.lead{color:var(--ink-2);font-size:13px;line-height:1.7;margin-bottom:14px}
+.tip-line{font-size:12px;color:var(--ink-3);line-height:1.6}
+.empty{padding:40px 20px;text-align:center;color:var(--ink-3);border:1px dashed var(--line-2);border-radius:var(--r);font-size:13px}
+
+/* 状态机看板 */
+.flowbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.flowitem{display:flex;align-items:center;gap:8px;font-size:12px;flex:1;min-width:150px}
+.flowitem .dot{width:9px;height:9px;border-radius:50%}
+.flowitem .bar{flex:1;height:6px;background:var(--paper-3);border-radius:6px;overflow:hidden}
+.flowitem .bar i{display:block;height:100%;border-radius:6px}
+.flowitem .num{font-family:var(--serif);font-size:15px;width:20px;text-align:right}
+
+/* 标签 */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.t-plum{background:var(--plum-soft);color:var(--plum)}
+.t-rose{background:var(--rose-soft);color:var(--rose)}
+.t-calm{background:var(--calm-soft);color:var(--calm)}
+.t-gold{background:var(--gold-soft);color:var(--gold)}
+.t-moss{background:var(--moss-soft);color:var(--moss)}
+.t-gray{background:var(--paper-3);color:var(--ink-2)}
+
+/* 选题池卡片 */
+.topic-card{padding:16px}
+.topic-card .anchor{font-family:var(--serif);font-size:15px;line-height:1.5;margin-bottom:10px}
+.topic-card .diag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.topic-card .diag span{font-size:11px;background:var(--paper-3);padding:3px 9px;border-radius:6px;color:var(--ink-2)}
+.scores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.score{text-align:center}
+.score .lab{font-size:10px;color:var(--ink-3)}
+.score .v{font-family:var(--serif);font-size:18px}
+.dotline,.dots{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.dotline i,.dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.dotline i.on,.dots i.on{background:var(--plum)}
+
+/* 文章卡片 */
+.art-card{padding:16px;cursor:pointer;transition:.15s}
+.art-card:hover{border-color:var(--plum);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.art-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.art-title{font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.5;margin-bottom:4px}
+.art-sub{font-size:11px;color:var(--ink-3)}
+.steps-mini{display:flex;gap:4px;margin:14px 0 10px}
+.sm-step{height:5px;flex:1;border-radius:5px;background:var(--paper-3)}
+.sm-step.on{background:var(--plum)}
+.art-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* 素材四格 */
+.mat-cell{min-height:130px}
+.mat-cell h4{font-size:13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.warn{font-size:10px;color:var(--rose);font-weight:400}
+.mat-item{font-size:12px;padding:7px 10px;background:var(--paper-3);border-radius:7px;margin-bottom:6px;line-height:1.5;position:relative;word-break:break-word}
+.mat-item .x{position:absolute;right:6px;top:5px;cursor:pointer;color:var(--ink-3)}
+
+/* 表单 */
+.field{margin-bottom:14px}
+.field.full{grid-column:1/-1}
+.lbl{display:block;font-size:12px;color:var(--ink-2);margin-bottom:6px;font-weight:500}
+.lbl .hint{color:var(--ink-3);font-weight:400;margin-left:6px}
+.inp,textarea,select{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:9px 11px;background:var(--paper-2);resize:vertical;line-height:1.6}
+.inp:focus,textarea:focus,select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+textarea{min-height:80px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.checkline{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--ink-2);padding:6px 0;cursor:pointer}
+.checkline input{margin-top:3px;accent-color:var(--plum)}
+.checkline.done{text-decoration:line-through;color:var(--ink-3)}
+.panel{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel h5{font-size:13px;margin-bottom:10px;color:var(--plum);font-family:var(--serif)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+
+/* 向导 */
+.mask{position:fixed;inset:0;background:rgba(35,28,45,.5);z-index:50;display:none;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(3px)}
+.mask.on{display:flex}
+.wiz{background:var(--paper);border-radius:16px;width:100%;max-width:1080px;height:min(92vh,940px);max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);overflow:hidden}
+.wiz-head{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--paper-2);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.wiz-head h3{font-family:var(--serif);font-size:19px}
+.wiz-head .sub{font-size:12px;color:var(--ink-3);margin-top:3px}
+.wiz-engine{font-size:11px;color:var(--ink-3);margin-top:5px}
+.wiz-engine b{color:var(--plum)}
+.wiz-tabs{display:flex;gap:0;background:var(--paper-2);border-bottom:1px solid var(--line);padding:0 16px;overflow-x:auto}
+.wiz-tabs button{border:none;background:transparent;padding:12px 13px;font-size:12.5px;color:var(--ink-3);white-space:nowrap;border-bottom:2px solid transparent;min-width:max-content}
+.wiz-tabs button.on{color:var(--plum);border-color:var(--plum);font-weight:600}
+.wiz-tabs button.done::after{content:' ✓';color:var(--moss)}
+.wiz-body{flex:1;overflow:auto;padding:24px;background:var(--paper)}
+.wiz-foot{padding:14px 24px;border-top:1px solid var(--line);background:var(--paper-2);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wiz-pane{display:none}
+.wiz-pane.on{display:block;animation:fade .2s}
+.wiz-pane h4{font-family:var(--serif);font-size:18px;margin-bottom:5px}
+.wiz-pane .pdesc{color:var(--ink-3);font-size:12.5px;margin-bottom:18px;line-height:1.6}
+
+.gen-list{display:flex;flex-direction:column;gap:9px;margin:12px 0}
+.gen-opt{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);cursor:pointer;font-size:13px;line-height:1.5;transition:.15s;position:relative}
+.gen-opt:hover{border-color:var(--plum)}
+.gen-opt.on{border-color:var(--plum);background:var(--plum-soft);font-weight:500}
+.gen-opt .mech{display:inline-block;font-size:10px;color:var(--plum);background:var(--paper-2);padding:1px 7px;border-radius:5px;margin-right:8px;border:1px solid var(--line)}
+.step-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;background:var(--gold-soft);color:var(--gold);margin-left:8px}
+.path-row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:start;margin-bottom:10px;padding:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:9px}
+.path-row .pn{font-family:var(--serif);font-size:13px;color:var(--plum);line-height:1.5}
+.path-row .pw{font-size:11px;color:var(--ink-3);text-align:right}
+.path-row textarea{min-height:52px;font-size:12px}
+.golden-mark{background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+  padding:11px 22px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow-lg)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.metric-row{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:8px;padding:11px 10px;border-bottom:1px solid var(--line);font-size:12.5px;align-items:center}
+.metric-row.head{color:var(--ink-3);font-size:11px;background:var(--paper-3);border-radius:8px 8px 0 0}
+.metric-row .t{font-family:var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hookchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border:1px solid var(--line-2);border-radius:7px;margin:0 6px 6px 0;cursor:pointer;background:var(--paper-2)}
+.hookchip.on{border-color:var(--plum);background:var(--plum-soft);color:var(--plum)}
+details.adv summary{cursor:pointer;font-size:12px;color:var(--ink-3)}
+.dim-note{font-size:11px;color:var(--ink-3);margin-top:4px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.cards2,.cards3{grid-template-columns:1fr}.main{padding:24px 20px}.side{width:180px;flex-basis:180px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <h1><span class="seal">心</span>心理情感工作台</h1>
+      <p>公众号垂直号 · 爆款 SOP 全流程<br>选题 → 诊断 → 骨架 → 成稿 → 发布 → 复盘</p>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="dash" class="on"><span class="ic">◈</span>概览</button>
+      <button data-v="topics"><span class="ic">◎</span>情绪选题池<span class="bdg" id="bdg-topics">0</span></button>
+      <button data-v="articles"><span class="ic">▤</span>文章流水线<span class="bdg" id="bdg-arts">0</span></button>
+      <button data-v="materials"><span class="ic">▦</span>素材库<span class="bdg" id="bdg-mat">0</span></button>
+      <button data-v="plan"><span class="ic">▦</span>发布排期</button>
+      <button data-v="review"><span class="ic">◇</span>数据复盘</button>
+      <button data-v="persona"><span class="ic">❖</span>人设与规范</button>
+    </nav>
+    <div class="side-foot">
+      生成引擎：<b id="engineLabel">本地 SOP 引擎</b><br>
+      数据存本机 · <span id="ver">v1</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 概览 -->
+    <section class="view on" id="v-dash">
+      <div class="topbar">
+        <div><h2>概览</h2><div class="sub">一条选题从进池到发布到复盘，全程可追溯</div></div>
+        <div class="actions"><button class="btn pri" data-go="topics">＋ 去选题池</button></div>
+      </div>
+      <div class="grid stats" id="stats"></div>
+      <div class="sec-title">状态机看板 <span class="n">想法 → 诊断 → 骨架 → 成稿 → 已发</span></div>
+      <div class="card"><div class="flowbar" id="flow"></div></div>
+      <div class="grid cards2" style="margin-top:16px">
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 10px">本周主题周 <span class="n">聚焦一个情绪锚点</span></div>
+          <p class="tip-line" id="weekTip"></p>
+          <div class="row" style="margin-top:12px">
+            <input class="inp" id="weekTheme" placeholder="如：停止内耗 / 讨好型人格">
+            <button class="btn pri" id="saveWeek">保存主题</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 10px">素材弹药预警 <span class="n">低于 10 条要补料</span></div>
+          <div id="matWarn"></div>
+        </div>
+      </div>
+      <div class="sec-title">四大常青方向 <span class="n">垂直越深，覆盖越广</span></div>
+      <div class="grid cards2" id="dirGrid"></div>
+    </section>
+
+    <!-- 选题池 -->
+    <section class="view" id="v-topics">
+      <div class="topbar">
+        <div><h2>情绪选题池</h2><div class="sub">先填诊断卡，四维打分合格再进流水线</div></div>
+        <div class="actions">
+          <button class="btn" id="radarBtn">◉ 情绪雷达·生成候选</button>
+          <button class="btn pri" id="newTopic">＋ 新建选题</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <p class="tip-line">爆款选题三特征：<b style="color:var(--plum)">议题公共性</b>（社会情绪，非私人琐事）· <b style="color:var(--plum)">情绪极性高</b>（委屈/愤怒/释怀/觉醒）· <b style="color:var(--plum)">身份认同强</b>（构建"我们"）。雷达从热榜提炼高频情绪词。</p>
+      </div>
+      <div class="grid cards2" id="topicGrid"></div>
+    </section>
+
+    <!-- 文章流水线 -->
+    <section class="view" id="v-articles">
+      <div class="topbar">
+        <div><h2>文章流水线</h2><div class="sub">每篇走完整 7 步；点卡片进入</div></div>
+        <div class="actions"><button class="btn pri" id="newArt">＋ 新建文章</button></div>
+      </div>
+      <div class="grid cards3" id="artGrid"></div>
+    </section>
+
+    <!-- 素材库 -->
+    <section class="view" id="v-materials">
+      <div class="topbar">
+        <div><h2>素材库</h2><div class="sub">四格分类：金句 / 开头 / 案例 / 数据 —— 写稿时直接调用</div></div>
+        <div class="actions"><button class="btn" id="seedMat">补一批示例素材</button></div>
+      </div>
+      <div class="grid cards2" id="matGrid"></div>
+    </section>
+
+    <!-- 排期 -->
+    <section class="view" id="v-plan">
+      <div class="topbar">
+        <div><h2>发布排期</h2><div class="sub">情感文黄金时段：周五晚～周日早；日常 21:00–23:00</div></div>
+        <div class="actions"><button class="btn pri" id="autoPlan">⚡ 智能排期</button></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <p class="tip-line">节奏建议：<b style="color:var(--plum)">每周 2–3 篇</b>稳定更新养读者期待；主题周里所有文章围绕同一锚点。智能排期会按方向轮换 + 黄金时段自动填日期时间。</p>
+      </div>
+      <div class="card"><div id="planList"></div></div>
+    </section>
+
+    <!-- 复盘 -->
+    <section class="view" id="v-review">
+      <div class="topbar">
+        <div><h2>数据复盘</h2><div class="sub">四指标 → 四个优化动作；结论写回规则，下次选题自动出现在眼前</div></div>
+        <div class="actions"><button class="btn" id="addRule">＋ 沉淀规则</button></div>
+      </div>
+      <div class="grid cards2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 10px">四指标诊断</div>
+          <div class="tip-line">
+            · <b>打开率低</b> → 优化标题和封面<br>
+            · <b>完读率低</b> → 优化开头和结构<br>
+            · <b>分享率低</b> → 补情绪价值、金句、社交货币<br>
+            · <b>互动率低</b> → 话题加争议性，开发系列选题
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 10px">已沉淀规则 <span class="n">复盘结论写回，下篇自动带出</span></div>
+          <div id="ruleList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-title" style="margin:0 0 12px">已发布文章数据</div>
+        <div id="reviewTable"><div class="empty">还没有已发布的文章。发布后在文章流水线第⑦步录入数据。</div></div>
+      </div>
+    </section>
+
+    <!-- 人设与规范 -->
+    <section class="view" id="v-persona">
+      <div class="topbar">
+        <div><h2>人设与规范</h2><div class="sub">真实感 &gt; 完美人设 · 视觉统一带来识别度</div></div>
+      </div>
+      <div class="grid cards2">
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 12px">账号人设</div>
+          <div class="field"><label class="lbl">账号名 / 昵称</label><input class="inp" data-persona="name" placeholder="如：知野 · 情绪观察室"></div>
+          <div class="field"><label class="lbl">身份标签 <span class="hint">真实感 + 专业感，如"前心理咨询从业者"</span></label><input class="inp" data-persona="identity" placeholder="真实的身份背书"></div>
+          <div class="field"><label class="lbl">一句话定位</label><input class="inp" data-persona="slogan" placeholder="化解情绪内耗，陪你把日子过明白"></div>
+          <div class="field"><label class="lbl">口头禅 / 称呼读者</label><input class="inp" data-persona="voice" placeholder="如："你"、用"先生"式称呼"></div>
+          <p class="tip-line" style="color:var(--rose)">⚠ AI 是副驾驶：务必注入你的真实经历、观点和语气。平台对高比例 AI 内容有限流风险。</p>
+        </div>
+        <div class="card">
+          <div class="sec-title" style="margin:0 0 12px">视觉与排版规范 <span class="n">模板不超过 2 套</span></div>
+          <div class="field"><label class="lbl">正文字号</label><input class="inp" data-persona="fs" value="15-16px"></div>
+          <div class="field"><label class="lbl">行间距</label><input class="inp" data-persona="lh" value="1.75-2 倍"></div>
+          <div class="field"><label class="lbl">加粗规则</label><input class="inp" data-persona="bold" value="一屏不超过 2 处"></div>
+          <div class="field"><label class="lbl">配图间隔</label><input class="inp" data-persona="img" value="每 500-800 字一张"></div>
+          <div class="field"><label class="lbl">配色方案</label><input class="inp" data-persona="color" value="主色 ≤ 3 种，固定不变"></div>
+          <div class="field"><label class="lbl">头图风格</label><input class="inp" data-persona="cover" value="固定版式，只换文字"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 选题编辑弹窗 -->
+<div class="mask" id="topicMask">
+  <div class="wiz" style="max-width:760px;height:auto;max-height:92vh">
+    <div class="wiz-head"><div><h3 id="topicHead">新建选题 · 诊断卡</h3><div class="sub">一句话说清：写给谁、戳什么痛、反常识在哪、能给什么行动</div></div>
+      <button class="btn ghost" id="closeTopic">✕ 关闭</button></div>
+    <div class="wiz-body">
+      <div class="formgrid">
+        <div class="field full"><label class="lbl">社会情绪锚点 / 选题 <span class="hint">如：30岁未婚焦虑、讨好型人格、原生家庭</span></label><input class="inp" data-t="anchor" placeholder="这篇文章写的社会情绪议题"></div>
+        <div class="field"><label class="lbl">目标人群隐痛</label><input class="inp" data-t="pain" placeholder="他们不敢承认的那件事"></div>
+        <div class="field"><label class="lbl">情绪触发点</label><input class="inp" data-t="trigger" placeholder="愤怒/委屈/释怀/觉醒"></div>
+        <div class="field"><label class="lbl">反常识角度</label><input class="inp" data-t="angle" placeholder="颠覆常规认知的判断"></div>
+        <div class="field"><label class="lbl">可输出的行动建议</label><input class="inp" data-t="action" placeholder="读者看完能立刻做的一件小事"></div>
+      </div>
+      <div class="panel"><h5>选题质量四维打分（1-5）</h5>
+        <div class="row">
+          <div><label class="lbl">情绪浓度</label><input type="number" min="1" max="5" class="inp" data-t="sEmo" value="3"></div>
+          <div><label class="lbl">代入感</label><input type="number" min="1" max="5" class="inp" data-t="sRelate" value="3"></div>
+          <div><label class="lbl">讨论空间</label><input type="number" min="1" max="5" class="inp" data-t="sDebate" value="3"></div>
+          <div><label class="lbl">可执行性</label><input type="number" min="1" max="5" class="inp" data-t="sDo" value="3"></div>
+        </div>
+        <div class="dim-note">合格线：四维均 ≥ 4。低于 4 的维度就是这篇要补的短板。</div>
+      </div>
+      <div class="field"><label class="lbl">归属方向</label><select class="inp" id="topicDir"></select></div>
+    </div>
+    <div class="wiz-foot"><span class="tip-line" id="topicVerdict"></span>
+      <div><button class="btn ghost" id="delTopic" style="display:none;color:var(--rose)">删除</button>
+      <button class="btn pri" id="saveTopic">保存选题</button></div></div>
+  </div>
+</div>
+
+<!-- 文章 7 步向导 -->
+<div class="mask" id="wizMask">
+  <div class="wiz">
+    <div class="wiz-head">
+      <div><h3 id="wizTitle">文章流水线</h3><div class="sub" id="wizSub"></div><div class="wiz-engine" id="wizEngine"></div></div>
+      <button class="btn ghost" id="btnCloseWiz">✕ 关闭</button>
+    </div>
+    <div class="wiz-tabs" id="wizTabs"></div>
+    <div class="wiz-body" id="wizBody">
+      <div class="wiz-pane" data-pane="0"></div>
+      <div class="wiz-pane" data-pane="1"></div>
+      <div class="wiz-pane" data-pane="2"></div>
+      <div class="wiz-pane" data-pane="3"></div>
+      <div class="wiz-pane" data-pane="4"></div>
+      <div class="wiz-pane" data-pane="5"></div>
+      <div class="wiz-pane" data-pane="6"></div>
+    </div>
+    <div class="wiz-foot">
+      <button class="btn" id="wizPrev">← 上一步</button>
+      <span class="tip-line" id="wizProgress"></span>
+      <button class="btn pri" id="wizNext">下一步 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 常量 ============ */
+var KEY='wx-emotion-desk-v1';
+var DIRS=[
+  {id:'stop',name:'停止内耗',ic:'◐',desc:'反焦虑、心灵减负、关系断舍离。把"不合群"重新定义成"干净"，从现象→本质→升华。'},
+  {id:'marry',name:'婚姻相处',ic:'❖',desc:'微观切角：不谈"什么是爱"，只谈"顶级表现"。否定普遍现象来立住新观点。'},
+  {id:'self',name:'自我接纳',ic:'✿',desc:'情绪释放与重建。真实场景+暴露不完美，把功劳还给读者："这不是我的感悟，是你们正在经历的。"'},
+  {id:'happy',name:'快乐秘诀',ic:'◈',desc:'数字+秘诀给干货感。"保持快乐的三大秘诀"，一眼告诉读者这里有答案。'}
+];
+var STATUS=['想法','诊断','骨架','成稿','已发'];
+var STEPS=[
+  {id:'idea',n:'情绪选题',ic:'◎'},
+  {id:'title',n:'标题工坊',ic:'T'},
+  {id:'outline',n:'结构骨架',ic:'▤'},
+  {id:'body',n:'正文创作',ic:'¶'},
+  {id:'cover',n:'排版配图',ic:'◈'},
+  {id:'spread',n:'互动传播',ic:'↗'},
+  {id:'review',n:'发布复盘',ic:'◇'}
+];
+var TPLS=[
+  {k:'痛点解构',d:'亲密关系 / 职场情绪 / 人际困扰。戳痛点 → 拆原因 → 给方法。'},
+  {k:'认知颠覆',d:'原生家庭 / 自我成长 / 情感复盘。反常识立论 → 破斥谬误 → 列标准 → 升华。'},
+  {k:'情绪疗愈',d:'情绪释放 / 重建 / 自我接纳。压抑 → 爆发 → 觉醒三段式情绪曲线。'}
+];
+var PATH=[
+  {k:'共鸣',r:'15-20%',d:'具体场景描述，戳中隐痛，让读者"这说的就是我"'},
+  {k:'正常化',r:'10-15%',d:'普遍性确认，降低羞耻，"原来不止我这样"'},
+  {k:'认知重构',r:'35-40%',d:'差异化观点+心理学视角，打开思路，"原来可以这样想"'},
+  {k:'微小行动',r:'20-25%',d:'低门槛可执行建议，"这个我能试试"，落在行动不落在感慨'}
+];
+var HOOKS=[
+  {k:'认同型',t:'读者嘴替',d:'替读者宣泄、表达理想，让他觉得"被说中"'},
+  {k:'行动型',t:'立刻能做',d:'结尾给一个马上能做的事，降低行动门槛'},
+  {k:'开放型',t:'引发讨论',d:'抛开放式问题，"你呢？评论区聊聊"'},
+  {k:'在看引导',t:'促推荐',d:'"如果说中了你，点个在看"'},
+  {k:'转发引导',t:'社交货币',d:'"转给那个总说没事的人"'},
+  {k:'关注引导',t:'追更关系',d:'"关注我，下篇聊如何优雅地拒绝"'}
+];
+var RADAR_SEED=[
+  {anchor:'讨好型人格：越懂事越累',pain:'不敢拒绝，把别人的情绪当自己的责任',trigger:'委屈',angle:'懂事不是善良，是隐性自我消失',action:'今天先拒绝一件小事',dir:'stop'},
+  {anchor:'30岁未婚焦虑',pain:'被催婚，被贴上"剩下的"标签',trigger:'愤怒',angle:'单身不是问题，将就才是',action:'列一份"我不能妥协的3件事"',dir:'self'},
+  {anchor:'精神内耗：想太多',pain:'半夜反复复盘白天说的话',trigger:'释怀',angle:'内耗不是想太多，是在替别人活',action:'课题分离：写下哪些不是你的课题',dir:'stop'},
+  {anchor:'婚姻里的沉默',pain:'无话可说，比争吵更可怕',trigger:'委屈',angle:'废话越多，婚姻反而越幸福',action:'每天说一句没用的废话',dir:'marry'},
+  {anchor:'情绪价值：为什么总在照顾别人',pain:'付出不被看见',trigger:'觉醒',angle:'把自己的感受置顶不是自私',action:'睡前问自己"我今天开心吗"',dir:'happy'}
+];
+
+/* ============ 工具 ============ */
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pick(a,n){return a[Math.abs(n|0)%a.length]}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2400)}
+function coreOf(s){return String(s||'').replace(/[，。！？、；：""''（）()《》\s]/g,'').slice(0,12)||'这件事'}
+
+/* ============ 数据 ============ */
+function seed(){
+  var arts=[
+    {id:uid(),title:'越懂事的人，活得越累',dir:'stop',status:'成稿',step:3,anchor:'讨好型人格：越懂事越累',titles:['越懂事的人，活得越累','懂事，是一种隐形的自我消失','写给总在照顾别人的你：该把自己置顶了'],titleChosen:'越懂事的人，活得越累',tpl:'认知颠覆',date:'',time:'21:30'},
+    {id:uid(),title:'婚姻里最伤人的，不是争吵',dir:'marry',status:'骨架',step:2,anchor:'婚姻里的沉默',titles:[],titleChosen:'',tpl:'痛点解构',date:'',time:'21:30'}
+  ];
+  var topics=RADAR_SEED.slice(0,4).map(function(x){return {
+    id:uid(),anchor:x.anchor,pain:x.pain,trigger:x.trigger,angle:x.angle,action:x.action,dir:x.dir,
+    sEmo:4,sRelate:5,sDebate:4,sDo:4,qualified:true,coverted:false
+  }});
+  return {
+    persona:{name:'知野 · 情绪观察室',identity:'前心理咨询从业者',slogan:'化解情绪内耗，陪你把日子过明白',voice:'你',fs:'15-16px',lh:'1.75-2 倍',bold:'一屏不超过 2 处',img:'每 500-800 字一张',color:'主色 ≤ 3 种，固定不变',cover:'固定版式，只换文字'},
+    dirs:DIRS.map(function(d){return Object.assign({},d)}),
+    topics:topics,
+    arts:arts,
+    mat:{gold:['懂事的人，最不被心疼。','敏感不是缺陷，是被伤害后的警觉。','把自己的感受置顶，不是自私。'],open:['凌晨一点还没睡的人，不是不困，是心里有事。','上周闺蜜深夜发来一句"我没事"，我盯着那三个字看了很久。'],case:['表妹的男友从不在朋友圈秀恩爱，却记得她随口提过的过敏药名。','邻居老李年轻时是拼命三郎，退休后才懂妻子那份"像妈妈一样的安心"。'],data:['有研究说，76% 的年轻人处在"清醒但内耗"的状态。','一篇10万+情感文的金句密度：约每 300 字一句。']},
+    rules:[{id:uid(),text:'标题用「身份标签+痛点+利益」，三个候选里选最具体的那个',from:'爆款方法论'}],
+    week:{theme:'停止内耗',date:today()}
+  };
+}
+var S;
+function load(){try{var raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):seed()}catch(e){S=seed()};
+  if(!S.arts)S.arts=[];if(!S.topics)S.topics=[];if(!S.mat)S.mat={gold:[],open:[],case:[],data:[]};
+  if(!S.rules)S.rules=[];if(!S.dirs)S.dirs=DIRS.map(function(d){return Object.assign({},d)});
+  if(!S.persona)S.persona=seed().persona}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('本地存储已满')}}
+function findArt(id){return S.arts.find(function(a){return a.id===id})}
+function findTopic(id){return S.topics.find(function(t){return t.id===id})}
+function dirOf(id){return S.dirs.find(function(d){return d.id===id})||S.dirs[0]}
+function matTotal(){var m=S.mat;return m.gold.length+m.open.length+m.case.length+m.data.length}
+
+/* ============ 导航 ============ */
+function go(v){
+  $$('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});
+  $$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='dash')renderDash();
+  if(v==='topics')renderTopics();
+  if(v==='articles')renderArts();
+  if(v==='materials')renderMat();
+  if(v==='plan')renderPlan();
+  if(v==='review')renderReview();
+  if(v==='persona')renderPersona();
+}
+$('#nav').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* ============ 概览 ============ */
+function renderDash(){
+  var pub=S.arts.filter(function(a){return a.status==='已发'}).length;
+  var drafted=S.arts.filter(function(a){return a.status==='成稿'||a.status==='已发'}).length;
+  $('#stats').innerHTML=[
+    ['◎',S.topics.length,'选题候选'],['▤',S.arts.length,'文章总数'],
+    ['¶',drafted,'已成稿'],['◇',pub,'已发布']
+  ].map(function(x){return '<div class="card stat"><div class="deco">'+x[0]+'</div><div class="n">'+x[1]+'</div><div class="k">'+x[2]+'</div></div>'}).join('');
+  var c={};STATUS.forEach(function(s){c[s]=S.arts.filter(function(a){return a.status===s}).length});
+  var mx=Math.max(1,STATUS.reduce(function(a,s){return Math.max(a,c[s])},0));
+  var cols={'想法':'#9891a6','诊断':'#a8802f','骨架':'#4f7a86','成稿':'#7a5c8f','已发':'#55705e'};
+  $('#flow').innerHTML=STATUS.map(function(s){return '<div class="flowitem"><span class="dot" style="background:'+cols[s]+'"></span><span style="width:42px">'+s+'</span><span class="bar"><i style="width:'+(c[s]/mx*100)+'%;background:'+cols[s]+'"></i></span><span class="num">'+c[s]+'</span></div>'}).join('');
+  $('#weekTheme').value=S.week.theme||'';
+  $('#weekTip').innerHTML='<b>本周主题：'+(S.week.theme||'未设定')+'</b><br>主题周里所有文章围绕同一锚点，3 篇一组比零散更新更容易被记住。';
+  var m=S.mat, names={gold:'金句',open:'开头',case:'案例',data:'数据'};
+  $('#matWarn').innerHTML=Object.keys(names).map(function(k){
+    var n=m[k].length,low=n<10;
+    return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+names[k]+'</span><span style="color:'+(low?'var(--rose)':'var(--moss)')+'">'+n+' 条'+(low?' · 该补料':' ✓')+'</span></div>'}).join('');
+  $('#dirGrid').innerHTML=S.dirs.map(function(d){
+    var n=S.arts.filter(function(a){return a.dir===d.id}).length;
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-family:var(--serif);font-size:15px">'+d.ic+' '+esc(d.name)+'</span><span class="tag t-plum">'+n+' 篇</span></div><p class="tip-line">'+esc(d.desc)+'</p></div>'}).join('');
+  $('#bdg-topics').textContent=S.topics.length;$('#bdg-arts').textContent=S.arts.length;$('#bdg-mat').textContent=matTotal();
+  $('#engineLabel').textContent=(localStorage.getItem('wx-ai-key')?'DeepSeek AI':'本地 SOP 引擎');
+}
+$('#saveWeek').onclick=function(){S.week={theme:$('#weekTheme').value.trim(),date:today()};save();renderDash();toast('本周主题已保存')};
+
+/* ============ 选题池 ============ */
+function verdict(t){var arr=[t.sEmo,t.sRelate,t.sDebate,t.sDo];var low=arr.filter(function(x){return x<4}).length;
+  return low===0?'四维全达标，可进流水线':'有 '+low+' 个维度低于 4，先补短板';}
+function renderTopics(){
+  $('#bdg-topics').textContent=S.topics.length;
+  if(!S.topics.length){$('#topicGrid').innerHTML='<div class="empty" style="grid-column:1/-1">选题池是空的。点「情绪雷达」生成候选，或手动新建。</div>';return}
+  $('#topicGrid').innerHTML=S.topics.map(function(t){
+    var d=dirOf(t.dir);
+    var sc=[['情绪',t.sEmo],['代入',t.sRelate],['讨论',t.sDebate],['行动',t.sDo]].map(function(x){
+      var dots='';for(var i=1;i<=5;i++)dots+='<i class="'+(i<=x[1]?'on':'')+'"></i>';
+      return '<div class="score"><div class="lab">'+x[0]+'</div><div class="dots">'+dots+'</div></div>'}).join('');
+    return '<div class="card topic-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
+      '<div class="anchor">'+esc(t.anchor)+'</div>'+(t.coverted?'<span class="tag t-moss">已转文章</span>':'')+'</div>'+
+      '<div class="diag"><span>痛：'+esc(t.pain||'—')+'</span><span>情绪：'+esc(t.trigger||'—')+'</span><span>方向：'+esc(d.name)+'</span></div>'+
+      '<div class="scores">'+sc+'</div>'+
+      '<div class="tip-line" style="color:'+(verdict(t).indexOf('全达标')>=0?'var(--moss)':'var(--rose)')+'">'+verdict(t)+'</div>'+
+      '<div class="row" style="margin-top:12px;grid-template-columns:1fr 1fr">'+
+      '<button class="btn sm" data-edit="'+t.id+'">编辑诊断卡</button>'+
+      '<button class="btn sm pri" data-turn="'+t.id+'" '+(t.coverted?'disabled':'')+'>→ 变文章</button></div></div>';
+  }).join('');
+}
+function openTopic(id){
+  curTopic=id;var t=id?findTopic(id):null;
+  $('#topicHead').textContent=t?'编辑选题 · 诊断卡':'新建选题 · 诊断卡';
+  var f=function(k){return t?esc(t[k]):''};
+  $$('[data-t]').forEach(function(el){var k=el.dataset.t;el.value=t?(t[k]!=null?t[k]:''):(k[0]==='s'?3:'')});
+  $('#topicDir').innerHTML=S.dirs.map(function(d){return '<option value="'+d.id+'" '+((t&&t.dir===d.id)?'selected':'')+'>'+esc(d.name)+'</option>'}).join('');
+  $('#delTopic').style.display=t?'':'none';
+  updateVerdict();$('#topicMask').classList.add('on');
+}
+function updateVerdict(){
+  var g=function(k){return +$('[data-t="'+k+'"]').value||0};
+  var low=[g('sEmo'),g('sRelate'),g('sDebate'),g('sDo')].filter(function(x){return x<4}).length;
+  $('#topicVerdict').textContent=low===0?'✓ 四维全达标，可以进流水线':'有 '+low+' 个维度低于 4，建议先补短板';
+}
+var curTopic=null;
+$('#newTopic').onclick=function(){openTopic(null)};
+$('#closeTopic').onclick=function(){$('#topicMask').classList.remove('on')};
+$('#topicMask').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+$$('[data-t]').forEach(function(el){el.addEventListener('input',updateVerdict)});
+$('#saveTopic').onclick=function(){
+  var g=function(k){return $('[data-t="'+k+'"]').value.trim()};
+  var obj={anchor:g('anchor'),pain:g('pain'),trigger:g('trigger'),angle:g('angle'),action:g('action'),dir:$('#topicDir').value,
+    sEmo:+g('sEmo'),sRelate:+g('sRelate'),sDebate:+g('sDebate'),sDo:+g('sDo')};
+  obj.qualified=[obj.sEmo,obj.sRelate,obj.sDebate,obj.sDo].every(function(x){return x>=4});
+  if(!obj.anchor){toast('先写选题锚点');return}
+  if(curTopic){Object.assign(findTopic(curTopic),obj)}else{obj.id=uid();obj.coverted=false;S.topics.unshift(obj)}
+  save();$('#topicMask').classList.remove('on');renderTopics();toast('选题已保存');
+};
+$('#delTopic').onclick=function(){if(!curTopic)return;if(!confirm('删除这条选题？'))return;
+  S.topics=S.topics.filter(function(t){return t.id!==curTopic});save();$('#topicMask').classList.remove('on');renderTopics();toast('已删除')};
+$('#topicGrid').addEventListener('click',function(e){
+  var ed=e.target.closest('[data-edit]'),tn=e.target.closest('[data-turn]');
+  if(ed)openTopic(ed.dataset.edit);
+  if(tn){var t=findTopic(tn.dataset.turn);
+    var a={id:uid(),title:t.anchor,dir:t.dir,status:'想法',step:0,anchor:t.anchor,
+      pain:t.pain,trigger:t.trigger,angle:t.angle,action:t.action,
+      titles:[],titleChosen:'',tpl:'痛点解构',p1:'',p2:'',p3:'',p4:'',body:'',bodyOrigin:'',
+      coverTpl:0,coverHead:'',coverSub:'',endType:'认同型',hooks:[],date:'',time:'21:30'};
+    S.arts.unshift(a);t.coverted=true;save();renderArts();renderDash();toast('已进流水线，点卡片进入');go('articles')}
+});
+$('#radarBtn').onclick=function(){
+  var need=RADAR_SEED.filter(function(x){return !S.topics.some(function(t){return t.anchor===x.anchor})});
+  if(!need.length){toast('候选都已在池子里了');return}
+  need.forEach(function(x){S.topics.unshift({id:uid(),anchor:x.anchor,pain:x.pain,trigger:x.trigger,angle:x.angle,action:x.action,dir:x.dir,sEmo:4,sRelate:4,sDebate:4,sDo:4,qualified:true,coverted:false})});
+  save();renderTopics();toast('雷达抓到 '+need.length+' 个候选选题');
+};
+
+/* ============ 文章列表 ============ */
+function newArt(){return {id:uid(),title:'未命名选题',dir:S.dirs[0].id,status:'想法',step:0,anchor:'',
+  titles:[],titleChosen:'',tpl:'痛点解构',p1:'',p2:'',p3:'',p4:'',body:'',bodyOrigin:'',
+  coverTpl:0,coverHead:'',coverSub:'',endType:'认同型',hooks:[],date:'',time:'21:30'}}
+$('#newArt').onclick=function(){var a=newArt();S.arts.unshift(a);save();openWiz(a.id)};
+function renderArts(){
+  $('#bdg-arts').textContent=S.arts.length;
+  if(!S.arts.length){$('#artGrid').innerHTML='<div class="empty" style="grid-column:1/-1">还没有文章。从选题池转化，或点「新建文章」。</div>';return}
+  $('#artGrid').innerHTML=S.arts.map(function(a){
+    var d=dirOf(a.dir),mini=STEPS.map(function(s,i){return '<div class="sm-step'+(i<=a.step?' on':'')+'" title="'+s.n+'"></div>'}).join('');
+    return '<div class="card art-card" data-art="'+a.id+'"><div class="art-top"><div><div class="art-title">'+esc(a.titleChosen||a.title||'未命名')+'</div>'+
+      '<div class="art-sub">'+esc(d.name)+' · '+(a.date||'未排期')+'</div></div>'+
+      '<span class="tag '+(a.status==='已发'?'t-moss':(a.status==='想法'?'t-gray':'t-plum'))+'">'+a.status+'</span></div>'+
+      '<div class="steps-mini">'+mini+'</div>'+
+      '<div class="art-foot"><span class="tip-line" style="margin:0">已走 '+(a.step+1)+' / 7 步</span><span class="btn sm pri">进入 →</span></div></div>'}).join('');
+}
+$('#artGrid').addEventListener('click',function(e){var c=e.target.closest('[data-art]');if(c)openWiz(c.dataset.art)});
+
+/* ============ 素材库 ============ */
+var MAT_NAMES={gold:'金句池',open:'开头库',case:'案例库',data:'数据表'};
+function renderMat(){
+  $('#bdg-mat').textContent=matTotal();
+  $('#matGrid').innerHTML=Object.keys(MAT_NAMES).map(function(k){
+    var list=S.mat[k],low=list.length<10;
+    return '<div class="card mat-cell"><h4>'+MAT_NAMES[k]+'<span class="'+(low?'warn':'')+'">'+(low?'⚠ ':'')+list.length+' 条'+(low?' / 建议≥10':'')+'</span></h4>'+
+      '<div>'+(list.length?list.map(function(x,i){return '<div class="mat-item">'+esc(x)+'<span class="x" data-delmat="'+k+'|'+i+'">✕</span></div>'}).join(''):'<div class="tip-line">空。平时看到好句子随手存进来。</div>')+'</div>'+
+      '<div class="row" style="margin-top:10px"><input class="inp" data-matinput="'+k+'" placeholder="添加一条…"><button class="btn sm" data-addmat="'+k+'">＋</button></div></div>'}).join('');
+}
+$('#matGrid').addEventListener('click',function(e){
+  var add=e.target.closest('[data-addmat]'),del=e.target.closest('[data-delmat]');
+  if(add){var k=add.dataset.addmat,inp=$('[data-matinput="'+k+'"]'),v=inp.value.trim();if(!v)return;
+    S.mat[k].unshift(v);inp.value='';save();renderMat();renderDash();toast('已存入'+MAT_NAMES[k])}
+  if(del){var p=del.dataset.delmat.split('|');S.mat[p[0]].splice(+p[1],1);save();renderMat();renderDash()}
+});
+$('#seedMat').onclick=function(){
+  var adds={gold:['越合群的人，越容易弄丢自己。','真正的清醒，是允许别人不高兴。'],open:['她发来"我挺好的"三个字，后面跟了一个句号。我盯着看了很久。'],case:['闺蜜项目出错失眠三天，明明补救完了，却总绕不开"为什么是我"。'],data:['拆解发现：金句密度约每 300 字一句的账号，转发率明显更高。']};
+  Object.keys(adds).forEach(function(k){adds[k].forEach(function(x){if(S.mat[k].indexOf(x)<0)S.mat[k].unshift(x)})});
+  save();renderMat();renderDash();toast('已补一批示例素材');
+};
+
+/* ============ 排期 ============ */
+function renderPlan(){
+  var pub=S.arts.filter(function(a){return a.status==='已发'||a.status==='成稿'});
+  if(!pub.length){$('#planList').innerHTML='<div class="empty">还没有可排期的文章。文章进入「成稿」后可以排期。</div>';return}
+  $('#planList').innerHTML=pub.map(function(a){
+    return '<div class="metric-row" style="grid-template-columns:2fr 1fr 1fr 100px"><span class="t">▤ '+esc(a.titleChosen||a.title)+'</span>'+
+      '<span class="tag t-plum">'+esc(dirOf(a.dir).name)+'</span>'+
+      '<span class="tag '+(a.status==='已发'?'t-moss':'t-gray')+'">'+a.status+'</span>'+
+      '<input class="inp" style="padding:4px 8px" data-date="'+a.id+'" value="'+esc(a.time||'21:30')+'"></div>'}).join('');
+  $$('[data-date]').forEach(function(el){el.onchange=function(){var a=findArt(el.dataset.date);if(a){a.time=el.value.trim();save();toast('时间已更新')}}});
+}
+$('#autoPlan').onclick=function(){
+  var pool=S.arts.filter(function(a){return a.status!=='已发'});
+  if(!pool.length){toast('没有待排期的文章');return}
+  var d=new Date();pool.forEach(function(a,i){
+    var day=new Date(d.getTime()+i*3*86400000);
+    a.date=day.getFullYear()+'-'+('0'+(day.getMonth()+1)).slice(-2)+'-'+('0'+day.getDate()).slice(-2);
+    a.time=pick(['21:30','22:00','20:30'],i);
+  });
+  save();renderPlan();toast('已按方向轮换 + 黄金时段排 '+pool.length+' 篇');
+};
+
+/* ============ 复盘 ============ */
+function renderReview(){
+  $('#ruleList').innerHTML=S.rules.length?S.rules.map(function(r){
+    return '<div class="mat-item">'+esc(r.text)+'<span class="x" data-delrule="'+r.id+'">✕</span><div class="tip-line" style="margin-top:3px">来源：'+esc(r.from||'复盘')+'</div></div>'}).join(''):'<div class="tip-line">还没有沉淀规则。</div>';
+  var pub=S.arts.filter(function(a){return a.status==='已发'});
+  if(!pub.length){$('#reviewTable').innerHTML='<div class="empty">还没有已发布的文章。发布后在文章流水线第⑦步录入数据。</div>';return}
+  $('#reviewTable').innerHTML='<div class="metric-row head"><span>标题</span><span>打开率</span><span>完读率</span><span>分享率</span><span>互动</span><span>诊断</span></div>'+
+    pub.map(function(a){
+      var diag=[];
+      if(a.rOpen&&+a.rOpen<20)diag.push('标题封面');
+      if(a.rFinish&&+a.rFinish<40)diag.push('开头结构');
+      if(a.rShare&&+a.rShare<5)diag.push('情绪价值');
+      return '<div class="metric-row"><span class="t">'+esc(a.titleChosen||a.title)+'</span>'+
+        '<span>'+esc(a.rOpen||'—')+'</span><span>'+esc(a.rFinish||'—')+'</span><span>'+esc(a.rShare||'—')+'</span><span>'+esc(a.rInteract||'—')+'</span>'+
+        '<span style="color:'+(diag.length?'var(--rose)':'var(--moss)')+';font-size:11px">'+(diag.length?'优化：'+diag.join('/'):'健康 ✓')+'</span></div>'}).join('');
+}
+$('#ruleList').addEventListener('click',function(e){var d=e.target.closest('[data-delrule]');if(d){S.rules=S.rules.filter(function(r){return r.id!==d.dataset.delrule});save();renderReview()}});
+$('#addRule').onclick=function(){var t=prompt('沉淀一条规则（复盘结论写回，下次选题自动带出）');if(!t||!t.trim())return;
+  S.rules.unshift({id:uid(),text:t.trim(),from:'手动复盘'});save();renderReview();toast('规则已沉淀')};
+
+/* ============ 人设与规范 ============ */
+function renderPersona(){$$('[data-persona]').forEach(function(el){el.value=S.persona[el.dataset.persona]||''})}
+$$('[data-persona]').forEach(function(el){el.addEventListener('change',function(){S.persona[el.dataset.persona]=el.value.trim();save();toast('已保存')})});
+
+/* ============ SOP 引擎 ============ */
+function genTitles(a){
+  var core=coreOf(a.anchor||a.title),angle=a.angle||'越想控制越失控',seed=(a.anchor||'').length;
+  return [
+    {mech:'情绪共鸣',text:pick(['越'+pick(['懂事','努力','敏感'],seed)+'的人，活得越累','不是你不够好，是你太怕让别人失望','致每一个半夜还在复盘白天的你'],seed)},
+    {mech:'反常识判断',text:pick([angle,'废话越多，婚姻反而越幸福','不内耗的人，都做对了一件事'],seed+1)},
+    {mech:'数字+秘诀',text:'保持'+pick(['清醒','松弛','快乐'],seed+2)+'的 3 个秘诀：'+core},
+    {mech:'短句金句',text:pick(['不内耗，不解释','把自己的感受置顶','先爱好自己，再爱世界'],seed+3)}
+  ];
+}
+function genOutline(a){
+  var pain=a.pain||'总在深夜反复怀疑自己',angle=a.angle||'越想控制，越是被控制',action=a.action||'今天先允许自己停下来';
+  var tpl=a.tpl||'痛点解构';
+  if(tpl==='认知颠覆'){
+    return {
+      p1:'【开头立论】用一句金句破题，亮出核心观点："'+angle+'"。',
+      p2:'【破斥谬误】先否定大众公认的标准，打破固有认知，制造信息差。（读者一直以为：'+pain+'）',
+      p3:'【列出标准】01/02/03 分点论述，每点 = 观点小标题 + 解释 + 具体场景案例。给出一个心理学概念背书。',
+      p4:'【价值升华】从"术"拉到"道"，用诗意的语言收尾："'+action+'"，给情绪溢价。'
+    };
+  }
+  if(tpl==='情绪疗愈'){
+    return {
+      p1:'【压抑期】描述困境，细节真实："'+pain+'"，让读者"我也这样"。',
+      p2:'【爆发期】冲突升级，情绪抵达顶点，如争吵、崩溃、深夜失眠。',
+      p3:'【觉醒期】认知转变，加入心理学视角："'+angle+'"，给出"我可以不一样"的希望。',
+      p4:'【行动期】低门槛建议："'+action+'"，落在行动不落在感慨。'
+    };
+  }
+  return {
+    p1:'【共鸣·场景】具体场景戳痛点："'+pain+'"，开头 30 字内出现情绪触发点。',
+    p2:'【正常化】普遍性确认："原来不止我这样"，降低羞耻感。',
+    p3:'【认知重构】差异化观点："'+angle+'" + 心理学视角，打开思路。',
+    p4:'【微小行动】可立刻做的小事："'+action+'"，给行动承诺。'
+  };
+}
+function genBody(a){
+  var core=coreOf(a.anchor||a.title),pain=a.pain||'总在深夜反复怀疑自己',angle=a.angle||'越想控制，越是被控制',action=a.action||'今天先允许自己停下来',seed=(a.anchor||'').length;
+  var g=function(k){return S.mat.gold.length?pick(S.mat.gold,seed+k):'懂事的人，最不被心疼。'};
+  var op=function(k){return S.mat.open.length?pick(S.mat.open,seed+k):'凌晨一点还没睡的人，不是不困，是心里有事。'};
+  var ca=function(k){return S.mat.case.length?pick(S.mat.case,seed+k):'我有个朋友，总在深夜发来一句"我没事"。'};
+  var parts=[
+    op(0),
+    '你有没有过这样的时刻——'+pain+'。明明什么都没发生，却突然觉得很累。',
+    '',
+    '【这不是你一个人的事】',
+    '我以前一直以为，是'+pick(['我不够好','我太脆弱','我还不够努力'],seed+1)+'。后来才慢慢明白，'+angle+'。',
+    ca(0)+'这些细碎的瞬间，比任何大道理都更接近真相。',
+    '',
+    '【换个角度，事情就不一样了】',
+    '心理学里有个说法：我们痛苦，常常不是因为事情本身，而是因为我们对事情的解释。当你把"'+pain+'"换成另一个视角，会发现——'+angle+'。',
+    g(0)+'这句话我记了很久。它不安慰人，但它让人清醒。',
+    '',
+    '【今天，先做一件小事】',
+    action+'。不用一步到位，只要比昨天多爱自己一点点。',
+    '这些方法我自己也在践行。以后每周，我会在这里同步真实进展，咱们一起变好。',
+    '',
+    '——',
+    '你呢？'+pick(['你有没有过类似的时刻？评论区说说，我一条条看。','如果这篇说中了你，点个「在看」，让更多人看到。','转给那个总把"我没事"挂在嘴边的人吧。'],seed+2)
+  ];
+  return parts.join('\n\n');
+}
+function optimizeMine(mine,a){
+  var paras=mine.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+  var head='【'+(a.titleChosen||a.title||'我读到的那句话')+'】';
+  var body=paras.length?paras.map(function(p,i){return (i===0?'':p)}).join('\n\n'):mine;
+  var tail='\n\n——\n\n'+(a.endType==='开放型'?'你呢？评论区聊聊。':(a.endType==='行动型'?'今天就试试那件小事。':'如果说中了你，点个「在看」。'));
+  return head+'\n\n'+body+tail;
+}
+function genRemoteBody(a,key){
+  var d=dirOf(a.dir),tpl=a.tpl||'痛点解构';
+  var prompt='你是公众号心理情感垂类作者「'+(S.persona.name||'情绪观察室')+'」。人设：'+(S.persona.identity||'')+'，语气：像朋友聊天。\n'+
+    '选题：'+(a.anchor||a.title)+'。人群隐痛：'+(a.pain||'')+'。反常识角度：'+(a.angle||'')+'。可给行动：'+(a.action||'')+'。\n'+
+    '结构模板：'+tpl+'。采用四段情绪路径：共鸣(15-20%)→正常化(10-15%)→认知重构(35-40%)→微小行动(20-25%)。\n'+
+    '写作要求：开头30字内出现情绪触发点；口语化、有对话感、当读者嘴替；每300字左右一句可截图金句；结尾落在行动并引导互动。\n'+
+    '排版：短段落，一段不超过3-5行。写一篇 1200-1800 字公众号正文，直接输出正文，不要解释。';
+  return fetch('https://api.deepseek.com/v1/chat/completions',{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:prompt}],temperature:.9})})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(j){return j.choices[0].message.content.trim()});
+}
+
+/* ============ 7 步向导 ============ */
+var curArt=null,wizStep=0;
+function openWiz(id){
+  curArt=findArt(id);if(!curArt)return;
+  wizStep=curArt.step||0;renderWizTabs();showPane();
+  $('#wizMask').classList.add('on');
+  $('#wizTitle').textContent=curArt.titleChosen||curArt.title||'文章流水线';
+  $('#wizSub').textContent=dirOf(curArt.dir).name+' · 状态：'+curArt.status;
+  var key=localStorage.getItem('wx-ai-key')||'';
+  $('#wizEngine').innerHTML=key?'生成引擎：<b>DeepSeek AI</b>（第④步高级里可改）':'生成引擎：<b>本地 SOP 引擎</b>（离线可用，高级里可填 DeepSeek key）';
+}
+function closeWiz(){if(curArt)curArt.step=wizStep;save();$('#wizMask').classList.remove('on');renderArts();renderDash();renderPlan();renderReview()}
+$('#btnCloseWiz').onclick=closeWiz;
+$('#wizMask').addEventListener('click',function(e){if(e.target===this)closeWiz()});
+function renderWizTabs(){
+  $('#wizTabs').innerHTML=STEPS.map(function(s,i){
+    return '<button data-step="'+i+'" class="'+(i===wizStep?'on':'')+(i<wizStep?' done':'')+'">'+s.ic+' '+s.n+'</button>'}).join('');
+  $$('#wizTabs button').forEach(function(b){b.onclick=function(){wizStep=+b.dataset.step;renderWizTabs();showPane()}});
+}
+$('#wizPrev').onclick=function(){if(wizStep>0){wizStep--;renderWizTabs();showPane()}};
+$('#wizNext').onclick=function(){
+  collectPane();
+  if(wizStep<STEPS.length-1){wizStep++;curArt.step=Math.max(curArt.step,wizStep);
+    var st=STATUS[Math.min(4,Math.max(0,wizStep-0))];if(wizStep>=1&&curArt.status==='想法')curArt.status='诊断';
+    if(wizStep>=2)curArt.status='骨架';if(wizStep>=3)curArt.status='成稿';
+    save();renderWizTabs();showPane()}
+  else{closeWiz();toast('流水线走完，记得发布后回来录数据')}
+};
+function showPane(){
+  $$('.wiz-pane').forEach(function(p,i){p.classList.toggle('on',i===wizStep)});
+  $('#wizProgress').textContent='第 '+(wizStep+1)+' / 7 步 · '+STEPS[wizStep].n;
+  $('#wizPrev').disabled=wizStep===0;
+  $('#wizNext').textContent=wizStep===STEPS.length-1?'完成 ✓':'下一步 →';
+  var a=curArt;
+  if(wizStep===0)paneIdea(a);
+  if(wizStep===1)paneTitle(a);
+  if(wizStep===2)paneOutline(a);
+  if(wizStep===3)paneBody(a);
+  if(wizStep===4)paneCover(a);
+  if(wizStep===5)paneSpread(a);
+  if(wizStep===6)paneReview(a);
+}
+/* 通用：把当前 pane 的 [data-f] 写回 curArt */
+function collectPane(){$$('.wiz-pane.on [data-f]').forEach(function(el){curArt[el.dataset.f]=el.value})}
+
+function paneIdea(a){
+  var d=dirOf(a.dir);
+  $('.wiz-pane[data-pane="0"]').innerHTML=
+    '<h4>① 情绪选题 <span class="step-tag">诊断卡</span></h4>'+
+    '<p class="pdesc">爆款选题三特征：议题公共性 · 情绪极性高 · 身份认同强。先填诊断卡，再决定要不要往下走。</p>'+
+    '<div class="formgrid">'+
+    '<div class="field full"><label class="lbl">社会情绪锚点</label><input class="inp" data-f="anchor" value="'+esc(a.anchor||'')+'" placeholder="如：讨好型人格、30岁未婚焦虑"></div>'+
+    '<div class="field"><label class="lbl">目标人群隐痛</label><input class="inp" data-f="pain" value="'+esc(a.pain||'')+'" placeholder="他们不敢承认的那件事"></div>'+
+    '<div class="field"><label class="lbl">情绪触发点</label><select class="inp" data-f="trigger">'+['委屈','愤怒','焦虑','释怀','觉醒','治愈'].map(function(x){return '<option '+(a.trigger===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'+
+    '<div class="field"><label class="lbl">反常识角度</label><input class="inp" data-f="angle" value="'+esc(a.angle||'')+'" placeholder="颠覆常规认知的判断"></div>'+
+    '<div class="field"><label class="lbl">可输出的行动建议</label><input class="inp" data-f="action" value="'+esc(a.action||'')+'" placeholder="读者看完能立刻做的小事"></div>'+
+    '<div class="field"><label class="lbl">归属方向</label><select class="inp" data-f="dir">'+S.dirs.map(function(x){return '<option value="'+x.id+'" '+(a.dir===x.id?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div>'+
+    '<div class="field"><label class="lbl">文章标题（内部代号）</label><input class="inp" data-f="title" value="'+esc(a.title||'')+'"></div>'+
+    '</div>'+
+    '<div class="panel"><h5>素材调取 · '+esc(d.name)+'</h5><p class="tip-line">'+esc(d.desc)+'</p>'+
+    '<p class="tip-line" style="margin-top:8px">素材库现有：金句 '+S.mat.gold.length+' · 开头 '+S.mat.open.length+' · 案例 '+S.mat.case.length+' · 数据 '+S.mat.data.length+'。写正文时自动调用。</p></div>';
+}
+function paneTitle(a){
+  var opts=genTitles(a);
+  if(!a.titleOpts||!a.titleOpts.length){a.titleOpts=opts;a.titles=opts.map(function(o){return o.text});save()}
+  opts=a.titleOpts;
+  $('.wiz-pane[data-pane="1"]').innerHTML=
+    '<h4>② 标题工坊 <span class="step-tag">四机制</span></h4>'+
+    '<p class="pdesc">标题决定 80% 打开率。四机制各出一个候选——目标是读者 3 秒对号入座："这说的就是我"。点一个选为主标题。</p>'+
+    '<button class="btn sm" id="regenTitle">⟳ 换一批标题</button>'+
+    '<div class="gen-list" id="titleList">'+opts.map(function(o,i){
+      return '<div class="gen-opt '+(a.titleChosen===o.text?'on':'')+'" data-ti="'+i+'"><span class="mech">'+o.mech+'</span>'+esc(o.text)+'</div>'}).join('')+'</div>'+
+    '<div class="panel"><h5>三秒对号入座自检</h5>'+
+    ['有没有锁定具体人群/身份标签？','有没有戳中一个具体痛点而非泛泛道理？','有没有利益承诺或反常识钩子？','标题承诺的，正文能不能兑现？（避免高打开低分享）']
+      .map(function(x){return '<label class="checkline"><input type="checkbox"> '+x+'</label>'}).join('')+'</div>'+
+    '<div class="field"><label class="lbl">主标题（也可直接改）</label><input class="inp" data-f="titleChosen" value="'+esc(a.titleChosen||'')+'"></div>';
+  $('#regenTitle').onclick=function(){var n=genTitles({anchor:(a.anchor||'')+Math.random()});a.titleOpts=n;a.titles=n.map(function(o){return o.text});save();paneTitle(a);toast('换了一批标题')};
+  $$('#titleList .gen-opt').forEach(function(el){el.onclick=function(){
+    a.titleChosen=a.titles[+el.dataset.ti];title=a.titleChosen;save();$$('#titleList .gen-opt').forEach(function(x){x.classList.remove('on')});el.classList.add('on');
+    $('[data-f="titleChosen"]').value=a.titleChosen;toast('已设为主标题')}});
+}
+function paneOutline(a){
+  var o=genOutline(a);
+  if(!a.p1){a.p1=o.p1;a.p2=o.p2;a.p3=o.p3;a.p4=o.p4;save()}
+  $('.wiz-pane[data-pane="2"]').innerHTML=
+    '<h4>③ 结构骨架 <span class="step-tag">情绪路径</span></h4>'+
+    '<p class="pdesc">选一个结构模板，四段情绪路径是骨架。裸写方差太大，骨架保下限。</p>'+
+    '<div class="field"><label class="lbl">结构模板</label><select class="inp" data-f="tpl">'+TPLS.map(function(t){return '<option value="'+t.k+'" '+(a.tpl===t.k?'selected':'')+'>'+t.k+' — '+t.d+'</option>'}).join('')+'</select></div>'+
+    '<button class="btn sm" id="regenOutline">⟳ 按模板重排骨架</button>'+
+    '<div style="margin-top:14px">'+PATH.map(function(p,i){
+      return '<div class="path-row"><div><div class="pn">'+p.k+'</div><div class="dim-note">目标 '+p.r+'</div></div>'+
+        '<textarea data-f="p'+(i+1)+'" placeholder="'+esc(p.d)+'">'+esc(a['p'+(i+1)]||'')+'</textarea>'+
+        '<div class="pw">'+p.r+'</div></div>'}).join('')+'</div>'+
+    '<div class="tip-line">💡 开头 30 字内要出现情绪触发点；结尾落在行动，不落在感慨。</div>';
+  $('#regenOutline').onclick=function(){var n=genOutline(a);a.p1=n.p1;a.p2=n.p2;a.p3=n.p3;a.p4=n.p4;save();paneOutline(a);toast('骨架已按模板重排')};
+}
+function paneBody(a){
+  $('.wiz-pane[data-pane="3"]').innerHTML=
+    '<h4>④ 正文创作 <span class="step-tag">1200-1800字</span></h4>'+
+    '<p class="pdesc">开头钩子四公式：痛点暴击 / 数据冲击 / 悬念提问 / 场景代入。生成初稿后，务必注入你自己的经历和语气。</p>'+
+    '<div class="row">'+
+    '<div><label class="lbl">开头钩子公式</label><select class="inp" id="hookFormula">'+['场景代入','痛点暴击','悬念提问','数据冲击'].map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div>'+
+    '<div><label class="lbl">生成方式</label><select class="inp" id="genMode">'+['本地 SOP 引擎','DeepSeek AI（需 key）'].map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div>'+
+    '</div>'+
+    '<div class="actions" style="margin:12px 0">'+
+    '<button class="btn pri" id="btnGenBody">✎ 生成初稿</button>'+
+    '<button class="btn" id="optMine">按排版规范优化我的原稿</button>'+
+    '<button class="btn" id="copyBody">复制正文</button></div>'+
+    '<div class="field"><label class="lbl">正文</label><textarea data-f="body" id="bodyArea" style="min-height:320px" placeholder="点「生成初稿」，或直接在这里写">'+esc(a.body||'')+'</textarea></div>'+
+    '<div class="panel"><h5>金句密度自检 <span class="tip-line">约每 300 字一句可截图金句</span></h5>'+
+    '<div id="goldenCheck" class="tip-line"></div></div>'+
+    '<details class="adv"><summary>⚙ 高级：DeepSeek key（留空用本地引擎）</summary>'+
+    '<p class="tip-line" style="margin:8px 0">key 只存本机。AI 是副驾驶，务必注入个人经历、观点和语气，避免限流。</p>'+
+    '<input class="inp" id="aiKey" type="password" value="'+esc(localStorage.getItem('wx-ai-key')||'')+'" placeholder="sk-…"><button class="btn sm" id="saveKey" style="margin-top:8px">保存 key</button></details>';
+  $('#bodyArea').oninput=function(){a.body=this.value;goldenCheck()};
+  function goldenCheck(){var t=a.body||'',len=t.replace(/\s/g,'').length;
+    var lines=t.split(/\n/).filter(function(x){return x.trim().length>=12&&x.trim().length<=40});
+    $('#goldenCheck').innerHTML='正文约 <b>'+len+'</b> 字 · 候选可截图金句 <b>'+lines.length+'</b> 句 · 建议 '+(Math.round(len/300)||1)+' 句。'+
+      (len>800&&lines.length<Math.round(len/300)?' <span style="color:var(--rose)">⚠ 金句偏少，补几句短句。</span>':' <span style="color:var(--moss)">✓ 密度合适</span>');}
+  goldenCheck();
+  $('#saveKey').onclick=function(){var k=$('#aiKey').value.trim();if(k)localStorage.setItem('wx-ai-key',k);else localStorage.removeItem('wx-ai-key');toast(k?'key 已存本机':'已清除 key');$('#wizEngine').innerHTML=k?'生成引擎：<b>DeepSeek AI</b>':'生成引擎：<b>本地 SOP 引擎</b>'};
+  $('#btnGenBody').onclick=function(){
+    collectPane();var mode=$('#genMode').value;
+    if(mode.indexOf('DeepSeek')>=0){
+      var key=localStorage.getItem('wx-ai-key');if(!key){toast('先在高级里填 DeepSeek key');return}
+      a.body='正在生成…';$('#bodyArea').value=a.body;
+      genRemoteBody(a,key).then(function(t){a.body=t;$('#bodyArea').value=t;save();goldenCheck();toast('DeepSeek 生成完成')})
+        .catch(function(e){a.body='生成失败：'+e.message;$('#bodyArea').value=a.body;toast('生成失败，检查 key')});
+    }else{a.body=genBody(a);$('#bodyArea').value=a.body;save();goldenCheck();toast('初稿已生成，记得注入你自己的经历')}
+  };
+  $('#optMine').onclick=function(){collectPane();if(!a.body.trim()){toast('先在正文里写点东西');return}a.body=optimizeMine(a.body,a);$('#bodyArea').value=a.body;save();goldenCheck();toast('已按排版规范优化')};
+  $('#copyBody').onclick=function(){collectPane();copy(a.body)};
+}
+function paneCover(a){
+  $('.wiz-pane[data-pane="4"]').innerHTML=
+    '<h4>⑤ 排版配图 <span class="step-tag">头图 900×383</span></h4>'+
+    '<p class="pdesc">排版规范统一带来识别度。排版模板不超过 2 套——固定版式，只换文字。</p>'+
+    '<div class="panel"><h5>发布前排版检查清单</h5>'+
+    [['正文字号 '+S.persona.fs,'读起来不费劲'],['行间距 '+S.persona.lh,'留白充足'],['加粗：'+S.persona.bold,'重点突出不乱'],
+     ['配图：'+S.persona.img,'缓解视觉疲劳'],['配色：'+S.persona.color,'品牌识别'],['头图：'+S.persona.cover,'固定版式']]
+      .map(function(x){return '<label class="checkline"><input type="checkbox"> '+x[0]+' <span class="tip-line">· '+x[1]+'</span></label>'}).join('')+'</div>'+
+    '<div class="row"><div class="field"><label class="lbl">头图主标题</label><input class="inp" data-f="coverHead" value="'+esc(a.coverHead||'')+'" placeholder="留空用文章主标题"></div>'+
+    '<div class="field"><label class="lbl">头图副标题</label><input class="inp" data-f="coverSub" value="'+esc(a.coverSub||'')+'" placeholder="如：写给总在照顾别人的你"></div></div>'+
+    '<div class="field"><label class="lbl">头图模板</label><div class="hookchip-wrap" id="coverTpls">'+
+    ['情绪大字','清醒金句','温柔治愈','杂志分隔'].map(function(n,i){return '<span class="hookchip '+(a.coverTpl===i?'on':'')+'" data-ct="'+i+'">'+n+'</span>'}).join('')+'</div></div>'+
+    '<button class="btn sm pri" id="btnDrawCover">◈ 生成头图</button>'+
+    '<div style="margin-top:14px"><canvas id="coverCanvas" width="900" height="383" style="width:100%;max-width:600px;border:1px solid var(--line);border-radius:8px"></canvas></div>'+
+    '<button class="btn sm" id="dlCover" style="margin-top:10px">↓ 导出 PNG</button>';
+  $$('#coverTpls .hookchip').forEach(function(el){el.onclick=function(){a.coverTpl=+el.dataset.ct;save();$$('#coverTpls .hookchip').forEach(function(x){x.classList.remove('on')});el.classList.add('on');drawCover()}});
+  $('#btnDrawCover').onclick=function(){collectPane();drawCover()};
+  $('#dlCover').onclick=function(){var c=$('#coverCanvas');var l=document.createElement('a');l.download=(a.titleChosen||'头图')+'.png';l.href=c.toDataURL('image/png');l.click()};
+  drawCover();
+}
+function drawCover(){
+  var c=$('#coverCanvas');if(!c)return;var x=c.getContext('2d'),W=900,H=383;
+  var title=curArt.coverHead||curArt.titleChosen||curArt.title||'越懂事的人，活得越累';
+  var sub=curArt.coverSub||'写给总在照顾别人的你';
+  var tpl=curArt.coverTpl||0;
+  var bgs=[['#3a3050','#7a5c8f'],['#23232e','#454560'],['#f3e9e4','#e2c9c0'],['#f5f2f6','#ddd4e8']];
+  var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,bgs[tpl][0]);g.addColorStop(1,bgs[tpl][1]);
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  var light=tpl<=1;
+  x.fillStyle=light?'#fff':'#3a3050';
+  x.font='600 20px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.globalAlpha=.8;x.fillText('情绪观察室 · 心理情感',46,64);x.globalAlpha=1;
+  if(tpl===1){x.strokeStyle=light?'rgba(255,255,255,.3)':'rgba(60,48,80,.3)';x.lineWidth=2;x.beginPath();x.moveTo(46,86);x.lineTo(W-46,86);x.stroke()}
+  x.fillStyle=light?'#fff':'#3a3050';
+  var fs=title.length>14?52:(title.length>9?64:78);
+  x.font='700 '+fs+'px "Songti SC","STSong",serif';
+  wrapCN(x,title,46,180,W-92,fs+14);
+  x.fillStyle=light?'rgba(255,255,255,.75)':'rgba(58,48,80,.7)';
+  x.font='400 24px "PingFang SC",sans-serif';
+  x.fillText(sub,48,H-56);
+  x.fillStyle=light?'rgba(255,255,255,.5)':'rgba(58,48,80,.5)';
+  x.font='400 17px sans-serif';x.textAlign='right';x.fillText('点击阅读 →',W-46,H-52);x.textAlign='left';
+}
+function wrapCN(x,text,X,Y,maxW,lh){
+  var line='',y=Y;
+  for(var i=0;i<text.length;i++){
+    var t=line+text[i];
+    if(x.measureText(t).width>maxW&&line){x.fillText(line,X,y);line=text[i];y+=lh}
+    else line=t;
+  }
+  if(line)x.fillText(line,X,y);
+}
+function paneSpread(a){
+  $('.wiz-pane[data-pane="5"]').innerHTML=
+    '<h4>⑥ 互动传播 <span class="step-tag">社交货币</span></h4>'+
+    '<p class="pdesc">读者转发是为了"表达立场"。结尾要做三件事：完成情绪闭环、给社交货币、设计裂变引导。</p>'+
+    '<div class="field"><label class="lbl">结尾类型</label><select class="inp" data-f="endType">'+['认同型','行动型','开放型'].map(function(x){return '<option '+(a.endType===x?'selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'+
+    '<div class="panel"><h5>结尾钩子（点选，自动拼成可复制文案）</h5><div id="hookChips">'+
+    HOOKS.map(function(h){return '<span class="hookchip '+(a.hooks.indexOf(h.k)>=0?'on':'')+'" data-hk="'+h.k+'" title="'+esc(h.d)+'">'+h.k+' · '+h.t+'</span>'}).join('')+'</div>'+
+    '<div class="mine-box" id="hookCopy" style="background:var(--paper-3);padding:12px;border-radius:8px;margin-top:10px;font-size:13px;line-height:1.7"></div>'+
+    '<button class="btn sm" id="copyHook" style="margin-top:8px">复制这段</button></div>'+
+    '<div class="field"><label class="lbl">社交货币设计 <span class="hint">读者转发这篇文章，是在向别人宣告什么？</span></label>'+
+    '<textarea data-f="social" placeholder="如：转发=宣告"我不将被就"的独立价值观">'+esc(a.social||'')+'</textarea></div>';
+  function hookText(){
+    var picks=a.hooks.map(function(k){return HOOKS.find(function(h){return h.k===k})}).filter(Boolean);
+    if(!picks.length)return '（还没选结尾钩子）';
+    return picks.map(function(h){
+      return {'认同型':'这不是我的感悟，是你们每个人正在经历的。',
+        '行动型':'方法再好，不如现在行动——今天就试试那件小事。',
+        '开放型':'你呢？评论区聊聊，我一条条看。',
+        '在看引导':'如果这篇说中了你，点个「在看」，让更多人看到。',
+        '转发引导':'转给那个总把"我没事"挂在嘴边的人吧。',
+        '关注引导':'关注我，下一篇聊「如何优雅地拒绝」。'}[h.k]}).join('\n\n');
+  }
+  function refresh(){$('#hookCopy').textContent=hookText()}
+  $$('#hookChips .hookchip').forEach(function(el){el.onclick=function(){
+    var k=el.dataset.hk,i=a.hooks.indexOf(k);if(i>=0)a.hooks.splice(i,1);else a.hooks.push(k);
+    el.classList.toggle('on');save();refresh()}});
+  $('#copyHook').onclick=function(){copy(hookText())};
+  refresh();
+}
+function paneReview(a){
+  $('.wiz-pane[data-pane="6"]').innerHTML=
+    '<h4>⑦ 发布复盘 <span class="step-tag">四指标</span></h4>'+
+    '<p class="pdesc">发布后第二天回填数据。四指标 → 四个优化动作；结论写回规则，下次选题自动带出。</p>'+
+    '<div class="row">'+
+    '<div class="field"><label class="lbl">发布日期</label><input class="inp" type="date" data-f="date" value="'+esc(a.date||'')+'"></div>'+
+    '<div class="field"><label class="lbl">发布时间</label><input class="inp" data-f="time" value="'+esc(a.time||'21:30')+'"></div></div>'+
+    '<div class="tip-line" style="margin-bottom:14px">💡 情感文黄金时段：周五晚～周日早；日常 21:00–23:00。当前设为 '+esc(a.time||'21:30')+'。</div>'+
+    '<div class="formgrid">'+
+    '<div class="field"><label class="lbl">打开率 % <span class="hint">低→优化标题封面</span></label><input class="inp" data-f="rOpen" value="'+esc(a.rOpen||'')+'" placeholder="如 28"></div>'+
+    '<div class="field"><label class="lbl">完读率 % <span class="hint">低→优化开头结构</span></label><input class="inp" data-f="rFinish" value="'+esc(a.rFinish||'')+'" placeholder="如 45"></div>'+
+    '<div class="field"><label class="lbl">分享率 % <span class="hint">高=情绪价值到位</span></label><input class="inp" data-f="rShare" value="'+esc(a.rShare||'')+'" placeholder="如 8"></div>'+
+    '<div class="field"><label class="lbl">互动（在看/留言） <span class="hint">高→开发系列</span></label><input class="inp" data-f="rInteract" value="'+esc(a.rInteract||'')+'" placeholder="如 120"></div>'+
+    '</div>'+
+    '<div class="panel"><h5>自动诊断</h5><div id="diagBox" class="tip-line"></div></div>'+
+    '<div class="row"><button class="btn" id="markPub">标记已发布</button><button class="btn pri" id="writeRule">把结论写回规则</button></div>';
+  function diag(){
+    var o=[];
+    if(a.rOpen&&+a.rOpen<20)o.push('打开率低 → 换标题 + 换头图');
+    if(a.rFinish&&+a.rFinish<40)o.push('完读率低 → 重写开头 30 字 + 收紧结构');
+    if(a.rShare&&+a.rShare<5)o.push('分享率低 → 补金句 + 社交货币');
+    if(a.rInteract&&+a.rInteract<30)o.push('互动低 → 话题加争议 + 开发系列');
+    $('#diagBox').innerHTML=o.length?o.map(function(x){return '· '+x}).join('<br>'):'（填了数据会在这里给优化动作）';
+  }
+  $$('.wiz-pane[data-pane="6"] [data-f]').forEach(function(el){el.addEventListener('input',function(){a[el.dataset.f]=el.value;diag()})});
+  diag();
+  $('#markPub').onclick=function(){collectPane();a.status='已发';save();toast('已标记发布，记得回填数据')};
+  $('#writeRule').onclick=function(){collectPane();diag();
+    var txt=prompt('沉淀一条规则（下次选题自动带出）：',a.titleChosen+'：'+(a.rOpen&&+a.rOpen<20?'标题要更具体':a.rShare&&+a.rShare<5?'补社交货币':'保持当前打法'));
+    if(txt&&txt.trim()){S.rules.unshift({id:uid(),text:txt.trim(),from:'文章复盘'});save();toast('规则已沉淀')}};
+}
+function copy(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已复制')});else toast('请手动复制')}
+
+/* ============ 启动 ============ */
+load();renderDash();$('#ver').textContent='v1 · '+today();
+</script>
+</body>
+</html>
