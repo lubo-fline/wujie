@@ -1,0 +1,504 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 机制实验台 · How-Agentic 配套</title>
+<style>
+  :root{
+    --bg:#10151b;--panel:#171e26;--panel2:#1c2530;--line:#2a3744;--ink:#e8eef4;
+    --sub:#8fa3b5;--cyan:#3fd0c9;--cyan-bg:#14332f;--amber:#e5a94b;--amber-bg:#3a2c14;
+    --red:#ef6b6b;--red-bg:#3a1d1d;--blue:#6aa6f5;--blue-bg:#1b2c45;--green:#66d28e;--green-bg:#173324;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:24px;margin:0;letter-spacing:-.4px}
+  .ver{font:11px var(--mono);color:var(--cyan);background:var(--cyan-bg);padding:3px 9px;border-radius:20px;border:1px solid #25554f}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13px;max-width:900px}
+  .lead a{color:var(--cyan);text-decoration:none}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{color:var(--ink);border-color:#3d5162}
+  .tab.on{background:var(--cyan-bg);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid.g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:900px){.grid,.grid.g3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px 18px}
+  .full{grid-column:1/-1}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px var(--mono);color:#0c151b;background:var(--cyan);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 12px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.15s}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan-bg);border-color:#2b6c65;color:var(--cyan);font-weight:600}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .pill{font:10.5px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .p-cyan{background:var(--cyan-bg);color:var(--cyan)}.p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-red{background:var(--red-bg);color:var(--red)}.p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-green{background:var(--green-bg);color:var(--green)}.p-grey{background:#222d38;color:var(--sub)}
+  code{font:12px var(--mono);color:var(--blue)}
+  .mono{font-family:var(--mono)}
+  .log{background:#0c1117;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:11.5px/1.7 var(--mono);max-height:290px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+  .log .t{color:var(--sub)}.log .ok{color:var(--green)}.log .warn{color:var(--amber)}.log .err{color:var(--red)}.log .info{color:var(--blue)}.log .hl{color:var(--cyan)}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 4px}
+  .stat div{font:11px var(--mono);color:var(--sub)}
+  .stat b{display:block;font-size:20px;color:var(--ink);font-weight:600;line-height:1.3}
+  .bar{height:7px;background:#0c1117;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;background:var(--cyan);transition:width .3s}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--sub);font-weight:600;font-size:11px;letter-spacing:.3px}
+  .q{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:10px 13px;margin:9px 0;font-size:12.5px;color:var(--ink)}
+  .q .lbl{font:10.5px var(--mono);color:var(--amber);display:block;margin-bottom:3px}
+  .note{font-size:11.5px;color:var(--sub);margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  select,input[type=text],input[type=range]{background:#0c1117;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 8px;font:12px var(--mono)}
+  select,input[type=text]{min-width:150px}
+  input[type=range]{padding:0;width:100%;accent-color:var(--cyan)}
+  .kv{font:11.5px var(--mono);color:var(--sub)}
+  .kv b{color:var(--ink)}
+  .step{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .step:last-child{border-bottom:0}
+  .step .idx{font:10px var(--mono);color:var(--cyan);background:var(--cyan-bg);border-radius:4px;padding:2px 6px;min-width:22px;text-align:center;margin-top:2px}
+  .step .body{flex:1;font-size:12.5px}
+  .step .body small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+  .step.done .body{color:var(--sub)}
+  .msg{border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin:6px 0;font:11.5px/1.6 var(--mono);background:#0c1117}
+  .msg .r{display:inline-block;min-width:62px;font-weight:700}
+  .r-user{color:var(--green)}.r-assistant{color:var(--cyan)}.r-tool{color:var(--amber)}.r-system{color:var(--blue)}
+  .toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);cursor:pointer}
+  .toggle input{accent-color:var(--cyan)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:700px){.split{grid-template-columns:1fr}}
+  .field{margin-bottom:9px}
+  .field label{display:block;font:11px var(--mono);color:var(--sub);margin-bottom:4px}
+  footer{margin-top:26px;color:var(--sub);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px}
+  footer a{color:var(--cyan);text-decoration:none}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Agent 机制实验台</h1>
+    <span class="ver">vanilla · 零依赖</span>
+    <span class="pill p-grey">How-Agentic 配套</span>
+  </header>
+  <p class="lead">把《从零开始设计智能体》上篇与第 10 章里四个能点着走的机制拆开跑一遍：行动循环、工具登记与两层校验、上下文组装、断点恢复与预算控制。<b>只给问题不给答案</b>，答案留给骨架整理台自己填。机制与参数口径取自教程 README / 正文，非虚构；这是浏览器里的机制演练，不是 Python 项目的移植。
+    <br>原文：<a href="https://github.com/datawhalechina/how-agentic" target="_blank" rel="noopener">github.com/datawhalechina/how-agentic</a> · 配套网站 <a href="/apps/agentbase" target="_blank">agent-base（能力表与写护栏）</a></p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-v="loop">① Agent Loop</button>
+    <button class="tab" data-v="registry">② 工具登记表 + 两层校验</button>
+    <button class="tab" data-v="context">③ 上下文组装 C<sub>t</sub></button>
+    <button class="tab" data-v="infra">④ 断点恢复 / 预算</button>
+    <button class="tab" data-v="questions">⑤ 问题清单</button>
+  </div>
+
+  <!-- ① Agent Loop -->
+  <section class="view on" id="v-loop">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span>行动循环 · 一次调用不等于任务完成</h2>
+        <p class="hint">目标：规划杭州 2 日行程（每天步行 ≤3km、偏好茶文化）。逐轮推进，看工具结果怎样回到下一轮模型输入。第 6 轮会插入一条用户改口的要求。</p>
+        <div class="row">
+          <button class="btn primary" id="loop-next">下一步 →</button>
+          <button class="btn" id="loop-auto">自动播放</button>
+          <button class="btn" id="loop-reset">重置</button>
+        </div>
+        <div class="stat">
+          <div>轮次 <b id="loop-step">0 / 9</b></div>
+          <div>模型调用 <b id="loop-calls">0</b></div>
+          <div>工具执行 <b id="loop-tools">0</b></div>
+        </div>
+        <div class="bar"><i id="loop-bar" style="width:0%"></i></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>messages 栈（本轮实际输入）</h2>
+        <p class="hint">模型只能看到这里的内容。程序里保存的完整状态不在这个栈里 —— 这是第 3 章要拆的问题。</p>
+        <div id="loop-msgs" style="max-height:300px;overflow:auto"><div class="kv">尚未开始。</div></div>
+      </div>
+      <div class="card full">
+        <h2><span class="n">3</span>执行轨迹</h2>
+        <div class="log" id="loop-log"><span class="t">// 点击「下一步」开始</span></div>
+      </div>
+      <div class="card full">
+        <div class="q"><span class="lbl">只给问题</span>一次模型调用结束，意味着任务完成了吗？终止条件该由模型自己说「完成」决定，还是由程序按条件收敛决定？</div>
+        <div class="q"><span class="lbl">只给问题</span>如果用户临时改口，新要求应当在哪一轮进入输入？旧的工具结果要不要一起重算？</div>
+        <div class="note">教程口径：模型依据已有信息提出工具请求或直接回答，<code>agent_loop</code> 据此调用工具、追加结果并进入下一轮，同时按程序设定的条件结束运行。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② registry -->
+  <section class="view" id="v-registry">
+    <div class="grid">
+      <div class="card full">
+        <h2><span class="n">1</span>工具登记表：说明与函数同源</h2>
+        <p class="hint">早期写法是 <code>run_tool</code> 里用条件分支找工具 + 在 <code>TOOLS</code> 里另写一份说明，两处分开维护容易漂移。登记表把用途、参数规则、执行函数按名称收在一处，新增工具只改一个地方。</p>
+        <table>
+          <thead><tr><th>name</th><th>用途</th><th>参数规则（JSON Schema 要点）</th><th>执行函数</th><th>类型</th></tr></thead>
+          <tbody>
+            <tr><td><code>read_document</code></td><td>读取资料正文 + 内容版本</td><td>name: string, minLength 1, required, additionalProperties:false</td><td>readDoc()</td><td><span class="pill p-blue">只读</span></td></tr>
+            <tr><td><code>search_web</code></td><td>搜索网页</td><td>query: string, required</td><td>searchWeb()</td><td><span class="pill p-blue">只读</span></td></tr>
+            <tr><td><code>save_itinerary</code></td><td>写入 itinerary.md</td><td>content + version:string，均 required</td><td>saveItinerary()</td><td><span class="pill p-red">写入</span></td></tr>
+            <tr><td><code>maps_query</code></td><td>MCP 独立服务提供的地图查询</td><td>origin / destination</td><td>mapsQuery()</td><td><span class="pill p-blue">只读</span></td></tr>
+            <tr><td><code>skill_load</code></td><td>按需把完整指导送进输入</td><td>skill_name: string</td><td>skillLoad()</td><td><span class="pill p-blue">只读</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>两层校验 · 自己试</h2>
+        <p class="hint">Schema 只检查参数<b>形式</b>；路径白名单、版本冲突只能在<b>执行函数</b>里查。换个参数看两栏结果。</p>
+        <div class="field"><label>工具</label>
+          <select id="reg-tool">
+            <option value="read_document">read_document</option>
+            <option value="save_itinerary">save_itinerary</option>
+          </select>
+        </div>
+        <div class="field"><label>参数（JSON）</label><input type="text" id="reg-args" style="width:100%" value='{"name":"A.md"}'></div>
+        <div class="field"><label>当前文件版本（模拟外部改动）</label>
+          <select id="reg-ver"><option value="v1">v1（与读取时一致）</option><option value="v2">v2（已被外部修改）</option></select>
+        </div>
+        <div class="row"><button class="btn primary" id="reg-run">发起工具请求</button>
+          <button class="btn" id="reg-p1">试路径穿越</button><button class="btn" id="reg-p2">试过期版本</button><button class="btn" id="reg-p3">试空参数</button></div>
+        <div class="split" style="margin-top:12px">
+          <div><div class="kv" style="margin-bottom:5px">① Schema 校验（形式）</div><div id="reg-schema" class="log" style="min-height:70px;max-height:110px">—</div></div>
+          <div><div class="kv" style="margin-bottom:5px">② 执行函数（边界）</div><div id="reg-exec" class="log" style="min-height:70px;max-height:110px">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="n">3</span>写操作：版本乐观锁</h2>
+        <p class="hint">读取行程返回「正文 + 版本」；保存请求必须带上读取时拿到的版本。执行端把它与文件当前版本比对，<b>一致才写</b>，不一致拒绝并让模型重新回读。</p>
+        <div class="step"><span class="idx">1</span><div class="body">模型请求 <code>read_document("itinerary.md")</code><small>返回 content + version = v1</small></div></div>
+        <div class="step"><span class="idx">2</span><div class="body">用户手动改了文件，磁盘版本变成 <b>v2</b><small>这一步程序不会自动通知模型</small></div></div>
+        <div class="step"><span class="idx">3</span><div class="body">模型用旧的 <b>v1</b> 请求保存<small>Schema 完全合法：version 是个非空字符串</small></div></div>
+        <div class="step"><span class="idx">4</span><div class="body">执行端比对 v1 ≠ v2 → <span class="pill p-red">拒绝写入</span><small>模型必须重新读取再保存，否则会覆盖用户改动</small></div></div>
+        <div class="q" style="margin-top:12px"><span class="lbl">只给问题</span>为什么 <code>additionalProperties:false</code> 挡不住路径穿越？「工具说明里写了不许越界」和「执行函数里真的检查」差在哪？</div>
+        <div class="q"><span class="lbl">只给问题</span>乐观锁和你已有的 propose/confirm 两段式护栏，是替代关系还是叠加关系？各自挡住哪一类事故？</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ context -->
+  <section class="view" id="v-context">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span>C<sub>t</sub> = Encode(Select(S<sub>t</sub>, q<sub>t</sub>, B<sub>t</sub>))</h2>
+        <p class="hint">S<sub>t</sub> 系统保存的完整状态 / q<sub>t</sub> 当前问题 / B<sub>t</sub> 输入预算 / C<sub>t</sub> 实际提交的输入。调预算、换问题，看 Select 保留什么、压缩什么。</p>
+        <div class="field"><label>当前问题 q<sub>t</sub></label>
+          <select id="ctx-q">
+            <option value="route">规划路线：目的地与步行限制</option>
+            <option value="cost">核对开支：预算与票价依据</option>
+            <option value="booking">核查预约条件：入场条款</option>
+          </select>
+        </div>
+        <div class="field"><label>输入预算 B<sub>t</sub>：<span id="ctx-bval">560</span> tokens（估）</label><input type="range" id="ctx-b" min="120" max="700" step="20" value="560"></div>
+        <div class="row"><label class="toggle"><input type="checkbox" id="ctx-keep-src" checked>保留出处与工具请求/结果配对</label></div>
+        <div class="row"><button class="btn primary" id="ctx-run">组装本轮输入</button></div>
+        <div class="stat">
+          <div>C<sub>t</sub> 估算 <b id="ctx-used">—</b></div>
+          <div>压缩条数 <b id="ctx-compressed">—</b></div>
+          <div>保留出处 <b id="ctx-src">—</b></div>
+        </div>
+        <div class="bar"><i id="ctx-bar" style="width:0%"></i></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>S<sub>t</sub> · 系统里的完整状态（不随组装改变）</h2>
+        <p class="hint">完整历史留在系统备查，每轮只挑一部分进 C<sub>t</sub>。看下面这份清单始终不变。</p>
+        <div id="ctx-state" class="log" style="max-height:260px"></div>
+      </div>
+      <div class="card full">
+        <h2><span class="n">3</span>C<sub>t</sub> · 本轮实际发给模型的输入视图</h2>
+        <div id="ctx-view" class="log" style="max-height:250px"><span class="t">// 点击「组装本轮输入」</span></div>
+        <div class="q"><span class="lbl">只给问题</span>长公告被压成摘录后，为什么要留下「可供回读的来源标识」？精简后的摘要里，「准备预约」和「预约成功」写混了会怎样？</div>
+        <div class="q"><span class="lbl">只给问题</span>预算不足时，Select 该先丢哪一类内容？前缀缓存复用为什么要求前缀完全一致，哪一处变动会击穿它？</div>
+        <div class="note">教程口径：Select 负责按任务筛选和整理内容，Encode 负责转成接口要求的消息格式；转换完成后还需核对长度是否超出预算。资料库、记忆库与模型本次收到的输入，是彼此分离的三个对象。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ infra -->
+  <section class="view" id="v-infra">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span>长程任务：异步提交 + 检查点 + 预算</h2>
+        <p class="hint">任务提交后立即返回任务编号，后台异步执行；每步结果写入持久化状态库。中途「进程崩溃」后重启，看有没有检查点的差别。</p>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="infra-ckpt" checked>检查点持久化</label>
+          <label class="toggle"><input type="checkbox" id="infra-budget" checked>运行预算控制</label>
+        </div>
+        <div class="field"><label>模型调用预算上限</label><input type="range" id="infra-max" min="4" max="14" step="1" value="10"><span class="kv" id="infra-maxv">10 次</span></div>
+        <div class="row">
+          <button class="btn primary" id="infra-start">提交任务</button>
+          <button class="btn" id="infra-crash">模拟崩溃</button>
+          <button class="btn" id="infra-restart">重启恢复</button>
+          <button class="btn" id="infra-reset">重置</button>
+        </div>
+        <div class="stat">
+          <div>已完成步骤 <b id="infra-done">0 / 8</b></div>
+          <div>模型调用 <b id="infra-calls">0</b></div>
+          <div>重跑浪费 <b id="infra-waste">0</b></div>
+        </div>
+        <div class="bar"><i id="infra-bar" style="width:0%"></i></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>任务时间轴（周末放映室活动网页）</h2>
+        <div id="infra-steps"></div>
+      </div>
+      <div class="card full">
+        <h2><span class="n">3</span>运行日志 / 状态库</h2>
+        <div class="log" id="infra-log" style="max-height:250px"><span class="t">// 点击「提交任务」</span></div>
+        <div class="q"><span class="lbl">只给问题</span>检查点该存哪些状态，才能做到「重启不重跑」？只存文件够不够，工具结果和执行到第几步呢？</div>
+        <div class="q"><span class="lbl">只给问题</span>预算耗尽时该交付什么：一个半成品、一份「停止交付说明」，还是等人工补预算续跑？并发任务之间怎么分这份预算？</div>
+        <div class="note">教程口径：提交后服务端先把任务要求落盘并立即返回任务编号，后台调度器按序启动，前端凭任务编号轮询进度 —— 关掉浏览器页面不会中断任务。模型决定写入文件时，返回结果先写入持久化状态库，再由 Harness 拼入下一轮上下文。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ questions -->
+  <section class="view" id="v-questions">
+    <div class="card">
+      <h2><span class="n">?</span>需了解的知识点清单（只列问题，答案留空）</h2>
+      <p class="hint">按「是我学的，不是 AI 学的」：这里不填答案。学完自己写进网站 <a href="/apps/skeleton" target="_blank" style="color:var(--cyan)">骨架整理台</a> 或知识图谱节点的「我的答案」。</p>
+      <div id="q-list"></div>
+      <div class="note">来源：<a href="https://mp.weixin.qq.com/s/YY5FkCwKqWiU-ZOHAWkkPA" target="_blank" style="color:var(--cyan)">Datawhale《全网爆火的 Hello-Agents 出续作了！》</a> · <a href="https://github.com/datawhalechina/how-agentic" target="_blank" style="color:var(--cyan)">how-agentic</a> · 本地知识库《How-Agentic · 从零开始设计智能体》</div>
+    </div>
+  </section>
+
+  <footer>Agent 机制实验台 · 配套 <a href="https://github.com/datawhalechina/how-agentic" target="_blank">How-Agentic《从零开始设计智能体》</a>（Datawhale，CC BY-NC-SA 4.0）。本页为机制演练，零依赖、离线可跑；机制口径取自教程正文，参数为演示用估算值。与网站 <a href="/apps/agentbase" target="_blank">agent-base（能力表与写护栏）</a> 配套阅读。</footer>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+  var log=function(el,html,append){if(append)el.innerHTML+=html;else el.innerHTML=html;el.scrollTop=el.scrollHeight};
+
+  /* tabs */
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){
+    for(var j=0;j<tabs.length;j++)tabs[j].classList.remove('on');
+    this.classList.add('on');
+    var vs=document.querySelectorAll('.view');for(var k=0;k<vs.length;k++)vs[k].classList.remove('on');
+    $('#v-'+this.dataset.v).classList.add('on');
+  });
+
+  /* ============ ① Agent Loop ============ */
+  var LOOP=[
+    {r:'user',t:'规划杭州 2 日行程：每天步行 ≤3km，偏好茶文化，把行程存成 itinerary.md',d:'目标进入 messages，循环开始'},
+    {r:'assistant',t:'tool_call: read_document("A.md")',d:'模型提出工具请求，还没有执行任何操作'},
+    {r:'tool',t:'A.md 正文：龙井村、运河沿岸… | version=v1',d:'工具结果写回 messages，供下一轮判断'},
+    {r:'assistant',t:'tool_call: search_web("龙井村 开放时间 2026")',d:'依据已有资料决定继续查证'},
+    {r:'tool',t:'搜索结果 3 条：开放时间 / 预约要求 / 交通',d:'第二次工具结果进入输入'},
+    {r:'user',t:'（临时改口）把步行上限改成 2km',d:'新要求立刻成为后续规划的依据，旧计划需重算'},
+    {r:'assistant',t:'tool_call: save_itinerary(version="v1", content=…)',d:'模型准备写入，携带的是读取时拿到的版本'},
+    {r:'tool',t:'REJECTED: version conflict（文件已是 v2）',d:'执行端比对版本拒绝写入；模型必须重新回读'},
+    {r:'assistant',t:'tool_call: read_document("itinerary.md") → v2；重新组装后保存成功',d:'循环继续，直到程序设定的结束条件满足'}
+  ];
+  var lp={i:0,calls:0,tools:0,timer:null};
+  function renderLoop(){
+    $('#loop-step').textContent=lp.i+' / '+LOOP.length;
+    $('#loop-calls').textContent=lp.calls;$('#loop-tools').textContent=lp.tools;
+    $('#loop-bar').style.width=(lp.i/LOOP.length*100)+'%';
+    var h='';for(var n=0;n<lp.i;n++){var m=LOOP[n];
+      h+='<div class="msg"><span class="r r-'+m.r+'">'+m.r+'</span>'+esc(m.t)+'</div>';}
+    $('#loop-msgs').innerHTML=h||'<div class="kv">尚未开始。</div>';
+    $('#loop-msgs').scrollTop=99999;
+  }
+  function loopNext(){
+    if(lp.i>=LOOP.length){log($('#loop-log'),'\n<span class="ok">// 循环结束：程序设定的终止条件已满足</span>',true);return;}
+    var m=LOOP[lp.i];lp.i++;
+    if(lp.i===1)log($('#loop-log'),'');
+    if(m.r==='assistant')lp.calls++;
+    if(m.r==='tool')lp.tools++;
+    renderLoop();
+    var cls=m.r==='tool'?(m.t.indexOf('REJECTED')>=0?'err':'warn'):(m.r==='assistant'?'hl':(m.r==='user'?'info':'t'));
+    log($('#loop-log'),'<span class="t">['+lp.i+']</span> <span class="'+cls+'">'+esc(m.r.padEnd(9))+'</span> '+esc(m.t)+'\n<span class="t">    ↳ '+esc(m.d)+'</span>\n',true);
+    if(lp.i>=LOOP.length)log($('#loop-log'),'<span class="ok">// 循环结束：程序设定的终止条件已满足</span>',true);
+  }
+  $('#loop-next').addEventListener('click',loopNext);
+  $('#loop-auto').addEventListener('click',function(){
+    if(lp.timer){clearInterval(lp.timer);lp.timer=null;this.textContent='自动播放';return;}
+    this.textContent='暂停';var self=this;
+    lp.timer=setInterval(function(){if(lp.i>=LOOP.length){clearInterval(lp.timer);lp.timer=null;self.textContent='自动播放';return;}loopNext();},850);
+  });
+  $('#loop-reset').addEventListener('click',function(){
+    if(lp.timer){clearInterval(lp.timer);lp.timer=null;$('#loop-auto').textContent='自动播放';}
+    lp.i=0;lp.calls=0;lp.tools=0;renderLoop();log($('#loop-log'),'<span class="t">// 已重置</span>');
+  });
+  renderLoop();
+
+  /* ============ ② registry ============ */
+  function schemaCheck(tool,args){
+    var errs=[];
+    try{args=JSON.parse(args)}catch(e){return{ok:false,lines:['<span class="err">✗ JSON 解析失败</span>','<span class="t">Schema 校验未执行</span>']};}
+    var allowed=tool==='read_document'?['name']:['content','version'];
+    var required=allowed.slice();
+    Object.keys(args).forEach(function(k){if(allowed.indexOf(k)<0)errs.push('additionalProperties:false → 拒绝未声明字段 <b>'+esc(k)+'</b>')});
+    required.forEach(function(k){
+      if(!(k in args))errs.push('required → 缺字段 <b>'+k+'</b>');
+      else if(typeof args[k]!=='string')errs.push('<b>'+k+'</b> 必须是 string');
+      else if(k!=='content'&&args[k].length===0)errs.push('<b>'+k+'</b> minLength:1 → 空字符串被拒');
+    });
+    if(errs.length)return{ok:false,lines:errs.map(function(x){return '<span class="err">✗ '+x+'</span>'})};
+    return{ok:true,lines:['<span class="ok">✓ 结构合法</span>','<span class="t">字段 / 类型 / 必填 / 额外字段全部通过</span>','<span class="warn">注意：这一步不检查路径、不检查版本是否过期</span>']};
+  }
+  function execCheck(tool,args,curVer){
+    var a=JSON.parse(args),L=[];
+    if(tool==='read_document'){
+      if(a.name.indexOf('..')>=0||a.name.indexOf('/')>=0||a.name.indexOf('.env')>=0){
+        L.push('<span class="err">✗ 拒绝：目标路径不在允许读取的资料目录内</span>');
+        L.push('<span class="t">Schema 判定的是「非空字符串」，不是「安全路径」</span>');
+        L.push('<span class="hl">⇒ 限制必须落在执行函数里，文字说明挡不住</span>');
+      }else{
+        L.push('<span class="ok">✓ 允许读取 documents/'+esc(a.name)+'</span>');
+        L.push('<span class="t">返回正文 + version='+curVer+'</span>');
+      }
+    }else{
+      L.push('<span class="t">请求携带 version='+esc(a.version||'')+'，磁盘当前 '+curVer+'</span>');
+      if(a.version===curVer){L.push('<span class="ok">✓ 版本一致 → 写入 itinerary.md</span>');L.push('<span class="t">返回是否成功 / 文件名 / 写入后的新版本</span>');}
+      else{L.push('<span class="err">✗ 版本冲突：拒绝覆盖，模型须重新回读</span>');L.push('<span class="hl">⇒ 用户手动改动不会被旧版本覆盖</span>');}
+    }
+    return L;
+  }
+  function regRun(){
+    var tool=$('#reg-tool').value,args=$('#reg-args').value,ver=$('#reg-ver').value;
+    var s=schemaCheck(tool,args);
+    log($('#reg-schema'),s.lines.join('\n'));
+    if(s.ok)log($('#reg-exec'),execCheck(tool,args,ver).join('\n'));
+    else log($('#reg-exec'),'<span class="t">// Schema 未通过，请求不会到达执行函数</span>');
+  }
+  $('#reg-run').addEventListener('click',regRun);
+  $('#reg-p1').addEventListener('click',function(){$('#reg-tool').value='read_document';$('#reg-args').value='{"name":"../.env"}';$('#reg-ver').value='v1';regRun();});
+  $('#reg-p2').addEventListener('click',function(){$('#reg-tool').value='save_itinerary';$('#reg-args').value='{"content":"2日行程…","version":"v1"}';$('#reg-ver').value='v2';regRun();});
+  $('#reg-p3').addEventListener('click',function(){$('#reg-tool').value='read_document';$('#reg-args').value='{"name":""}';$('#reg-ver').value='v1';regRun();});
+
+  /* ============ ③ context ============ */
+  var STATE=[
+    {id:'s1',role:'user',tag:'要求',text:'每天步行 ≤3km；偏好茶文化',tok:24,need:['route','cost','booking'],must:true},
+    {id:'s2',role:'user',tag:'要求',text:'（临时改口）步行上限改为 2km',tok:22,need:['route'],must:true},
+    {id:'s3',role:'tool',tag:'资料·A.md',text:'龙井村景区公告全文：开放时间、预约条款、交通…（长文）',tok:180,need:['booking','route'],long:true},
+    {id:'s4',role:'tool',tag:'资料·B.md',text:'运河沿岸路线与步行距离表',tok:110,need:['route'],long:true},
+    {id:'s5',role:'tool',tag:'检索结果',text:'门票价格、优惠条件与依据出处',tok:86,need:['cost']},
+    {id:'s6',role:'assistant',tag:'计划',text:'准备预约周六上午场次（尚未执行）',tok:20,need:['booking'],must:true},
+    {id:'s7',role:'tool',tag:'执行结果',text:'search_web 返回 3 条结果，含工具请求 id',tok:74,need:['route','booking']},
+    {id:'s8',role:'assistant',tag:'历史',text:'第一轮对天气的闲聊与寒暄',tok:42,need:[]},
+    {id:'s9',role:'system',tag:'工具定义',text:'工具登记表生成的 5 条工具说明',tok:96,need:['route','cost','booking'],must:true}
+  ];
+  $('#ctx-b').addEventListener('input',function(){$('#ctx-bval').textContent=this.value});
+  $('#ctx-state').innerHTML=STATE.map(function(s){
+    return '<div><span class="t">'+s.id+'</span> <span class="hl">['+s.tag+']</span> '+esc(s.text)+' <span class="t">≈'+s.tok+' tok</span></div>';
+  }).join('');
+  $('#ctx-run').addEventListener('click',function(){
+    var q=$('#ctx-q').value,B=parseInt($('#ctx-b').value,10),keep=$('#ctx-keep-src').checked;
+    var picked=STATE.filter(function(s){return s.must||s.need.indexOf(q)>=0});
+    var used=0,compressed=0,src=0,lines=[];
+    lines.push('<span class="t">// q_t = '+esc($('#ctx-q').selectedOptions[0].text)+' · B_t = '+B+' tok</span>');
+    lines.push('<span class="info">[system] 工具定义（登记表生成，前缀固定）</span>');
+    for(var i=0;i<picked.length;i++){
+      var s=picked[i],cost=s.tok;
+      if(B-used<cost&&s.long&&B-used>=38){cost=38;compressed++;
+        lines.push('<span class="warn">['+s.role+'] '+esc(s.tag)+' → 压缩为摘录 + 回读线索（'+s.id+'）</span>');
+        if(keep){lines.push('<span class="t">    ↳ 保留出处：'+s.id+'，需要时可 read_document 回读原文</span>');src++;}
+      }else if(B-used<cost&&!s.must){
+        lines.push('<span class="err">['+s.role+'] '+esc(s.tag)+' → 预算不足，本轮不进 C_t（仍留在 S_t）</span>');continue;
+      }else if(B-used<cost&&s.must){
+        lines.push('<span class="warn">['+s.role+'] '+esc(s.tag)+' → 必留项，即便挤爆预算也要进本轮输入</span>');
+      }else{
+        lines.push('<span class="'+(s.must?'hl':'ok')+'">['+s.role+'] '+esc(s.tag)+'：'+esc(s.text.slice(0,52))+'</span>');
+        if(s.tag.indexOf('结果')>=0||s.tag.indexOf('资料')>=0){if(keep){lines.push('<span class="t">    ↳ 工具请求/结果成对保留，出处 '+s.id+'</span>');src++;}}
+      }
+      used+=cost;
+    }
+    if(!keep)lines.push('<span class="err">⚠ 出处未保留：摘要无法回查原文，「计划」与「事实」也难以区分</span>');
+    lines.push('<span class="'+(used>B?'err':'t')+'">// diagnostics：估算 '+used+' / '+B+' tok'+(used>B?' ⚠ 超预算，Encode 之后必须再核对一次长度':'')+' · 压缩 '+compressed+' 条 · 留出处 '+src+' 条</span>');
+    lines.push('<span class="info">// S_t 未改变：完整历史仍在系统里，只是本轮没进 C_t</span>');
+    log($('#ctx-view'),lines.join('\n'));
+    $('#ctx-used').textContent=used+' / '+B;$('#ctx-compressed').textContent=compressed;$('#ctx-src').textContent=src;
+    $('#ctx-bar').style.width=Math.min(100,used/B*100)+'%';
+  });
+
+  /* ============ ④ infra ============ */
+  var STEPS=['读取任务材料（周末放映室）','生成 index.html 骨架','写入三个放映场次','实现本地报名表单','浏览器打开核验','漏填必填项校验','完整填写第二场次','打包成果 + 停止交付说明'];
+  var inf={done:0,calls:0,waste:0,running:false,crashed:false,id:''};
+  function renderSteps(){
+    $('#infra-steps').innerHTML=STEPS.map(function(s,i){
+      var st=i<inf.done?'<span class="pill p-green">已完成</span>':(inf.crashed&&i===inf.done?'<span class="pill p-red">中断</span>':'<span class="pill p-grey">待执行</span>');
+      return '<div class="step '+(i<inf.done?'done':'')+'"><span class="idx">'+(i+1)+'</span><div class="body">'+esc(s)+' <span style="float:right">'+st+'</span><small>'+(i<inf.done?'结果已写入持久化状态库':'—')+'</small></div></div>';
+    }).join('');
+    $('#infra-done').textContent=inf.done+' / '+STEPS.length;
+    $('#infra-calls').textContent=inf.calls;$('#infra-waste').textContent=inf.waste;
+    $('#infra-bar').style.width=(inf.done/STEPS.length*100)+'%';
+  }
+  $('#infra-max').addEventListener('input',function(){$('#infra-maxv').textContent=this.value+' 次'});
+  function infLog(s,cls){log($('#infra-log'),'<span class="'+(cls||'t')+'">'+s+'</span>\n',true)}
+  function doStep(){
+    if(!inf.running||inf.done>=STEPS.length)return;
+    var max=parseInt($('#infra-max').value,10);
+    if($('#infra-budget').checked&&inf.calls>=max){
+      inf.running=false;
+      infLog('⏸ 运行预算耗尽（'+max+' 次模型调用）→ 停止并交付「停止交付说明」','err');
+      infLog('已完成 '+inf.done+'/'+STEPS.length+' 步，已写文件与状态库完整保留，可补预算续跑','warn');
+      return;
+    }
+    inf.calls++;inf.done++;
+    infLog('[step '+inf.done+'] '+esc(STEPS[inf.done-1])+' → 结果落盘 + 写检查点','ok');
+    renderSteps();
+    if(inf.done>=STEPS.length){inf.running=false;infLog('✓ 任务完成，成果打包可下载','ok');return;}
+    setTimeout(doStep,420);
+  }
+  $('#infra-start').addEventListener('click',function(){
+    inf={done:0,calls:0,waste:0,running:true,crashed:false,id:'T-'+Math.floor(1000+Math.random()*9000)};
+    renderSteps();log($('#infra-log'),'');
+    infLog('提交任务：「周末放映室」活动网页制作','info');
+    infLog('服务端先落盘任务要求 → 立即返回任务编号 '+inf.id+'（异步执行，关页面不中断）','t');
+    infLog('后台调度器启动，前端凭任务编号轮询进度','t');
+    setTimeout(doStep,420);
+  });
+  $('#infra-crash').addEventListener('click',function(){
+    if(!inf.running){infLog('// 任务未在运行','t');return;}
+    inf.running=false;inf.crashed=true;
+    infLog('💥 模拟控制进程异常退出（已写 '+inf.done+' 步）','err');
+    renderSteps();
+  });
+  $('#infra-restart').addEventListener('click',function(){
+    if(!inf.crashed){infLog('// 先「模拟崩溃」再重启','t');return;}
+    var ck=$('#infra-ckpt').checked;
+    if(ck){
+      infLog('重启：从状态库读回检查点 → 已完成 '+inf.done+' 步，直接续跑','hl');
+      infLog('跳过已完成的 '+inf.done+' 步，省下 '+inf.done+' 次模型调用','ok');
+    }else{
+      inf.waste=inf.done;inf.done=0;inf.calls=0;
+      infLog('重启：无检查点 → 无法判断哪些步骤已完成，从头重来','err');
+      infLog('浪费 '+inf.waste+' 步 × 对应的模型调用','warn');
+    }
+    inf.crashed=false;inf.running=true;renderSteps();setTimeout(doStep,420);
+  });
+  $('#infra-reset').addEventListener('click',function(){
+    inf={done:0,calls:0,waste:0,running:false,crashed:false,id:''};renderSteps();log($('#infra-log'),'<span class="t">// 已重置</span>');
+  });
+  renderSteps();
+
+  /* ============ ⑤ questions ============ */
+  var QS=[
+    'Agent Loop 的终止条件该由谁决定？模型自己说「完成」和程序按条件收敛，哪种更可靠？',
+    'Harness / Agent Infra / Agent Framework 三者的边界分别在哪？',
+    '工具登记表为什么要「说明与函数同源」？两处分开维护具体会在什么场景下漂移？',
+    'JSON Schema 能校验什么、不能校验什么？为什么 additionalProperties:false 挡不住路径穿越？',
+    '乐观锁（版本号比对）在工具写入里怎么实现？和两段式 propose/confirm 护栏是替代还是叠加？',
+    'C_t = Encode(Select(S_t, q_t, B_t))：Select 的策略有哪些？压缩后如何保证「计划」不被写成「事实」？',
+    'KV Cache 与前缀缓存复用为什么要求前缀完全一致？上下文中哪一部分变动会击穿缓存？',
+    'RAG 混合检索重排里，词项匹配与向量检索各自漏掉的是哪类结果？',
+    '跨会话 Memory 的写入时机该怎么定？什么值得长期留存，什么只是本次任务状态？',
+    '时间版本管理和普通的 append-only 记忆日志，差别在哪？',
+    '委派 / 交接 / 团队三类多智能体协作，分别适合什么任务结构？',
+    '「有界编辑技能文档」的「有界」限制了什么？自进化如何防止漂移？',
+    'GRPO 与 GiGPO 的差别是什么？为什么多步退货环境需要后者？',
+    'Agent Infra 里，检查点该存哪些状态才能做到「重启不重跑」？',
+    '三级实验（机制 / 小规模 / 完整复现）的「结论适用范围」该怎么写才不夸大？'
+  ];
+  $('#q-list').innerHTML=QS.map(function(q,i){
+    return '<div class="q"><span class="lbl">Q'+(i+1<10?'0':'')+(i+1)+' · 答案留空</span>'+esc(q)+'</div>';
+  }).join('');
+})();
+</script>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>骨架整理台 · 知野</title>
+<style>
+:root{
+  --bg:#070b16;--bg2:#0c1224;--panel:#0f1730;--panel2:#121c3a;
+  --line:rgba(120,150,255,.16);--line2:rgba(120,150,255,.32);
+  --hi:#eaf0ff;--mid:#a9b6de;--low:#6a76a4;
+  --cyan:#22d3ee;--violet:#8b5cf6;--magenta:#e879f9;--amber:#fbbf24;--green:#34d399;--red:#f87171;
+  --grad:linear-gradient(96deg,#22d3ee,#8b5cf6 55%,#e879f9);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;color:var(--hi);
+ background:var(--bg);background-image:radial-gradient(ellipse at 15% 0%,rgba(139,92,246,.12),transparent 42%),radial-gradient(ellipse at 85% 100%,rgba(34,211,238,.08),transparent 42%);
+ min-height:100vh;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 26px 70px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:44px;height:44px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;
+ font-size:22px;box-shadow:0 6px 22px rgba(139,92,246,.35)}
+.brand h1{font-size:21px;letter-spacing:.5px}
+.brand p{color:var(--low);font-size:12px;margin-top:2px}
+.redline{display:inline-flex;align-items:center;gap:8px;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);
+ color:var(--amber);padding:9px 14px;border-radius:10px;font-size:12.5px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:var(--panel);padding:8px 14px;border-radius:9px;color:var(--mid);transition:.15s;font-size:13px}
+.btn:hover{border-color:var(--cyan);color:var(--hi)}
+.btn.primary{background:var(--grad);color:#070b16;border:none;font-weight:700}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--low)}
+.btn.ghost:hover{background:var(--panel2);color:var(--hi)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card{background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r)}
+
+/* 生成器 */
+.gen{padding:22px 24px;margin-bottom:20px}
+.gen h2{font-size:16px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.gen .hint{color:var(--low);font-size:12px;margin-bottom:18px}
+.gen-row{display:flex;gap:12px;flex-wrap:wrap}
+.gen-row>*{flex:1;min-width:180px}
+.field label{display:block;font-size:11.5px;color:var(--mid);margin-bottom:7px;letter-spacing:.5px}
+.inp,.ta,.sel{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:11px 13px;outline:none;transition:.15s;color:var(--hi)}
+.inp:focus,.ta:focus,.sel:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.inp::placeholder,.ta::placeholder{color:var(--low)}
+.domain-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.domain-chips button{border:1px solid var(--line);background:var(--bg);color:var(--mid);padding:6px 14px;border-radius:20px;font-size:12px;transition:.15s}
+.domain-chips button.on{background:rgba(139,92,246,.2);border-color:var(--violet);color:var(--hi)}
+.method{margin-top:16px;padding:13px 16px;background:rgba(34,211,238,.05);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mid)}
+.method b{color:var(--cyan)}
+.method .q{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.method .q span{background:var(--bg2);border:1px solid var(--line);padding:3px 9px;border-radius:6px;font-size:11px}
+
+/* 主体两栏 */
+.cols{display:grid;grid-template-columns:250px 1fr;gap:18px}
+.library{padding:16px;align-self:start;position:sticky;top:20px}
+.library h3{font-size:13px;color:var(--mid);margin-bottom:12px;display:flex;justify-content:space-between}
+.lib-item{padding:11px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer;transition:.15s;background:var(--bg)}
+.lib-item:hover{border-color:var(--line2)}
+.lib-item.on{border-color:var(--violet);background:rgba(139,92,246,.1)}
+.lib-item .lt{font-size:13px;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib-item .lm{font-size:10.5px;color:var(--low);margin-top:4px;display:flex;justify-content:space-between}
+.empty-mini{color:var(--low);font-size:12px;text-align:center;padding:18px 6px;line-height:1.8}
+
+.editor{padding:22px 24px;min-height:420px}
+.ed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.ed-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ed-title input{font-size:19px;font-weight:700;background:transparent;border:none;border-bottom:1px dashed var(--line2);padding:3px 0;width:min(420px,60vw)}
+.ed-title input:focus{outline:none;border-color:var(--violet)}
+.ed-badge{font-size:10.5px;padding:2px 9px;border-radius:20px}
+.ed-meta{font-size:11px;color:var(--low)}
+.progress{display:flex;gap:14px;align-items:center;font-size:11.5px;color:var(--mid);flex-wrap:wrap}
+.pbar{width:110px;height:6px;background:var(--bg);border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--grad);border-radius:6px}
+.qblock{border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden;background:var(--bg)}
+.qhead{display:flex;align-items:center;gap:10px;padding:12px 15px;background:var(--panel2)}
+.qnum{width:24px;height:24px;flex:0 0 24px;border-radius:7px;background:var(--grad);color:#070b16;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.qtext{flex:1;font-size:14px;color:var(--hi);font-weight:600;line-height:1.5}
+.qtext[contenteditable=true]{outline:none;border-bottom:1px solid var(--violet)}
+.qtools{display:flex;gap:4px;align-items:center}
+.lvl{display:flex;gap:3px}
+.lvl button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-size:11px;color:var(--low)}
+.lvl button.on[data-l="0"]{background:rgba(248,113,113,.18);border-color:var(--red);color:var(--red)}
+.lvl button.on[data-l="1"]{background:rgba(251,191,36,.18);border-color:var(--amber);color:var(--amber)}
+.lvl button.on[data-l="2"]{background:rgba(52,211,153,.18);border-color:var(--green);color:var(--green)}
+.qbody{padding:13px 15px}
+.qbody .lbl{font-size:10.5px;color:var(--low);letter-spacing:.5px;margin-bottom:7px}
+.ans{width:100%;min-height:76px;background:var(--bg2);border:1px dashed var(--line2);border-radius:8px;padding:11px 13px;resize:vertical;outline:none;color:var(--hi);line-height:1.75;transition:.15s}
+.ans:focus{border-color:var(--cyan);border-style:solid;box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.ans::placeholder{color:var(--low)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:10.5px;color:var(--low)}
+.qfoot .del{color:var(--low);border:none;background:transparent;font-size:11px}
+.qfoot .del:hover{color:var(--red)}
+.addq{width:100%;border:1px dashed var(--line2);background:transparent;color:var(--mid);padding:11px;border-radius:10px;font-size:12.5px;margin-top:4px}
+.addq:hover{border-color:var(--cyan);color:var(--cyan)}
+.blank-state{text-align:center;padding:70px 20px;color:var(--low)}
+.blank-state .ico{font-size:44px;opacity:.5;margin-bottom:12px}
+.blank-state h3{color:var(--mid);font-size:15px;margin-bottom:6px}
+.blank-state p{font-size:12px;line-height:1.9}
+
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--panel2);border:1px solid var(--line2);
+ color:var(--hi);padding:10px 20px;border-radius:10px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:.3s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(3,6,14,.72);backdrop-filter:blur(4px);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line2);border-radius:14px;width:min(620px,100%);max-height:86vh;overflow:auto}
+.sheet .sh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sheet .sb{padding:20px 22px}.sheet .sf{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:9px}
+.preview{white-space:pre-wrap;font-size:12.5px;color:var(--mid);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:14px;line-height:1.7;max-height:46vh;overflow:auto;font-family:ui-monospace,Consolas,monospace}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.library{position:static}.gen-row>*{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="mark">骨</div>
+      <div><h1>骨架整理台</h1><p>知野 · 只整理骨架，答案你自己填</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn sm" id="btnExport">↓ 导出 Markdown</button>
+      <button class="btn sm" id="btnBackup">↓ 备份 JSON</button>
+      <button class="btn sm" id="btnImport">↑ 导入备份</button>
+      <input type="file" id="fileIn" accept="application/json" hidden>
+    </div>
+  </div>
+
+  <div class="card gen">
+    <h2>✦ 生成一个问题式骨架</h2>
+    <p class="hint">输入一个主题（知识点 / 书名 / 文章），选一个领域，知野按方法论列出「要掌握的问题」——只给问题，不给答案。</p>
+    <div class="gen-row">
+      <div class="field"><label>主题</label><input class="inp" id="topic" placeholder="例：闭环 / 《被讨厌的勇气》/ Vite 原理"></div>
+      <div class="field" style="flex:0 0 160px"><label>领域</label>
+        <select class="sel" id="domain">
+          <option value="general">通用六问</option>
+          <option value="frontend">前端技术</option>
+          <option value="book">读书拆书</option>
+          <option value="product">产品与想法</option>
+        </select>
+      </div>
+      <div class="field" style="flex:0 0 130px;display:flex;align-items:flex-end">
+        <button class="btn primary" id="btnGen" style="width:100%">生成骨架</button>
+      </div>
+    </div>
+    <div class="domain-chips" id="quick">
+      <button data-q="闭包">闭包</button>
+      <button data-q="事件循环">事件循环</button>
+      <button data-q="被讨厌的勇气">《被讨厌的勇气》</button>
+      <button data-q="认知觉醒">《认知觉醒》</button>
+      <button data-q="微前端">微前端</button>
+    </div>
+    <div class="method">
+      <b>通用六问骨架</b> · 每道题都是问题，答案留空由你学完自己填：
+      <div class="q"><span>① 是什么</span><span>② 为什么需要</span><span>③ 核心机制</span><span>④ 怎么用</span><span>⑤ 辨析对比</span><span>⑥ 追问</span></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="card library">
+      <h3>我的骨架 <span id="libCount" style="color:var(--low);font-weight:400">0</span></h3>
+      <div id="libList"></div>
+    </div>
+
+    <div class="card editor" id="editor">
+      <div class="blank-state" id="blank">
+        <div class="ico">◇</div>
+        <h3>还没有打开任何骨架</h3>
+        <p>在上方输入主题生成一套，<br>或从左侧「我的骨架」里选一个继续填。</p>
+      </div>
+      <div id="ed" style="display:none">
+        <div class="ed-head">
+          <div class="ed-title">
+            <input id="edTitle" placeholder="骨架主题">
+            <span class="ed-badge t" id="edDomain"></span>
+            <span class="ed-meta" id="edMeta"></span>
+          </div>
+          <div class="progress">
+            <div class="pbar"><i id="pbar" style="width:0"></i></div>
+            <span id="ptext">0 / 0 已填</span>
+          </div>
+        </div>
+        <div id="qlist"></div>
+        <button class="addq" id="btnAddQ">＋ 加一个问题</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="pmask">
+  <div class="sheet">
+    <div class="sh"><h3 id="pTitle">导出预览</h3><button class="btn ghost" id="pClose">✕</button></div>
+    <div class="sb"><div class="preview" id="pBody"></div></div>
+    <div class="sf"><button class="btn sm" id="pCopy">复制全文</button><button class="btn sm primary" id="pDownload">下载 .md</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='skeleton-desk-v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var uid=function(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var now=function(){return new Date().toLocaleString('zh-CN',{hour12:false})};
+
+/* ---------- 领域模板：全部是问题，答案留空 ---------- */
+var TPL={
+ general:[
+  '「{t}」到底是什么？能用一句话讲清吗？',
+  '为什么需要「{t}」？它解决了什么问题？',
+  '「{t}」的核心机制 / 原理是什么？',
+  '在真实场景里，「{t}」怎么用？',
+  '「{t}」和什么容易混淆？区别在哪？',
+  '学完「{t}」，我产生了什么新问题？'
+ ],
+ frontend:[
+  '「{t}」是什么？它解决了前端的什么痛点？',
+  '「{t}」的基本用法 / 核心 API 是什么？',
+  '「{t}」底层是怎么实现的？',
+  '用「{t}」踩过哪些坑？怎么避？',
+  '「{t}」和其他方案比，什么时候该选它？',
+  '「{t}」在我手头项目里能怎么用？'
+ ],
+ book:[
+  '这本书 / 这一章要解决什么问题？',
+  '我读前带着什么问题？我原来的答案是什么？',
+  '书里怎么回答的？（摘原句，标页码）',
+  '合上书，我自己的答案是什么？',
+  '认知差：我改了哪个想法？',
+  '哪句话戳中我？放进我的什么场景？'
+ ],
+ product:[
+  '这是给谁做的？解决什么痛点？',
+  '核心流程 / 关键路径是什么？',
+  '竞品怎么做？我们的差异点在哪？',
+  '数据怎么看？核心指标是什么？',
+  '有哪些风险 / 约束 / 边界？',
+  '我有什么新想法 or 想追问的问题？'
+ ]
+};
+var DOMAIN_LABEL={general:'通用六问',frontend:'前端技术',book:'读书拆书',product:'产品与想法'};
+var LV=['待学','在学','已掌握'];
+
+/* ---------- 存储 ---------- */
+var S={items:[],active:null};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.items))S=d}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('本地存储不可用')}}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2200)}
+function active(){return S.items.find(function(x){return x.id===S.active})||null}
+
+/* ---------- 生成 ---------- */
+function gen(){
+ var t=$('#topic').value.trim();if(!t){toast('先填一个主题');$('#topic').focus();return}
+ var d=$('#domain').value;
+ var qs=(TPL[d]||TPL.general).map(function(x){return {id:uid(),text:x.replace(/\{t\}/g,t),answer:'',level:0}});
+ var item={id:uid(),topic:t,domain:d,questions:qs,created:now(),updated:now()};
+ S.items.unshift(item);S.active=item.id;save();
+ $('#topic').value='';renderLib();renderEd();toast('骨架已生成，答案留空由你填');
+}
+$('#btnGen').onclick=gen;
+$('#topic').addEventListener('keydown',function(e){if(e.key==='Enter')gen()});
+$('#quick').onclick=function(e){var b=e.target.closest('[data-q]');if(b){$('#topic').value=b.dataset.q;$('#topic').focus()}};
+
+/* ---------- 列表 ---------- */
+function renderLib(){
+ $('#libCount').textContent=S.items.length;
+ if(!S.items.length){$('#libList').innerHTML='<div class="empty-mini">还没有骨架<br>生成一个试试</div>';return}
+ $('#libList').innerHTML=S.items.map(function(x){
+  var filled=x.questions.filter(function(q){return q.answer&&q.answer.trim()}).length;
+  return '<div class="lib-item '+(x.id===S.active?'on':'')+'" data-id="'+x.id+'">'+
+   '<div class="lt">◇ '+esc(x.topic)+'</div>'+
+   '<div class="lm"><span>'+DOMAIN_LABEL[x.domain]+'</span><span>'+filled+'/'+x.questions.length+' 已填</span></div>'+
+   '<div style="display:flex;gap:5px;margin-top:7px"><button class="btn sm ghost" data-act="del" data-id="'+x.id+'" style="padding:2px 7px;font-size:10.5px">删除</button></div></div>';
+ }).join('');
+}
+$('#libList').onclick=function(e){
+ var del=e.target.closest('[data-act="del"]');
+ if(del){var id=del.dataset.id;
+  if(!confirm('删除这套骨架？答案也会一起删掉，不可恢复。'))return;
+  S.items=S.items.filter(function(x){return x.id!==id});
+  if(S.active===id)S.active=S.items.length?S.items[0].id:null;
+  save();renderLib();renderEd();toast('已删除');return}
+ var it=e.target.closest('.lib-item');if(it){S.active=it.dataset.id;save();renderLib();renderEd()}
+};
+
+/* ---------- 编辑 ---------- */
+function renderEd(){
+ var it=active();
+ if(!it){$('#blank').style.display='';$('#ed').style.display='none';return}
+ $('#blank').style.display='none';$('#ed').style.display='';
+ $('#edTitle').value=it.topic;
+ var db=$('#edDomain');db.textContent=DOMAIN_LABEL[it.domain];
+ db.className='ed-badge t '+(it.domain==='frontend'?'t-cyan':it.domain==='book'?'t-amber':it.domain==='product'?'t-violet':'t-blue');
+ $('#edMeta').textContent='更新于 '+it.updated;
+ var filled=it.questions.filter(function(q){return q.answer&&q.answer.trim()}).length;
+ var pct=it.questions.length?Math.round(filled/it.questions.length*100):0;
+ $('#pbar').style.width=pct+'%';$('#ptext').textContent=filled+' / '+it.questions.length+' 已填';
+ $('#qlist').innerHTML=it.questions.map(function(q,i){
+  var lvBtns=LV.map(function(l,k){return '<button class="'+(q.level===k?'on':'')+'" data-l="'+k+'" data-qid="'+q.id+'" title="'+l+'">'+['○','◐','✓'][k]+'</button>'}).join('');
+  return '<div class="qblock"><div class="qhead">'+
+   '<span class="qnum">'+(i+1)+'</span>'+
+   '<span class="qtext" contenteditable="true" data-qid="'+q.id+'">'+esc(q.text)+'</span>'+
+   '<div class="qtools"><div class="lvl">'+lvBtns+'</div>'+
+   '<button class="btn ghost del-q" data-qid="'+q.id+'" title="删问题">✕</button></div></div>'+
+   '<div class="qbody"><div class="lbl">我的答案（学完自己填，知野不代笔）</div>'+
+   '<textarea class="ans" data-qid="'+q.id+'" placeholder="在这里写下你自己的理解……">'+esc(q.answer)+'</textarea>'+
+   '<div class="qfoot"><span>答案只存在这台机器 · 自动保存</span><span>'+(q.level===2?'已掌握':q.level===1?'在学':'待学')+'</span></div>'+
+   '</div></div>';
+ }).join('');
+}
+function patch(fn){var it=active();if(!it)return;fn(it);it.updated=now();save();renderEd();renderLib()}
+
+$('#edTitle').addEventListener('input',function(){var v=this.value;patch(function(it){it.topic=v})});
+$('#ed').addEventListener('input',function(e){
+ if(e.target.classList.contains('ans')){var v=e.target.value,id=e.target.dataset.qid;patch(function(it){var q=it.questions.find(function(x){return x.id===id});if(q)q.answer=v})}
+});
+$('#ed').addEventListener('click',function(e){
+ var lv=e.target.closest('.lvl button');
+ if(lv){var id=lv.dataset.qid,l=+lv.dataset.l;patch(function(it){var q=it.questions.find(function(x){return x.id===id});if(q)q.level=l});return}
+ var dq=e.target.closest('.del-q');
+ if(dq){var id=dq.dataset.qid;patch(function(it){it.questions=it.questions.filter(function(x){return x.id!==id})});toast('已删问题');return}
+});
+$('#ed').addEventListener('blur',function(e){
+ if(e.target.classList.contains('qtext')){var v=e.target.textContent.trim(),id=e.target.dataset.qid;
+  patch(function(it){var q=it.questions.find(function(x){return x.id===id});if(q)q.text=v})}
+},true);
+$('#btnAddQ').onclick=function(){patch(function(it){it.questions.push({id:uid(),text:'新问题：？（点这里改）',answer:'',level:0})})};
+
+/* ---------- 导出 ---------- */
+function md(){
+ var it=active();if(!it){toast('先打开一套骨架');return ''}
+ var lines=['# '+it.topic,'','> 领域：'+DOMAIN_LABEL[it.domain]+' · 骨架由知野方法论生成，答案本人填写 · 更新 '+it.updated,''];
+ it.questions.forEach(function(q,i){
+  lines.push('## '+q.text);
+  lines.push('');
+  lines.push('- 掌握度：'+LV[q.level]);
+  lines.push('');
+  lines.push(q.answer&&q.answer.trim()?q.answer.trim():'（答案留空）');
+  lines.push('');
+ });
+ return lines.join('\n');
+}
+function openPreview(title,text){$('#pTitle').textContent=title;$('#pBody').textContent=text;$('#pmask').classList.add('on')}
+$('#btnExport').onclick=function(){var t=md();if(t)openPreview('导出 Markdown',t)};
+$('#pClose').onclick=function(){$('#pmask').classList.remove('on')};
+$('#pmask').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+$('#pCopy').onclick=function(){var t=$('#pBody').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已复制')});else toast('请手动复制')};
+function dl(name,content,mime){var b=new Blob([content],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}
+$('#pDownload').onclick=function(){var it=active();dl((it?it.topic:'骨架')+'-骨架.md',$('#pBody').textContent,'text/markdown;charset=utf-8');toast('已下载')};
+$('#btnBackup').onclick=function(){dl('骨架整理台备份-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S,null,2),'application/json;charset=utf-8');toast('备份已下载')};
+$('#btnImport').onclick=function(){$('#fileIn').click()};
+$('#fileIn').onchange=function(e){
+ var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;
+   if(!confirm('导入会合并进现有骨架（同 ID 覆盖）。继续？'))return;
+   d.items.forEach(function(x){var i=S.items.findIndex(function(y){return y.id===x.id});if(i>=0)S.items[i]=x;else S.items.unshift(x)});
+   S.active=d.active&&S.items.some(function(y){return y.id===d.active})?d.active:(S.items[0]?S.items[0].id:null);
+   save();renderLib();renderEd();toast('导入成功')}catch(err){toast('不是有效的备份文件')}};
+ r.readAsText(f);e.target.value='';
+};
+
+/* ---------- 从知识库/图谱页带主题进入 ---------- */
+function prefill(){
+ try{var raw=sessionStorage.getItem('skeleton-prefill');if(!raw)return;var d=JSON.parse(raw);
+  if(d.topic)$('#topic').value=d.topic;
+  if(d.domain&&TPL[d.domain])$('#domain').value=d.domain;
+  sessionStorage.removeItem('skeleton-prefill');
+ }catch(e){}
+}
+
+load();prefill();renderLib();renderEd();
+})();
+</script>
+</body>
+</html>

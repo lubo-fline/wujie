@@ -1,0 +1,441 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人日常工作台 · 四模块闭环</title>
+<style>
+  :root{
+    --bg:#10151b;--panel:#171e26;--panel2:#1c2530;--line:#2a3744;--ink:#e8eef4;
+    --sub:#8fa3b5;--cyan:#3fd0c9;--cyan-bg:#14332f;--amber:#e5a94b;--amber-bg:#3a2c14;
+    --red:#ef6b6b;--red-bg:#3a1d1d;--blue:#6aa6f5;--blue-bg:#1b2c45;--green:#66d28e;--green-bg:#173324;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 90px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:23px;margin:0;letter-spacing:-.4px}
+  .ver{font:11px var(--mono);color:var(--cyan);background:var(--cyan-bg);padding:3px 9px;border-radius:20px;border:1px solid #25554f}
+  .lead{color:var(--sub);margin:0 0 18px;font-size:12.5px;max-width:940px}
+  .lead a{color:var(--cyan);text-decoration:none}
+  .hd-actions{margin-left:auto;display:flex;gap:6px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px}
+  .stat span{font:11px var(--mono);color:var(--sub);display:block}
+  .stat b{display:block;font:600 24px/1.4 var(--mono);color:var(--ink)}
+  .stat small{font:11px var(--mono);color:var(--sub)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:11px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{color:var(--ink);border-color:#3d5162}
+  .tab.on{background:var(--cyan-bg);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  .grid.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:900px){.stats,.grid,.grid.g3,.grid.g4{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.stats,.grid,.grid.g3,.grid.g4{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+  .full{grid-column:1/-1}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px var(--mono);color:#0c151b;background:var(--cyan);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 12px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.15s}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan-bg);border-color:#2b6c65;color:var(--cyan);font-weight:600}
+  .btn.danger:hover{border-color:var(--red);color:var(--red)}
+  .btn.mini{padding:3px 8px;font-size:11.5px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .pill{font:10.5px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .p-cyan{background:var(--cyan-bg);color:var(--cyan)}.p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-red{background:var(--red-bg);color:var(--red)}.p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-green{background:var(--green-bg);color:var(--green)}.p-grey{background:#222d38;color:var(--sub)}
+  .mono{font-family:var(--mono)}
+  select,input[type=text],input[type=date],textarea{background:#0c1117;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 9px;font:12.5px var(--mono)}
+  input[type=text]{min-width:180px}
+  textarea{width:100%;min-height:70px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.6}
+  label.f{font:11px var(--mono);color:var(--sub);display:block;margin-bottom:4px}
+  .form{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:12px;margin-bottom:13px}
+  .form .fld{display:flex;flex-direction:column;gap:0}
+  .list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .item{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px}
+  .item .tx{flex:1;min-width:80px;word-break:break-all}
+  .item.done .tx{text-decoration:line-through;color:var(--sub)}
+  .item .meta{font:11px var(--mono);color:var(--sub);white-space:nowrap}
+  .item input[type=checkbox]{accent-color:var(--cyan);width:15px;height:15px;cursor:pointer}
+  .empty{color:var(--sub);font:12px var(--mono);padding:10px 2px}
+  .bar{height:7px;background:#0c1117;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;background:var(--cyan);transition:width .3s}
+  .proj{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 13px;margin-bottom:10px}
+  .proj .top{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .proj .nm{font-weight:600;font-size:13.5px}
+  .nodes{margin:9px 0 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+  .nodes li{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink)}
+  .nodes li.ok span{text-decoration:line-through;color:var(--sub)}
+  .nodes li input{accent-color:var(--cyan)}
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+  .cat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+  .cat b{display:block;font:600 21px/1.4 var(--mono);color:var(--cyan)}
+  .cat span{font:11px var(--mono);color:var(--sub)}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rule{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:9px 12px;font-size:12px}
+  .rule b{color:var(--amber);font:11px var(--mono);display:block}
+  .q{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:10px 13px;margin:9px 0;font-size:12.5px}
+  .q .lbl{font:10.5px var(--mono);color:var(--amber);display:block;margin-bottom:3px}
+  .note{font-size:11.5px;color:var(--sub);margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  .trend{display:flex;align-items:flex-end;gap:10px;height:110px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+  .trend .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+  .trend .col i{display:block;width:100%;max-width:46px;background:linear-gradient(180deg,var(--cyan),#1c5c58);border-radius:5px 5px 0 0;min-height:2px}
+  .trend .col em{font:10.5px var(--mono);color:var(--sub);font-style:normal}
+  .trend .col b{font:11px var(--mono);color:var(--cyan)}
+  .foot{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+  #toast{position:fixed;right:18px;bottom:18px;background:var(--cyan-bg);border:1px solid var(--cyan);color:var(--cyan);padding:9px 15px;border-radius:8px;font:12px var(--mono);opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  #toast.on{opacity:1}
+</style>
+<div class="wrap">
+  <header>
+    <h1>个人日常工作台 · 四模块闭环</h1>
+    <span class="ver">文章配套 · vanilla / localStorage</span>
+    <div class="hd-actions"><button class="btn mini" id="btn-full">⛶ 全屏</button></div>
+  </header>
+  <p class="lead">
+    配套笔记：《夯爆了，搭建专属 WorkBuddy 工作台》四模块信息架构核实 ·
+    <a href="https://mp.weixin.qq.com/s/dLLDIAqJFKfxHm4a1nuqZQ" target="_blank" rel="noopener">原文</a>。
+    原文五张图是效果稿，数字是写死的示意值（待办 32/35 混用、资料 148 项但四类合计 170 项）。
+    这里把「任务收口 → 项目跟进 → 资料归集 → 成果复盘」做成能跑的闭环：<b>所有统计由录入数据实时算出</b>，不摆假数字。数据只存在本机浏览器。
+  </p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-v="v-task">① 任务收口</button>
+    <button class="tab" data-v="v-proj">② 项目跟进</button>
+    <button class="tab" data-v="v-doc">③ 资料归集</button>
+    <button class="tab" data-v="v-review">④ 成果复盘</button>
+    <button class="tab" data-v="v-q">问题清单</button>
+  </div>
+
+  <!-- ① 任务收口 -->
+  <div class="view on" id="v-task">
+    <div class="card">
+      <h2><span class="n">1</span>待办统一进框</h2>
+      <p class="hint">原文职责：定清优先级和截止时间。列表按「优先级 → 截止日」排，逾期的自己变红，不用另做提醒。</p>
+      <div class="form">
+        <div class="fld"><label class="f">任务</label><input type="text" id="t-text" placeholder="例：整理客户访谈记录"></div>
+        <div class="fld"><label class="f">优先级</label><select id="t-pri"><option value="high">高</option><option value="mid" selected>中</option><option value="low">低</option></select></div>
+        <div class="fld"><label class="f">截止日</label><input type="date" id="t-due"></div>
+        <button class="btn primary" id="t-add">＋ 收进待办</button>
+      </div>
+      <div class="row"><span class="pill p-grey" id="t-count"></span><button class="btn mini" id="t-clear-done">清掉已完成</button></div>
+      <div class="list" id="t-list"></div>
+    </div>
+  </div>
+
+  <!-- ② 项目跟进 -->
+  <div class="view" id="v-proj">
+    <div class="card">
+      <h2><span class="n">2</span>盯进度、盯责任人、盯节点与风险</h2>
+      <p class="hint">进度由节点勾选比例算出，不手填百分比；风险单列一栏，避免只在脑子里记。</p>
+      <div class="form">
+        <div class="fld"><label class="f">项目</label><input type="text" id="p-name" placeholder="例：客户方案迭代"></div>
+        <div class="fld"><label class="f">责任人</label><input type="text" id="p-owner" placeholder="例：我 / 某某"></div>
+        <button class="btn primary" id="p-add">＋ 建项目</button>
+      </div>
+      <div id="p-list"></div>
+    </div>
+  </div>
+
+  <!-- ③ 资料归集 -->
+  <div class="view" id="v-doc">
+    <div class="card">
+      <h2><span class="n">3</span>模板、资料、纪要、分析文件集中存放</h2>
+      <p class="hint">四类照原文；命名按 <span class="mono">主题_内容_版本</span> 自检。下方「分类合计」永远等于总数——这是效果稿没做到的一件事。</p>
+      <div class="form">
+        <div class="fld"><label class="f">文件名（主题_内容_版本）</label><input type="text" id="d-name" placeholder="例：季度复盘_客户方案_v3"></div>
+        <div class="fld"><label class="f">分类</label><select id="d-cat"><option>常用模板</option><option>业务资料</option><option>项目文件</option><option>成果沉淀</option></select></div>
+        <button class="btn primary" id="d-add">＋ 归档</button>
+      </div>
+      <div class="cats" id="d-cats"></div>
+      <div class="row"><span class="pill p-cyan" id="d-total"></span><span class="pill p-grey">命名合规自检 = 下划线分段 ≥ 3</span></div>
+      <div class="list" id="d-list"></div>
+      <div class="note"><b>原文四条资料管理规则</b>（照抄，不作扩展）：</div>
+      <div class="rules" style="margin-top:9px">
+        <div class="rule"><b>01 文件命名统一</b>主题_内容_版本，方便检索</div>
+        <div class="rule"><b>02 最新版本优先</b>只留最新有效版本，避免混乱</div>
+        <div class="rule"><b>03 重要输出自动归档</b>关键输出完成后归入对应分类</div>
+        <div class="rule"><b>04 信息缺失先提醒再处理</b>资料不全先补充，确认后再进流程</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ 成果复盘 -->
+  <div class="view" id="v-review">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">4</span>本周产出</h2>
+        <p class="hint">先记「留下了什么」，再写复盘，避免复盘变成一堆「下次注意」。</p>
+        <div class="form" style="margin-bottom:9px">
+          <div class="fld"><label class="f">产出物</label><input type="text" id="o-text" placeholder="例：季度数据报告"></div>
+          <div class="fld"><label class="f">日期</label><input type="date" id="o-date"></div>
+          <button class="btn primary" id="o-add">＋ 记一笔</button>
+        </div>
+        <div class="list" id="o-list"></div>
+      </div>
+      <div class="card">
+        <h2>成果趋势 · 近 4 周</h2>
+        <p class="hint">按产出日期分周统计，没有数据的周就是 0。</p>
+        <div class="trend" id="o-trend"></div>
+        <div class="note">原文写死的 13 → 19 → 23 → 29 是示意值；这里每根柱子都来自上面录入的记录。</div>
+      </div>
+      <div class="card full">
+        <h2>工作复盘四项</h2>
+        <p class="hint">原文的四格：目标完成情况 / 重点工作成果 / 问题与改进 / 下周工作规划。输入即自动保存，答案自己写。</p>
+        <div class="grid g4">
+          <div><label class="f">目标完成情况</label><textarea data-r="goals" placeholder="写自己的判断…"></textarea></div>
+          <div><label class="f">重点工作成果</label><textarea data-r="works" placeholder="写自己的判断…"></textarea></div>
+          <div><label class="f">问题与改进</label><textarea data-r="issues" placeholder="写自己的判断…"></textarea></div>
+          <div><label class="f">下周工作规划</label><textarea data-r="next" placeholder="写自己的判断…"></textarea></div>
+        </div>
+        <div class="row"><button class="btn" id="r-md">导出复盘 Markdown</button><span class="pill p-amber">复盘结论不代填</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 问题清单 -->
+  <div class="view" id="v-q">
+    <div class="card">
+      <h2>需了解的知识点清单（只列问题，答案留空）</h2>
+      <p class="hint">按「是我学的，不是 AI 学的」红线：只有问题，答案自己学完自己填。可用 /apps/skeleton 骨架整理台。</p>
+      <div id="q-list"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="btn" id="btn-export">导出 JSON 备份</button>
+    <button class="btn" id="btn-import">导入 JSON 备份</button>
+    <button class="btn" id="btn-md">导出全量 Markdown</button>
+    <button class="btn" id="btn-seed">载入示例数据</button>
+    <button class="btn danger" id="btn-reset">清空全部</button>
+    <input type="file" id="file" accept=".json,application/json" style="display:none">
+    <span class="pill p-grey" id="saved"></span>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var KEY='daily-desk-v1';
+  var CATS=['常用模板','业务资料','项目文件','成果沉淀'];
+  var DEF={todos:[],projects:[],docs:[],outputs:[],review:{goals:'',works:'',issues:'',next:''}};
+  var S=load(), $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){for(var k in DEF)if(!(k in o))o[k]=DEF[k];if(!o.review)o.review=DEF.review;return o}}catch(e){}return JSON.parse(JSON.stringify(DEF))}
+  function save(){localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='已保存 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});renderStats()}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},1600)}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function dl(name,txt,type){var b=new Blob([txt],{type:type||'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1200)}
+
+  /* ---------- tabs ---------- */
+  $$('#tabs .tab').forEach(function(b){b.addEventListener('click',function(){
+    $$('#tabs .tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    $$('.view').forEach(function(v){v.classList.remove('on')});$('#'+b.dataset.v).classList.add('on');
+  })});
+  $('#btn-full').addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+
+  /* ---------- stats（全部由数据算） ---------- */
+  function weekAgo(){var d=new Date();d.setDate(d.getDate()-6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function renderStats(){
+    var open=S.todos.filter(function(t){return !t.done}).length;
+    var done=S.todos.filter(function(t){return t.done}).length;
+    var running=S.projects.filter(function(p){var r=prog(p);return r>0&&r<100}).length;
+    var out=S.outputs.filter(function(o){return o.date&&o.date>=weekAgo()}).length;
+    var rate=S.todos.length?Math.round(done*100/S.todos.length):0;
+    $('#stats').innerHTML=[
+      ['待办任务',open,'未完成 / 共 '+S.todos.length],
+      ['进行中项目',running,'共 '+S.projects.length+' 个'],
+      ['近 7 天产出',out,'累计 '+S.outputs.length+' 条'],
+      ['任务完成率',rate+'%',done+' / '+S.todos.length]
+    ].map(function(a){return '<div class="stat"><span>'+a[0]+'</span><b>'+a[1]+'</b><small>'+a[2]+'</small></div>'}).join('');
+  }
+
+  /* ---------- ① 任务 ---------- */
+  var PRI={high:['高','p-red'],mid:['中','p-amber'],low:['低','p-blue']};
+  $('#t-add').addEventListener('click',function(){
+    var t=$('#t-text').value.trim();if(!t){toast('先写任务名');return}
+    S.todos.push({id:uid(),text:t,pri:$('#t-pri').value,due:$('#t-due').value||'',done:false,created:today()});
+    $('#t-text').value='';$('#t-due').value='';save();renderTodos();toast('已收进待办');
+  });
+  $('#t-text').addEventListener('keydown',function(e){if(e.key==='Enter')$('#t-add').click()});
+  $('#t-clear-done').addEventListener('click',function(){S.todos=S.todos.filter(function(t){return !t.done});save();renderTodos()});
+  function renderTodos(){
+    var order={high:0,mid:1,low:2};
+    var a=S.todos.slice().sort(function(x,y){return (x.done-y.done)||(order[x.pri]-order[y.pri])||String(x.due||'9999').localeCompare(String(y.due||'9999'))});
+    $('#t-count').textContent='共 '+S.todos.length+' 条 · 待办 '+a.filter(function(t){return !t.done}).length+' 条';
+    $('#t-list').innerHTML=a.length?a.map(function(t){
+      var over=t.due&&!t.done&&t.due<today(), p=PRI[t.pri]||PRI.mid;
+      return '<div class="item '+(t.done?'done':'')+'" data-id="'+t.id+'">'+
+        '<input type="checkbox" data-act="done" '+(t.done?'checked':'')+'>'+
+        '<span class="tx">'+esc(t.text)+'</span>'+
+        '<span class="pill '+p[1]+'">'+p[0]+'</span>'+
+        (t.due?'<span class="meta '+(over?'pill p-red':'')+'">'+(over?'逾期 ':'')+esc(t.due)+'</span>':'<span class="pill p-grey">无截止日</span>')+
+        '<button class="btn mini danger" data-act="del">×</button></div>';
+    }).join(''):'<div class="empty">// 还没有待办，先在上面收一条进来</div>';
+  }
+  $('#t-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]'),row=e.target.closest('.item');if(!row)return;
+    var id=row.dataset.id,t=S.todos.filter(function(x){return x.id===id})[0];if(!t)return;
+    if(b.dataset.act==='done'&&e.target.type==='checkbox'){t.done=e.target.checked;save();renderTodos()}
+    else if(b.dataset.act==='del'){S.todos=S.todos.filter(function(x){return x.id!==id});save();renderTodos()}
+  });
+  $('#t-list').addEventListener('change',function(e){if(e.target.type==='checkbox'){var row=e.target.closest('.item');var t=S.todos.filter(function(x){return x.id===row.dataset.id})[0];if(t){t.done=e.target.checked;save();renderTodos()}}});
+
+  /* ---------- ② 项目 ---------- */
+  function prog(p){var n=(p.nodes||[]).length;return n?Math.round((p.nodes.filter(function(x){return x.ok}).length)*100/n):0}
+  $('#p-add').addEventListener('click',function(){
+    var n=$('#p-name').value.trim();if(!n){toast('先写项目名');return}
+    S.projects.push({id:uid(),name:n,owner:$('#p-owner').value.trim()||'我',nodes:[],risk:''});
+    $('#p-name').value='';$('#p-owner').value='';save();renderProjs();toast('项目已建');
+  });
+  function renderProjs(){
+    $('#p-list').innerHTML=S.projects.length?S.projects.map(function(p){
+      var r=prog(p);
+      return '<div class="proj" data-id="'+p.id+'"><div class="top">'+
+        '<span class="nm">'+esc(p.name)+'</span><span class="pill p-blue">责任人 '+esc(p.owner)+'</span>'+
+        '<span class="pill '+(r===100?'p-green':r>0?'p-cyan':'p-grey')+'">'+(r===100?'已闭环':r>0?'进行中':'未启动')+' '+r+'%</span>'+
+        '<button class="btn mini danger" data-act="pdel" style="margin-left:auto">删除</button></div>'+
+        '<div class="bar" style="margin-top:9px"><i style="width:'+r+'%"></i></div>'+
+        '<ul class="nodes">'+((p.nodes||[]).length?p.nodes.map(function(n,i){
+          return '<li class="'+(n.ok?'ok':'')+'"><input type="checkbox" data-act="node" data-i="'+i+'" '+(n.ok?'checked':'')+'><span>'+esc(n.text)+'</span><button class="btn mini danger" data-act="ndel" data-i="'+i+'">×</button></li>'
+        }).join(''):'<li style="color:var(--sub);font:12px var(--mono)">// 还没有节点</li>')+'</ul>'+
+        '<div class="row"><input type="text" class="p-node" placeholder="加节点，例：方案评审"><button class="btn mini" data-act="nadd">＋ 节点</button>'+
+        '<input type="text" class="p-risk" placeholder="风险 / 卡点" value="'+esc(p.risk||'')+'"><button class="btn mini" data-act="risk">记风险</button></div>'+
+        (p.risk?'<div class="pill p-amber" style="margin-top:4px">风险：'+esc(p.risk)+'</div>':'')+
+      '</div>';
+    }).join(''):'<div class="empty">// 还没有项目，上面建一个</div>';
+  }
+  $('#p-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-act]');if(!b)return;
+    var box=e.target.closest('.proj'),p=S.projects.filter(function(x){return x.id===box.dataset.id})[0];if(!p)return;
+    var a=b.dataset.act;
+    if(a==='pdel'){S.projects=S.projects.filter(function(x){return x.id!==p.id});save();renderProjs()}
+    if(a==='nadd'){var v=box.querySelector('.p-node').value.trim();if(!v){toast('先写节点名');return}p.nodes.push({text:v,ok:false});save();renderProjs()}
+    if(a==='ndel'){p.nodes.splice(+b.dataset.i,1);save();renderProjs()}
+    if(a==='risk'){p.risk=box.querySelector('.p-risk').value.trim();save();renderProjs();toast('风险已记')}
+  });
+  $('#p-list').addEventListener('change',function(e){
+    if(e.target.dataset.act==='node'){var box=e.target.closest('.proj'),p=S.projects.filter(function(x){return x.id===box.dataset.id})[0];if(p){p.nodes[+e.target.dataset.i].ok=e.target.checked;save();renderProjs()}}
+  });
+
+  /* ---------- ③ 资料 ---------- */
+  $('#d-add').addEventListener('click',function(){
+    var n=$('#d-name').value.trim();if(!n){toast('先写文件名');return}
+    S.docs.push({id:uid(),name:n,cat:$('#d-cat').value,date:today()});
+    $('#d-name').value='';save();renderDocs();toast('已归档');
+  });
+  $('#d-name').addEventListener('keydown',function(e){if(e.key==='Enter')$('#d-add').click()});
+  function okName(n){return n.split('_').filter(function(x){return x.trim()}).length>=3}
+  function renderDocs(){
+    $('#d-cats').innerHTML=CATS.map(function(c){
+      return '<div class="cat"><b>'+S.docs.filter(function(d){return d.cat===c}).length+'</b><span>'+c+'</span></div>';
+    }).join('');
+    var sum=CATS.reduce(function(s,c){return s+S.docs.filter(function(d){return d.cat===c}).length},0);
+    $('#d-total').textContent='分类合计 '+sum+' 项 = 全部资料 '+S.docs.length+' 项'+(sum===S.docs.length?' ✓ 账平':' ✗ 不平');
+    $('#d-list').innerHTML=S.docs.length?S.docs.slice().reverse().map(function(d){
+      return '<div class="item" data-id="'+d.id+'"><span class="pill p-cyan">'+esc(d.cat)+'</span>'+
+        '<span class="tx mono">'+esc(d.name)+'</span>'+
+        '<span class="pill '+(okName(d.name)?'p-green':'p-amber')+'">'+(okName(d.name)?'命名合规':'命名待补')+'</span>'+
+        '<span class="meta">'+esc(d.date)+'</span><button class="btn mini danger" data-act="del">×</button></div>';
+    }).join(''):'<div class="empty">// 还没有资料，按 主题_内容_版本 归档一条</div>';
+  }
+  $('#d-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-act="del"]');if(!b)return;
+    var id=e.target.closest('.item').dataset.id;S.docs=S.docs.filter(function(x){return x.id!==id});save();renderDocs();
+  });
+
+  /* ---------- ④ 复盘 ---------- */
+  $('#o-add').addEventListener('click',function(){
+    var t=$('#o-text').value.trim();if(!t){toast('先写产出物');return}
+    S.outputs.push({id:uid(),text:t,date:$('#o-date').value||today()});
+    $('#o-text').value='';save();renderOut();toast('已记一笔');
+  });
+  function renderOut(){
+    $('#o-list').innerHTML=S.outputs.length?S.outputs.slice().reverse().slice(0,12).map(function(o){
+      return '<div class="item" data-id="'+o.id+'"><span class="tx">'+esc(o.text)+'</span><span class="meta">'+esc(o.date)+'</span><button class="btn mini danger" data-act="del">×</button></div>'
+    }).join(''):'<div class="empty">// 还没有产出记录</div>';
+    var monday=function(d){var x=new Date(d);var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+    var buckets=[],base=new Date();base.setDate(base.getDate()-21);
+    for(var i=0;i<4;i++){var d=new Date(base);d.setDate(base.getDate()+i*7);buckets.push({k:monday(d),n:0})}
+    S.outputs.forEach(function(o){if(!o.date)return;var b=buckets.filter(function(x){return x.k===monday(o.date)})[0];if(b)b.n++});
+    var max=Math.max.apply(null,buckets.map(function(b){return b.n}).concat([1]));
+    $('#o-trend').innerHTML=buckets.map(function(b,i){
+      return '<div class="col"><b>'+b.n+'</b><i style="height:'+(b.n/max*78)+'%"></i><em>第 '+(i+1)+' 周</em></div>';
+    }).join('');
+  }
+  $('#o-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-act="del"]');if(!b)return;
+    var id=e.target.closest('.item').dataset.id;S.outputs=S.outputs.filter(function(x){return x.id!==id});save();renderOut();
+  });
+  $$('[data-r]').forEach(function(t){t.value=S.review[t.dataset.r]||'';t.addEventListener('input',function(){S.review[t.dataset.r]=t.value;save()})});
+
+  function fullMd(){
+    var L=['# 个人日常工作台 · 导出','','> 导出时间 '+new Date().toLocaleString('zh-CN')+' · 数据来自本机浏览器 localStorage','',
+      '## 统计','','- 待办 '+S.todos.filter(function(t){return !t.done}).length+' / 共 '+S.todos.length,
+      '- 项目 '+S.projects.length+' 个，进行中 '+S.projects.filter(function(p){var r=prog(p);return r>0&&r<100}).length,
+      '- 资料 '+S.docs.length+' 项，产出 '+S.outputs.length+' 条','',
+      '## ① 任务收口',''];
+    S.todos.forEach(function(t){L.push('- ['+(t.done?'x':' ')+'] '+t.text+' ｜ '+(PRI[t.pri]||PRI.mid)[0]+' ｜ '+(t.due||'无截止日'))});
+    L.push('','## ② 项目跟进','');
+    S.projects.forEach(function(p){L.push('### '+p.name+'（'+p.owner+' · '+prog(p)+'%）');(p.nodes||[]).forEach(function(n){L.push('- ['+(n.ok?'x':' ')+'] '+n.text)});if(p.risk)L.push('- 风险：'+p.risk);L.push('')});
+    L.push('## ③ 资料归集','');
+    CATS.forEach(function(c){var a=S.docs.filter(function(d){return d.cat===c});L.push('### '+c+'（'+a.length+'）');a.forEach(function(d){L.push('- '+d.name+' ｜ '+(okName(d.name)?'命名合规':'命名待补')+' ｜ '+d.date)});L.push('')});
+    L.push('## ④ 成果复盘','','### 产出记录');
+    S.outputs.slice().reverse().forEach(function(o){L.push('- '+o.date+' · '+o.text)});
+    L.push('','### 复盘四项','','- **目标完成情况**：'+(S.review.goals||'（未填）'),'- **重点工作成果**：'+(S.review.works||'（未填）'),'- **问题与改进**：'+(S.review.issues||'（未填）'),'- **下周工作规划**：'+(S.review.next||'（未填）'));
+    return L.join('\n');
+  }
+  $('#r-md').addEventListener('click',function(){dl('工作复盘-'+today()+'.md',fullMd(),'text/markdown;charset=utf-8');toast('复盘已导出')});
+  $('#btn-md').addEventListener('click',function(){dl('daily-desk-'+today()+'.md',fullMd(),'text/markdown;charset=utf-8');toast('全量已导出')});
+
+  /* ---------- 数据管理 ---------- */
+  $('#btn-export').addEventListener('click',function(){dl('daily-desk-backup-'+today()+'.json',JSON.stringify(S,null,2),'application/json');toast('备份已导出')});
+  $('#btn-import').addEventListener('click',function(){$('#file').click()});
+  $('#file').addEventListener('change',function(e){
+    var f=e.target.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.todos))throw 0;S=o;for(var k in DEF)if(!(k in S))S[k]=DEF[k];save();renderAll();toast('备份已导入')}catch(err){toast('文件格式不对')}};
+    r.readAsText(f);e.target.value='';
+  });
+  $('#btn-seed').addEventListener('click',function(){
+    S={
+      todos:[{id:uid(),text:'核对季度经营数据',pri:'high',due:today(),done:true,created:today()},
+             {id:uid(),text:'撰写下周项目方案',pri:'high',due:today(),done:false,created:today()},
+             {id:uid(),text:'整理客户访谈记录',pri:'mid',due:'',done:false,created:today()},
+             {id:uid(),text:'复盘本周产出并归档',pri:'low',due:'',done:false,created:today()}],
+      projects:[{id:uid(),name:'客户方案迭代',owner:'我',nodes:[{text:'需求评审',ok:true},{text:'方案初稿',ok:true},{text:'内部评审',ok:false},{text:'交付归档',ok:false}],risk:'客户反馈未收齐'},
+                {id:uid(),name:'个人网站工作台',owner:'我',nodes:[{text:'四模块页面',ok:true},{text:'数据持久化',ok:false}],risk:''}],
+      docs:[{id:uid(),name:'季度复盘_客户方案_v3',cat:'项目文件',date:today()},
+            {id:uid(),name:'周会纪要_第14期_v1',cat:'常用模板',date:today()},
+            {id:uid(),name:'渠道数据分析_2026-11_v2',cat:'业务资料',date:today()},
+            {id:uid(),name:'季度总结_成果沉淀_v1',cat:'成果沉淀',date:today()}],
+      outputs:[{id:uid(),text:'季度数据报告',date:today()},{id:uid(),text:'客户需求评审与同步',date:today()}],
+      review:S.review
+    };
+    save();renderAll();toast('示例数据已载入');
+  });
+  $('#btn-reset').addEventListener('click',function(){if(!confirm('清空全部数据？建议先导出 JSON 备份。'))return;S=JSON.parse(JSON.stringify(DEF));save();renderAll();toast('已清空')});
+
+  /* ---------- 问题清单 ---------- */
+  var QS=[
+    '「任务收口 / 项目跟进 / 资料归集 / 成果复盘」四模块的边界在哪？一条信息同时属于两模块时归到哪？',
+    'GTD 的「收集 → 澄清 → 组织 → 回顾 → 执行」与这四模块怎么对应？少了哪一步？',
+    '优先级 + 截止时间的收口结构，和看板 / 甘特 / 日历三种视图分别适配什么粒度的任务？',
+    '「最新版本优先」与「可回溯版本历史」冲突时怎么取舍？什么场景必须留全量版本？',
+    '复盘结论怎样才算可复用，而不是一堆「下次注意」？和「关键成果」的判定标准差在哪？',
+    'localStorage 持久化的个人工作台，怎么避免换设备 / 清缓存后数据全丢？导出与回导的最小设计是什么？'
+  ];
+  $('#q-list').innerHTML=QS.map(function(q,i){return '<div class="q"><span class="lbl">Q'+(i+1<10?'0':'')+(i+1)+' · 答案留空</span>'+esc(q)+'</div>'}).join('');
+
+  function renderAll(){renderStats();renderTodos();renderProjs();renderDocs();renderOut();$$('[data-r]').forEach(function(t){t.value=S.review[t.dataset.r]||''})}
+  $('#o-date').value=today();
+  renderAll();
+  $('#saved').textContent='数据在本机 · '+(localStorage.getItem(KEY)?'已有存档':'新会话');
+})();
+</script>

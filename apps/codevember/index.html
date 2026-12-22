@@ -1,0 +1,358 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codevember 2026 · 19 个开源实验 + 我的一版</title>
+<style>
+  :root{--bg:#f6f8f9;--card:#fff;--ink:#16242b;--sub:#5c7078;--line:#e2e9ec;--teal:#0f8f83;--teal-bg:#e6f5f2;--amber:#c07a12;--amber-bg:#fdf3e2;--red:#c0453b;--red-bg:#fbecea;--blue:#2a5fa8;--blue-bg:#eaf1fb;--screen:#0d1620;--screen-ink:#dbe6ea;--cyan:#35d0c4;--gold:#f2d98a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 22px 70px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:25px;margin:0;letter-spacing:-.4px}
+  .ver{font:12px ui-monospace,Consolas,monospace;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:20px}
+  .lead{color:var(--sub);margin:0 0 18px;font-size:13.5px}
+  .lead code{font:12px ui-monospace,Consolas,monospace;color:var(--blue)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  button{font:12.5px inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary:hover{background:#0b786e;color:#fff}
+  button.gold{background:var(--amber-bg);border-color:#e8cf9b;color:#8a5b0c}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(20,40,50,.04);margin-bottom:16px}
+  .card h2{font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px ui-monospace,monospace;color:#fff;background:var(--ink);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 14px}
+  .notice{background:var(--amber-bg);border:1px solid #ecd6a8;color:#7a5510;border-radius:9px;padding:10px 13px;font-size:12.5px;margin-bottom:14px}
+  .notice b{color:#6a4708}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+  @media(max-width:920px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .tile{border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 9px 9px;cursor:pointer;transition:.15s;text-align:left;position:relative;overflow:hidden;min-height:88px}
+  .tile:hover{border-color:var(--teal);transform:translateY(-1px);box-shadow:0 3px 10px rgba(16,60,70,.08)}
+  .tile.sel{border-color:var(--teal);background:var(--teal-bg);box-shadow:0 0 0 1px var(--teal) inset}
+  .tile.future{opacity:.46;cursor:default;background:#fafcfc;border-style:dashed}
+  .tile.future:hover{transform:none;box-shadow:none;border-color:var(--line)}
+  .tile .d{font:10px ui-monospace,Consolas,monospace;color:var(--sub)}
+  .tile .en{display:block;font:600 12px ui-monospace,Consolas,monospace;letter-spacing:-.2px;margin:3px 0 1px;color:var(--ink)}
+  .tile .cn{font-size:11px;color:var(--sub)}
+  .tile .swatch{position:absolute;right:8px;top:9px;width:20px;height:20px;border-radius:5px;opacity:.85}
+  .tile .flag{position:absolute;right:7px;bottom:6px;font:9px ui-monospace,monospace;color:var(--teal)}
+  .viewer{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--screen);display:none}
+  .viewer.show{display:block}
+  .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--screen);color:var(--screen-ink);border-bottom:1px solid #22333f}
+  .vbar b{font:600 12.5px ui-monospace,Consolas,monospace;color:var(--cyan)}
+  .vbar a{font:11px ui-monospace,Consolas,monospace;color:#8fa6ae;text-decoration:none;border-bottom:1px dotted #4a626c}
+  .vbar a:hover{color:var(--gold)}
+  .vbar .sp{flex:1}
+  .vbar button{background:#162832;border-color:#33454e;color:var(--screen-ink);padding:4px 9px;font-size:11px}
+  .vbar button:hover{border-color:var(--cyan);color:var(--cyan)}
+  iframe{width:100%;height:min(72vh,660px);border:0;display:block;background:#0d1620}
+  .empty{padding:26px 14px;text-align:center;color:#8fa6ae;font-size:12.5px}
+  /* 实验台 */
+  .lab{display:grid;grid-template-columns:1fr 268px;gap:16px}
+  @media(max-width:860px){.lab{grid-template-columns:1fr}}
+  .stage{background:var(--screen);border-radius:10px;padding:14px}
+  canvas{width:100%;height:auto;display:block;border-radius:6px;background:#0d1620;cursor:crosshair;touch-action:none}
+  .stage .st{display:flex;justify-content:space-between;gap:10px;font:11px ui-monospace,Consolas,monospace;color:#8fa6ae;margin-top:9px;flex-wrap:wrap}
+  .stage .st b{color:var(--cyan);font-weight:600}
+  .ctrl label{display:block;font-size:12px;margin:10px 0 3px;display:flex;justify-content:space-between;gap:8px}
+  .ctrl label span{font:11px ui-monospace,Consolas,monospace;color:var(--teal)}
+  .ctrl input[type=range]{width:100%;accent-color:var(--teal)}
+  .ctrl .bar{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 4px}
+  .seg{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
+  .seg button{flex:1;border:0;border-radius:0;padding:7px 4px;font-size:11.5px}
+  .seg button+button{border-left:1px solid var(--line)}
+  .questions{background:#fbfdfd;border:1px dashed var(--line);border-radius:8px;padding:11px 13px;margin-top:12px;font-size:12px;color:var(--sub)}
+  .questions b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:5px}
+  .questions ul{margin:0;padding-left:17px}
+  .questions li{margin-bottom:3px}
+  .foot{font-size:12px;color:var(--sub);margin-top:14px}
+  .foot a{color:var(--blue);text-decoration:none;border-bottom:1px solid #c9dcf3}
+  .kicker{font:11px ui-monospace,Consolas,monospace;color:var(--sub);margin-top:18px;text-align:center}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Codevember 2026 · 19 个开源实验 + 我的一版</h1>
+    <span class="ver">创意编程 / vanilla</span>
+  </header>
+  <p class="lead">mrdoob（Three.js 作者）的 30 天创意挑战：<code>一个主题词 → 一个可运行实验</code>。已开源 19 个。这里左边直接打开原作，右边是我自己写的一版 EROSION —— 不做复刻，只验证「这个主题真的做得成」。</p>
+
+  <div class="tabs">
+    <button id="tab-a" class="on">A · 19 个原作（内嵌体验）</button>
+    <button id="tab-b">B · 我的 EROSION 实验台</button>
+  </div>
+
+  <div id="pane-a">
+    <div class="card">
+      <h2><span class="n">1</span> 30 个主题 · 前 19 个已开源</h2>
+      <p class="hint">点任意已开源卡片，在下方内嵌打开 mrdoob 的原页面；灰卡是规划中、尚未完成的 11 个主题。MIT 许可，来源与入口都在卡片里。</p>
+      <div class="notice"><b>先说清楚：</b>这些是 mrdoob 的作品，不是本站点自己的实现，页面从 GitHub Pages 远程加载。README 写明实验<b>依赖联网、且需要支持 WebGPU 的浏览器</b>；不支持时可能白屏，此时用工具栏的「新窗口打开」或看源码。这也是我上一轮说「不该照搬」的真实原因 —— 不是做不了，而是直接搬过来在你的 Cesium / 大屏目标设备上跑不起来。</div>
+      <div class="grid" id="grid"></div>
+      <div class="viewer" id="viewer">
+        <div class="vbar">
+          <b id="v-title">—</b>
+          <span class="sp"></span>
+          <a id="v-open" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+          <a id="v-src" href="#" target="_blank" rel="noopener">看源码 ↗</a>
+          <button id="v-close">收起</button>
+        </div>
+        <div class="empty" id="v-empty">正在加载远程实验……若长时间空白，说明浏览器不支持 WebGPU 或被网络拦住，点上面的「新窗口打开」。</div>
+        <iframe id="v-frame" title="Codevember experiment" allow="fullscreen; autoplay" loading="lazy"></iframe>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="n">2</span> 为什么值得摆在这儿</h2>
+      <p class="hint">这批东西的用法不是「照抄效果」，是拿 30 个词当题目池。</p>
+      <div class="foot">
+        30 个单词本身就能当个人 demo 的选题清单；19 份源码用来对照「同一个词，别人怎么落地」。仓库 README 还写明题目来自 @thespite 的公开 prompt list，commit 里带 Claude 协作签名与可数的验收记录（Node tests、渲染断言、GPU 采样）—— 这套「一个词开工、写完留证据」的流程，比单个效果更值得抄。
+        <div style="margin-top:8px">来源：<a href="https://github.com/mrdoob/codevember-2026" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="https://mrdoob.github.io/codevember-2026/" target="_blank" rel="noopener">在线画廊</a> · <a href="https://mp.weixin.qq.com/s/1XU1kgtq2Z2G60IQ1elYmw" target="_blank" rel="noopener">原文</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-b" style="display:none">
+    <div class="card">
+      <h2><span class="n">3</span> EROSION · 侵蚀实验台（原创最小实现）</h2>
+      <p class="hint">零依赖 Canvas 2D 高度场 + 水滴侵蚀。不挑浏览器、不需要 WebGPU，手机也能跑。拖鼠标可以「雕刻峡谷」，呼应原作那句 Carving the canyon...</p>
+      <div class="lab">
+        <div class="stage">
+          <canvas id="cv" width="96" height="96"></canvas>
+          <div class="st">
+            <span>迭代 <b id="s-iter">0</b></span>
+            <span>累计侵蚀 <b id="s-erode">0.00</b></span>
+            <span>平均高度 <b id="s-avg">0.00</b></span>
+            <span>状态 <b id="s-state">运行中</b></span>
+            <span>笔刷 <b id="s-brush">挖低</b></span>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="seg" id="brushseg">
+            <button data-b="dig" class="on">挖低</button>
+            <button data-b="raise">抬升</button>
+          </div>
+          <label>每步雨滴数 <span id="v-rain">120</span></label>
+          <input type="range" id="p-rain" min="10" max="400" step="10" value="120">
+          <label>侵蚀率 <span id="v-erode">0.30</span></label>
+          <input type="range" id="p-erode" min="5" max="90" step="5" value="30">
+          <label>沉积率 <span id="v-dep">0.25</span></label>
+          <input type="range" id="p-dep" min="5" max="90" step="5" value="25">
+          <label>蒸发率 <span id="v-evap">0.05</span></label>
+          <input type="range" id="p-evap" min="1" max="30" step="1" value="5">
+          <label>笔刷半径 <span id="v-r">5</span></label>
+          <input type="range" id="p-r" min="2" max="14" step="1" value="5">
+          <div class="bar">
+            <button class="primary" id="btn-play">暂停</button>
+            <button id="btn-reset">重置地形</button>
+          </div>
+          <div class="questions">
+            <b>只给问题，答案自己填</b>
+            <ul>
+              <li>为什么这里用固定步长推进，而不是跟着帧率走？</li>
+              <li>侵蚀率与沉积率的比值，怎么改变沟壑是「深窄」还是「浅宽」？</li>
+              <li>蒸发调大后，为什么峡谷反而变浅了？</li>
+              <li>把一个主题词变成可运行实验，最小验收标准该定在哪？</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot">实现口径：96×96 高度场，每步按固定步长投放雨滴，沿梯度带走泥沙、在低处沉积，渲染时按高度分层着色 + 中心差分算简单光照。参数集中在一处，方便试完直接调 —— 这也是那篇文章里「常规数值放配置里」的做法。</div>
+    </div>
+  </div>
+
+  <div class="kicker">Nebula Folio · 子应用 /apps/codevember · 原作 © mrdoob (MIT)</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var DAYS=[
+    ['01','FOLD','折叠'],['02','SHATTER','破碎'],['03','MELT','融化'],['04','TANGLE','缠绕'],
+    ['05','MOSS','苔藓'],['06','ORRERY','天体运行仪'],['07','HOLLOW','中空'],['08','TESSERACT','超立方体'],
+    ['09','MEMBRANE','薄膜'],['10','CAUSTIC','焦散'],['11','RUST','锈蚀'],['12','FEATHER','羽毛'],
+    ['13','LABYRINTH','迷宫'],['14','TENSION','张力'],['15','MIRAGE','海市蜃楼'],['16','SPORE','孢子'],
+    ['17','KELP','海藻'],['18','PENDULUM','摆锤'],['19','EROSION','侵蚀'],['20','COCOON','茧'],
+    ['21','BOLT','闪电'],['22','ECHO','回声'],['23','MAGMA','岩浆'],['24','NEST','巢穴'],
+    ['25','VEIL','面纱'],['26','ANAMORPH','错视'],['27','BURROW','洞穴'],['28','HIVE','蜂巢'],
+    ['29','PORTAL','传送门'],['30','DISSOLVE','消散']
+  ];
+  var HUES=['#35d0c4','#e0685c','#f2d98a','#7aa8d8','#8fbf7a','#c99ad8','#d8a06a','#6ec8b8',
+            '#b8d87a','#5ab0d0','#c07a52','#a8c8d8','#d8c07a','#d8708a','#8ab8e0','#9ac89a',
+            '#6ab890','#c8a0d8','#c89a6a','#b8c0c8','#f0d060','#88b0c8','#e07848','#a8a070',
+            '#c8b0d8','#70b8c8','#a08060','#d8b848','#a060c8','#90a8b8'];
+
+  /* ---------- A：原作画廊 ---------- */
+  var grid=$('grid');
+  DAYS.forEach(function(d,idx){
+    var open=idx<19;
+    var el=document.createElement('button');
+    el.className='tile'+(open?'':' future');
+    el.innerHTML='<span class="d">DAY '+d[0]+'</span>'+
+      '<span class="en">'+d[1]+'</span>'+
+      '<span class="cn">'+d[2]+'</span>'+
+      '<span class="swatch" style="background:'+HUES[idx]+'"></span>'+
+      (open?'<span class="flag">已开源</span>':'');
+    if(open){
+      el.addEventListener('click',function(){openDay(idx,d);});
+    }else{
+      el.disabled=true;
+    }
+    grid.appendChild(el);
+  });
+  function openDay(idx,d){
+    Array.prototype.forEach.call(grid.children,function(c){c.classList.remove('sel');});
+    grid.children[idx].classList.add('sel');
+    var url='https://mrdoob.github.io/codevember-2026/'+d[0]+'/';
+    $('v-title').textContent='DAY '+d[0]+' · '+d[1]+' / '+d[2];
+    $('v-open').href=url;
+    $('v-src').href='https://github.com/mrdoob/codevember-2026/tree/main/'+d[0];
+    $('viewer').classList.add('show');
+    $('v-frame').src=url;
+    $('v-empty').style.display='block';
+    $('v-frame').addEventListener('load',function(){$('v-empty').style.display='none';},{once:true});
+  }
+  $('v-close').addEventListener('click',function(){
+    $('viewer').classList.remove('show');
+    $('v-frame').removeAttribute('src');
+    Array.prototype.forEach.call(grid.children,function(c){c.classList.remove('sel');});
+  });
+  $('tab-a').addEventListener('click',function(){switchTab('a');});
+  $('tab-b').addEventListener('click',function(){switchTab('b');});
+  function switchTab(t){
+    var a=t==='a';
+    $('tab-a').classList.toggle('on',a);
+    $('tab-b').classList.toggle('on',!a);
+    $('pane-a').style.display=a?'':'none';
+    $('pane-b').style.display=a?'none':'';
+  }
+
+  /* ---------- B：原创 EROSION 实验台 ---------- */
+  var N=96, cv=$('cv'), ctx=cv.getContext('2d');
+  var h=new Float32Array(N*N), iter=0, eroded=0, playing=true, brush='dig';
+  var P={rain:120,erode:.30,dep:.25,evap:.05,radius:5};
+  function noise(x,y){
+    return Math.sin(x*7.1+Math.cos(y*5.3)*1.7)*.22+
+           Math.sin(y*11.3+x*6.2)*.12+
+           Math.sin(x*19.7+y*17.9)*.05;
+  }
+  function initTerrain(){
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      var nx=x/N, ny=y/N;
+      h[y*N+x]=.5+noise(nx,ny)+(Math.random()-.5)*.06+ny*.30;
+    }
+    iter=0; eroded=0; draw();
+  }
+  function drop(){
+    var x=2+(Math.random()*(N-4)|0), y=2+(Math.random()*(N-4)|0);
+    var dx=0,dy=0,water=1,sed=0;
+    for(var s=0;s<28;s++){
+      var i=y*N+x, hc=h[i];
+      var gx=h[y*N+x+1]-h[y*N+x-1];
+      var gy=h[(y+1)*N+x]-h[(y-1)*N+x];
+      dx=dx*.35-gx*.65+(Math.random()-.5)*.35;
+      dy=dy*.35-gy*.65+(Math.random()-.5)*.35;
+      var len=Math.sqrt(dx*dx+dy*dy)||1;
+      dx/=len; dy/=len;
+      var nx=Math.round(x+dx), ny=Math.round(y+dy);
+      if(nx<1||nx>=N-1||ny<1||ny>=N-1)break;
+      var j=ny*N+nx, delta=hc-h[j];
+      var cap=Math.max(delta,.002)*water*4;
+      if(delta<=0||sed>cap){
+        var want=delta<=0?Math.min(sed,-delta+.002):(sed-cap)*P.dep;
+        var dep=Math.max(0,Math.min(sed,want));
+        h[i]+=dep; sed-=dep;
+        if(delta<=0)break;
+      }else{
+        var er=Math.max(0,Math.min((cap-sed)*P.erode,delta*.9,hc));
+        h[i]-=er; sed+=er; eroded+=er;
+      }
+      water*=(1-P.evap);
+      x=nx; y=ny;
+    }
+  }
+  function draw(){
+    var mn=Infinity,mx=-Infinity,sum=0,k;
+    for(k=0;k<h.length;k++){if(h[k]<mn)mn=h[k];if(h[k]>mx)mx=h[k];sum+=h[k];}
+    var span=(mx-mn)||1;
+    var img=ctx.createImageData(N,N), data=img.data;
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      var i=y*N+x, v=(h[i]-mn)/span;
+      var gx=h[y*N+Math.min(N-1,x+1)]-h[y*N+Math.max(0,x-1)];
+      var gy=h[Math.min(N-1,y+1)*N+x]-h[Math.max(0,y-1)*N+x];
+      var light=Math.max(.35,Math.min(1.3,.72+gx*1.6-gy*2.0));
+      var r,g,b,t;
+      if(v<.30){t=v/.30;r=18+22*t;g=68+58*t;b=88+66*t;}
+      else if(v<.62){t=(v-.30)/.32;r=120+70*t;g=104+54*t;b=76+38*t;}
+      else{t=(v-.62)/.38;r=190+45*t;g=188+40*t;b=176+44*t;}
+      var p=i*4;
+      data[p]=Math.min(255,r*light); data[p+1]=Math.min(255,g*light);
+      data[p+2]=Math.min(255,b*light); data[p+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    $('s-iter').textContent=iter;
+    $('s-erode').textContent=eroded.toFixed(2);
+    $('s-avg').textContent=(sum/h.length).toFixed(3);
+  }
+  // 固定步长：累加器推进物理，渲染跟随，不把帧率与步频绑在一根计时器上
+  var acc=0,last=0,STEP=1000/30;
+  function loop(ts){
+    if(!last)last=ts;
+    var dt=Math.min(100,ts-last); last=ts;
+    if(playing){
+      acc+=dt;
+      var guard=0;
+      while(acc>=STEP&&guard++<3){
+        for(var d=0;d<P.rain;d++)drop();
+        iter++; acc-=STEP;
+      }
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  function paint(ev){
+    var rect=cv.getBoundingClientRect();
+    var cx=Math.floor((ev.clientX-rect.left)/rect.width*N);
+    var cy=Math.floor((ev.clientY-rect.top)/rect.height*N);
+    var R=P.radius, sign=brush==='dig'?-1:1;
+    for(var y=cy-R;y<=cy+R;y++)for(var x=cx-R;x<=cx+R;x++){
+      if(x<0||x>=N||y<0||y>=N)continue;
+      var dist=Math.sqrt((x-cx)*(x-cx)+(y-cy)*(y-cy));
+      if(dist>R)continue;
+      h[y*N+x]+=sign*.035*(1-dist/R);
+    }
+    draw();
+  }
+  var dragging=false;
+  cv.addEventListener('pointerdown',function(e){dragging=true;cv.setPointerCapture(e.pointerId);paint(e);});
+  cv.addEventListener('pointermove',function(e){if(dragging)paint(e);});
+  cv.addEventListener('pointerup',function(){dragging=false;});
+  cv.addEventListener('pointercancel',function(){dragging=false;});
+  function bind(id,key,fmt){
+    var el=$(id), out=$('v-'+id.slice(2));
+    el.addEventListener('input',function(){
+      P[key]=key==='rain'?+el.value:(key==='radius'?+el.value:+el.value/100);
+      out.textContent=fmt(P[key]);
+    });
+  }
+  bind('p-rain','rain',function(v){return v;});
+  bind('p-erode','erode',function(v){return v.toFixed(2);});
+  bind('p-dep','dep',function(v){return v.toFixed(2);});
+  bind('p-evap','evap',function(v){return v.toFixed(2);});
+  bind('p-r','radius',function(v){return v;});
+  $('brushseg').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    brush=b.dataset.b;
+    Array.prototype.forEach.call($('brushseg').children,function(c){c.classList.toggle('on',c===b);});
+    $('s-brush').textContent=brush==='dig'?'挖低':'抬升';
+  });
+  $('btn-play').addEventListener('click',function(){
+    playing=!playing;
+    $('btn-play').textContent=playing?'暂停':'继续';
+    $('s-state').textContent=playing?'运行中':'已暂停';
+  });
+  $('btn-reset').addEventListener('click',initTerrain);
+  initTerrain();
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(loop);
+})();
+</script>

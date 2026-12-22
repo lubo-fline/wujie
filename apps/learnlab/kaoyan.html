@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浙大心理学专硕347 · 复习工作台</title>
+<style>
+  :root{
+    --cream:#F7F4EC; --paper:#FFFDF8; --ink:#243A34; --gold:#B68E3C;
+    --line:#E4DDCC; --muted:#8B9189; --ok:#3F8A6E; --warn:#C9762F; --blue:#3E6E8E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;}
+  header{background:var(--ink);color:#fff;padding:20px 32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  header h1{font-size:22px;font-weight:700;letter-spacing:.5px;}
+  header .badge{font-size:12px;background:var(--gold);color:#fff;padding:3px 10px;border-radius:20px;}
+  header p{color:#BFC9C2;font-size:12px;margin-top:3px;flex-basis:100%;}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 32px;border-bottom:1px solid var(--line);background:var(--paper);}
+  .bar input{flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;}
+  .bar input:focus{outline:none;border-color:var(--gold);}
+  .btn{padding:8px 14px;border:1px solid var(--gold);color:var(--gold);background:#fff;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;}
+  .btn:hover{background:var(--gold);color:#fff;}
+  .btn.fill{background:var(--gold);color:#fff;}
+  .btn.fill:hover{background:#9C752F;}
+  .stat{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;}
+  .stat b{color:var(--ink);font-size:16px;}
+  .prog{height:6px;background:var(--line);margin:0 32px;margin-top:12px;border-radius:3px;overflow:hidden;}
+  .prog i{display:block;height:100%;background:var(--ok);width:0;transition:.3s;}
+  .wrap{display:flex;gap:24px;padding:24px 32px;max-width:1400px;margin:0 auto;}
+  aside{width:200px;flex:none;position:sticky;top:16px;align-self:flex-start;}
+  aside h3{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:10px;}
+  .subj{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;margin-bottom:5px;border-radius:9px;cursor:pointer;font-size:14px;border:1px solid transparent;}
+  .subj:hover{background:#fff;}
+  .subj.on{background:var(--ink);color:#fff;}
+  .subj .cnt{font-size:11px;color:var(--muted);}
+  .subj.on .cnt{color:#BFC9C2;}
+  .tag{font-size:10px;padding:1px 6px;border-radius:5px;background:#EDE6D4;color:var(--gold);margin-left:6px;}
+  main{flex:1;min-width:0;}
+  .chapter{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:1px;margin:20px 0 8px;border-left:3px solid var(--gold);padding-left:10px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:10px;box-shadow:0 2px 8px rgba(40,50,40,.03);}
+  .card.done{opacity:.62;}
+  .q{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:flex-start;}
+  .q .no{color:var(--gold);font-variant-numeric:tabular-nums;flex:none;}
+  .pts{margin:11px 0 0 26px;background:#F4EFE2;border-radius:8px;padding:10px 14px;font-size:13px;display:none;}
+  .pts.show{display:block;}
+  .pts li{margin:3px 0;list-style:none;padding-left:16px;position:relative;}
+  .pts li:before{content:"›";position:absolute;left:2px;color:var(--gold);}
+  .acts{display:flex;gap:8px;margin:11px 0 0 26px;align-items:center;flex-wrap:wrap;}
+  .acts button{font-size:12px;padding:5px 12px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;color:var(--ink);}
+  .acts button:hover{border-color:var(--gold);}
+  .marks{display:flex;gap:6px;margin-left:auto;}
+  .mk{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+  .mk.s1{background:#F6E7D3;border-color:var(--warn);color:var(--warn);}
+  .mk.s2{background:#DCEEE5;border-color:var(--ok);color:var(--ok);}
+  .note{margin:10px 0 0 26px;width:calc(100% - 26px);min-height:40px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;resize:vertical;background:#fff;display:none;}
+  .note.show{display:block;}
+  .empty{color:var(--muted);padding:40px;text-align:center;}
+  .mask{position:fixed;inset:0;background:rgba(24,36,32,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .mask.show{display:flex;}
+  .modal{background:var(--paper);border-radius:16px;max-width:620px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;}
+  .modal .x{position:absolute;right:16px;top:12px;font-size:22px;color:var(--muted);cursor:pointer;}
+  .modal .msub{font-size:12px;color:var(--gold);letter-spacing:1px;margin-bottom:8px;}
+  .modal .mq{font-size:20px;font-weight:700;line-height:1.6;margin-bottom:16px;}
+  .modal .mpts{background:#F4EFE2;border-radius:10px;padding:14px 18px;font-size:14px;}
+  .modal .mpts li{list-style:none;padding-left:18px;position:relative;margin:4px 0;}
+  .modal .mpts li:before{content:"›";position:absolute;left:2px;color:var(--gold);}
+  .modal .mact{margin-top:18px;display:flex;gap:10px;justify-content:flex-end;}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:28px;}
+  @media(max-width:900px){.wrap{flex-direction:column}aside{width:100%;position:static;display:flex;flex-wrap:wrap;gap:6px}.subj{margin:0}.bar,.wrap,header{padding-left:16px;padding-right:16px}.prog{margin-left:16px;margin-right:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>浙江大学心理学专硕 347 · 复习工作台</h1>
+  <span class="badge">2027.12 初试</span>
+  <p>问题式自测 · 掌握度追踪（自动存本机）· 核心 4 科 + 专硕分支 3 科 · 共 <span id="hdrTotal">0</span> 考点</p>
+</header>
+<div class="bar">
+  <input id="search" placeholder="搜索考点关键词，如「守恒」「信度」「脱敏」…">
+  <button class="btn" id="filterBtn">筛选：全部</button>
+  <button class="btn fill" id="randomBtn">随机抽背</button>
+  <div class="stat">已掌握 <b id="done">0</b> / <span id="total">0</span></div>
+</div>
+<div class="prog"><i id="pbar"></i></div>
+<div class="wrap">
+  <aside>
+    <h3>科目</h3>
+    <div id="subjlist"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="mask" id="mask">
+  <div class="modal">
+    <span class="x" id="mClose">×</span>
+    <div class="msub" id="mSub"></div>
+    <div class="mq" id="mQ"></div>
+    <ul class="mpts" id="mPts"></ul>
+    <div class="mact">
+      <button class="btn" id="mMaster">标为已掌握</button>
+      <button class="btn fill" id="mNext">下一题 →</button>
+    </div>
+  </div>
+</div>
+<footer>数据存于本机浏览器，换设备不同步 · 答案由你自己填写 · 知识点源文件见「知识点/」文件夹</footer>
+<script src="ky-data.js"></script>
+<script>
+const D = window.KY_DATA;
+let cur=null, filter='all', kw='';
+const KEY='zjpsy347_v1';
+let state = JSON.parse(localStorage.getItem(KEY)||'{}');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function idOf(s,i){return s+'#'+i;}
+function allKeys(){let a=[];D.subjects.forEach(s=>D.data[s].forEach((_,i)=>a.push([s,i])));return a;}
+function matchFilter(st){return filter==='all'||(filter==='todo'&&st.m!==2)||(filter==='doing'&&st.m===1)||(filter==='done'&&st.m===2);}
+
+function subjList(){
+  const box=document.getElementById('subjlist');box.innerHTML='';
+  D.subjects.forEach(s=>{
+    const items=D.data[s];
+    const done=items.filter((_,i)=>{let k=idOf(s,i);return state[k]&&state[k].m===2;}).length;
+    const tag=D.core.includes(s)?'<span class="tag">核心</span>':'<span class="tag" style="background:#E5EDF2;color:#3E6E8E">分支</span>';
+    const el=document.createElement('div');
+    el.className='subj'+(s===cur?' on':'');
+    el.innerHTML='<span>'+s+tag+'</span><span class="cnt">'+done+'/'+items.length+'</span>';
+    el.onclick=()=>{cur=s;render();};
+    box.appendChild(el);
+  });
+}
+function render(){
+  subjList();
+  const main=document.getElementById('main');main.innerHTML='';
+  if(!cur){main.innerHTML='<div class="empty">无科目</div>';return;}
+  const items=D.data[cur];let lastCh='',no=0,shown=0;
+  items.forEach((it,i)=>{
+    const key=idOf(cur,i);const st=state[key]||{m:0,note:''};
+    if(!matchFilter(st))return;
+    if(kw && !(it.q+it.pts.join('')).toLowerCase().includes(kw))return;
+    shown++;no++;
+    if(it.ch!==lastCh){lastCh=it.ch;const h=document.createElement('div');h.className='chapter';h.textContent=it.ch;main.appendChild(h);}
+    const card=document.createElement('div');card.className='card'+(st.m===2?' done':'');
+    const ptsHtml=it.pts.map(p=>'<li>'+esc(p)+'</li>').join('');
+    card.innerHTML=
+      '<div class="q"><span class="no">Q'+no+'.</span><span>'+esc(it.q)+'</span></div>'+
+      '<div class="acts">'+
+        '<button data-act="pts">答题要点</button>'+
+        '<button data-act="note">写答案</button>'+
+        '<div class="marks">'+
+          '<div class="mk '+(st.m===1?'s1':'')+'" data-m="1" title="在学">◐</div>'+
+          '<div class="mk '+(st.m===2?'s2':'')+'" data-m="2" title="已掌握">✓</div>'+
+        '</div>'+
+      '</div>'+
+      '<ul class="pts">'+ptsHtml+'</ul>'+
+      '<textarea class="note" placeholder="把你的答案写这里（自动保存）">'+esc(st.note||'')+'</textarea>';
+    card.querySelector('[data-act="pts"]').onclick=()=>card.querySelector('.pts').classList.toggle('show');
+    card.querySelector('[data-act="note"]').onclick=()=>card.querySelector('.note').classList.toggle('show');
+    card.querySelectorAll('.mk').forEach(m=>m.onclick=()=>{
+      const mv=+m.dataset.m;st.m=(st.m===mv?0:mv);state[key]=st;save();render();
+    });
+    const ta=card.querySelector('.note');
+    ta.oninput=()=>{st.note=ta.value;state[key]=st;save();};
+    main.appendChild(card);
+  });
+  if(!shown)main.innerHTML='<div class="empty">没有符合条件的考点</div>';
+  updateStat();
+}
+function updateStat(){
+  let done=0,total=0;
+  allKeys().forEach(([s,i])=>{total++;let k=idOf(s,i);if(state[k]&&state[k].m===2)done++;});
+  document.getElementById('done').textContent=done;
+  document.getElementById('total').textContent=total;
+  document.getElementById('hdrTotal').textContent=total;
+  document.getElementById('pbar').style.width=(total?done/total*100:0)+'%';
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+let pool=[],pi=0;
+const mask=document.getElementById('mask');
+document.getElementById('randomBtn').onclick=()=>{
+  pool=allKeys().filter(([s,i])=>{let k=idOf(s,i);return !(state[k]&&state[k].m===2);});
+  if(!pool.length){pool=allKeys();}
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  pi=0;showCard();mask.classList.add('show');
+};
+function showCard(){
+  if(pi>=pool.length){document.getElementById('mQ').textContent='这一轮抽完了 ✓';document.getElementById('mPts').innerHTML='';return;}
+  const [s,i]=pool[pi];const it=D.data[s][i];
+  document.getElementById('mSub').textContent=s+' · '+it.ch;
+  document.getElementById('mQ').textContent=it.q;
+  document.getElementById('mPts').innerHTML=it.pts.map(p=>'<li>'+esc(p)+'</li>').join('');
+}
+document.getElementById('mClose').onclick=()=>mask.classList.remove('show');
+mask.onclick=e=>{if(e.target===mask)mask.classList.remove('show');};
+document.getElementById('mNext').onclick=()=>{pi++;showCard();};
+document.getElementById('mMaster').onclick=()=>{
+  if(pi<pool.length){const [s,i]=pool[pi];let k=idOf(s,i);state[k]={m:2,note:(state[k]&&state[k].note)||''};save();updateStat();render();}
+  pi++;showCard();
+};
+document.getElementById('search').oninput=e=>{kw=e.target.value.trim().toLowerCase();render();};
+const filters=[['all','全部'],['todo','未掌握'],['doing','在学'],['done','已掌握']];
+document.getElementById('filterBtn').onclick=e=>{
+  const idx=filters.findIndex(f=>f[0]===filter);const next=filters[(idx+1)%filters.length];
+  filter=next[0];e.target.textContent='筛选：'+next[1];render();
+};
+
+cur=D.subjects[0];render();
+</script>
+</body>
+</html>

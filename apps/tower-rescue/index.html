@@ -1,0 +1,355 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>救塔残局 · 一轮之差</title>
+<style>
+  :root{--bg:#f6f8f9;--card:#fff;--ink:#16242b;--sub:#5c7078;--line:#e2e9ec;--teal:#0f8f83;--teal-bg:#e6f5f2;--amber:#c07a12;--amber-bg:#fdf3e2;--red:#c0453b;--red-bg:#fbecea;--blue:#2a5fa8;--blue-bg:#eaf1fb;--screen:#0d1620;--screen-ink:#dbe6ea;--cyan:#35d0c4;--gold:#f2d98a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:34px 22px 70px}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  h1{font-size:25px;margin:0;letter-spacing:-.4px}
+  .ver{font:12px ui-monospace,Consolas,monospace;color:var(--teal);background:var(--teal-bg);padding:3px 9px;border-radius:20px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:13.5px}
+  .lead code{font:12px ui-monospace,Consolas,monospace;color:var(--blue)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(20,40,50,.04)}
+  .card h2{font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px ui-monospace,monospace;color:#fff;background:var(--ink);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 14px}
+  .full{grid-column:1/-1}
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:620px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{background:var(--screen);border-radius:10px;padding:12px 14px;color:var(--screen-ink)}
+  .metric b{display:block;font:600 20px ui-monospace,Consolas,monospace;color:var(--cyan);letter-spacing:-.5px}
+  .metric span{font-size:11px;opacity:.72}
+  .metric.danger b{color:var(--gold)}
+  .screen{background:var(--screen);border-radius:10px;padding:15px 16px;color:var(--screen-ink)}
+  .field{position:relative;border:1px solid #22333f;border-radius:8px;background:radial-gradient(ellipse at 50% 130%,#16323a 0%,#0d1620 74%);padding:16px 14px 12px;min-height:214px}
+  .row{display:flex;justify-content:center;gap:10px;align-items:flex-end}
+  .tower{width:66px;text-align:center;flex:none}
+  .tower .body{width:44px;height:78px;margin:0 auto 8px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#2b6f78,#153a44);border:1px solid #3a8a90;box-shadow:0 0 22px rgba(53,208,196,.28);position:relative}
+  .tower .body::before{content:"";position:absolute;top:-13px;left:-7px;width:58px;height:14px;background:#2b6f78;border:1px solid #3a8a90;clip-path:polygon(0 100%,12% 0,88% 0,100% 100%)}
+  .tower .lbl,.unit .lbl{font:10px ui-monospace,Consolas,monospace;color:#8fa6ae;white-space:nowrap}
+  .hpbar{display:flex;gap:2px;justify-content:center;margin-top:7px}
+  .hpbar i{width:6px;height:9px;border-radius:1px;background:var(--cyan);box-shadow:0 0 6px rgba(53,208,196,.5)}
+  .hpbar i.off{background:#263b45;box-shadow:none}
+  .hpnum{font:600 15px ui-monospace,Consolas,monospace;color:var(--gold);margin-top:6px}
+  .archers{display:flex;gap:8px;justify-content:center;flex:1}
+  .unit{width:74px;padding:10px 4px 8px;border:1px solid #33454e;border-radius:8px;background:#12212b;text-align:center;cursor:pointer;transition:.15s;user-select:none}
+  .unit:hover{border-color:var(--gold)}
+  .unit.sel{border-color:var(--gold);background:#2a2818;box-shadow:0 0 0 1px var(--gold) inset}
+  .unit.dead{opacity:.4;cursor:default;border-style:dashed;background:#101a21}
+  .unit .glyph{font-size:20px;line-height:1.2;display:block;margin-bottom:3px}
+  .unit .dmg{display:block;font:10px ui-monospace,Consolas,monospace;color:#f0a49b;margin-top:4px}
+  .unit.dead .dmg{color:#66808a;text-decoration:line-through}
+  .guard{width:100%;margin:12px 0 6px;display:flex;align-items:center;gap:8px;justify-content:center;color:#66808a;font:10.5px ui-monospace,Consolas,monospace}
+  .guard i{flex:1;height:1px;border-top:1px dashed #33454e;max-width:80px}
+  .guard b{color:#8fa6ae;font-weight:500;background:#162832;padding:2px 9px;border-radius:10px;border:1px dashed #33454e;cursor:pointer}
+  .guard b:hover{color:var(--gold);border-color:var(--gold)}
+  .state{display:flex;justify-content:space-between;gap:10px;font:11px ui-monospace,Consolas,monospace;color:#8fa6ae;margin-top:10px}
+  .state b{color:var(--screen-ink);font-weight:600}
+  button{font:12.5px inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:8px;cursor:pointer;transition:.15s}
+  button:hover{border-color:var(--teal);color:var(--teal)}
+  button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary:hover{background:#0b786e;color:#fff}
+  button.gold{background:var(--amber-bg);border-color:#e8cf9b;color:#8a5b0c}
+  button.gold:hover{background:#f7e6c6;color:#8a5b0c}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  .step{font-size:12.5px;color:var(--ink);background:var(--teal-bg);border-radius:8px;padding:9px 12px;margin-bottom:12px}
+  .pick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+  .pick button{min-width:64px}
+  .pick button.sel{background:var(--gold);border-color:var(--gold);color:#3a2c08}
+  .quiz{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+  .quiz label{display:block;font-size:12.5px;margin-bottom:7px}
+  .quiz input{width:64px;font:13px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:7px;padding:6px 9px;text-align:center;outline:none}
+  .quiz input:focus{border-color:var(--teal)}
+  .quiz .fb{font-size:12px;margin-top:8px;min-height:18px;color:var(--sub)}
+  .quiz .fb.ok{color:var(--teal)}.quiz .fb.no{color:var(--amber)}
+  .banner{border-radius:9px;padding:12px 15px;margin-top:12px;display:none;font-size:13px}
+  .banner.show{display:block}
+  .banner.win{background:var(--teal-bg);color:#0b6e65;border:1px solid #b9e2d9}
+  .banner.lose{background:var(--red-bg);color:#96332b;border:1px solid #f0c4bf}
+  .banner b{display:block;font-size:14px;margin-bottom:2px}
+  .log{background:var(--screen);border-radius:9px;padding:11px 13px;height:168px;overflow:auto;font:11.5px/1.75 ui-monospace,Consolas,monospace;color:var(--screen-ink)}
+  .log .t{color:#66808a}.log .ok{color:var(--cyan)}.log .warn{color:var(--gold)}.log .err{color:#f0a49b}.log .dim{color:#66808a}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.compare{grid-template-columns:1fr}}
+  .path{border:1px solid var(--line);border-radius:10px;padding:13px 14px;cursor:pointer;transition:.15s;background:#fff}
+  .path:hover{border-color:var(--teal);transform:translateY(-1px)}
+  .path.bad:hover{border-color:var(--red)}
+  .path h3{margin:0 0 3px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .path .tag{font:10.5px ui-monospace,monospace;padding:2px 7px;border-radius:5px}
+  .tag.g{background:var(--teal-bg);color:var(--teal)}.tag.r{background:var(--red-bg);color:var(--red)}
+  .path p{margin:0 0 10px;font-size:11.5px;color:var(--sub)}
+  .nodes{display:flex;align-items:stretch;gap:5px}
+  .node{flex:1;background:#f4f8f8;border:1px solid var(--line);border-radius:6px;padding:7px 5px;text-align:center;font:10.5px/1.45 ui-monospace,Consolas,monospace;color:var(--ink)}
+  .node b{display:block;font-size:12px;color:var(--teal)}
+  .node.minus b{color:var(--red)}
+  .node.end{background:var(--teal-bg);border-color:#b9e2d9;color:#0b6e65}
+  .node.end.bad{background:var(--red-bg);border-color:#f0c4bf;color:#96332b}
+  .node.end.bad b{color:#96332b}
+  .notes{font-size:12.5px;color:var(--sub)}
+  .notes p{margin:0 0 9px}
+  .notes b{color:var(--ink)}
+  .notes a{color:var(--blue);text-decoration:none;border-bottom:1px solid #c9dcf3}
+  .notes ul{margin:0 0 9px;padding-left:18px}
+  .notes li{margin-bottom:4px}
+  .kicker{font:11px ui-monospace,Consolas,monospace;color:var(--sub);margin-top:18px;text-align:center}
+</style>
+<div class="wrap">
+  <header>
+    <h1>救塔残局 · 一轮之差</h1>
+    <span class="ver">数值谜题 / vanilla</span>
+  </header>
+  <p class="lead">塔剩 <code>9</code> 格血，3 个弩手每轮各射 <code>2</code> 格，援军两轮后才到，悟空只有一棒。你要做的只是：选目标，选时机。</p>
+
+  <div class="metrics">
+    <div class="metric"><b id="m-phase">1</b><span>当前轮次</span></div>
+    <div class="metric"><b id="m-hp">9</b><span>塔剩余血量</span></div>
+    <div class="metric"><b id="m-arch">3</b><span>存活弩手</span></div>
+    <div class="metric"><b id="m-dmg">6</b><span>每轮伤害</span></div>
+    <div class="metric"><b id="m-rein">2</b><span>援军还有几轮</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">1</span> 战场</h2>
+      <p class="hint">点弩手选目标。护卫不射箭，切它不改变伤害——悟空是「跳过」护卫去切后排。</p>
+      <div class="screen">
+        <div class="field">
+          <div class="row">
+            <div class="tower">
+              <div class="body"></div>
+              <div class="hpnum" id="hpnum">9 / 9</div>
+              <div class="hpbar" id="hpbar"></div>
+              <div class="lbl">我方塔</div>
+            </div>
+            <div class="archers" id="archers"></div>
+          </div>
+          <div class="guard"><i></i><b id="guardBtn">护卫 · 悟空从这里跳过</b><i></i></div>
+          <div class="state"><span>规则：<b id="s-rule">3 × 2 = 6 / 轮</b></span><span>阶段：<b id="s-phase">第 1 轮开始前</b></span></div>
+        </div>
+      </div>
+      <div class="banner" id="banner"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> 控制台</h2>
+      <p class="hint">每轮开始前都有一个「出手窗口」。先出手＝少挨一轮齐射；先扛一轮＝少一次机会。</p>
+      <div class="step" id="step">现在：第 1 轮开始前。可以先让悟空出手，也可以直接让弩手齐射。</div>
+      <div class="pick" id="pick"></div>
+      <div class="bar">
+        <button class="gold" id="btn-strike">悟空出手 · 一棒</button>
+        <button class="primary" id="btn-round">结束本轮 · 弩手齐射</button>
+        <button id="btn-reset">重开残局</button>
+      </div>
+      <div class="bar">
+        <button id="btn-a">▶ 回放 A · 抢在第一轮前</button>
+        <button id="btn-b">▶ 回放 B · 等挨完一轮</button>
+      </div>
+      <div class="quiz">
+        <label>不切弩手，挨完第 1 轮后塔剩几格血？<br><span style="color:var(--sub);font-size:11.5px">（没人催你算，但想守住塔就会算）</span></label>
+        <input id="quiz-in" type="number" min="0" max="9" placeholder="?">
+        <button id="btn-quiz">验算</button>
+        <div class="fb" id="quiz-fb"></div>
+      </div>
+    </div>
+
+    <div class="card full">
+      <h2><span class="n">3</span> 回合日志</h2>
+      <div class="log" id="log"></div>
+    </div>
+
+    <div class="card full">
+      <h2><span class="n">4</span> 一轮之差 · 点任一条回放</h2>
+      <p class="hint">左边晚一轮，右边早一轮。同样切掉一个弩手，结果完全不同。</p>
+      <div class="compare">
+        <div class="path bad" id="path-b">
+          <h3>B · 等塔挨完一轮再出手 <span class="tag r">塔倒</span></h3>
+          <p>第 1 轮先扛，出手时塔只剩 3 格。</p>
+          <div class="nodes">
+            <div class="node minus">第 1 轮<b>−6 → 3</b></div>
+            <div class="node">出手切 1<b>6 → 4</b></div>
+            <div class="node minus">第 2 轮<b>−4 → −1</b></div>
+            <div class="node end bad">结算<b>塔倒</b></div>
+          </div>
+        </div>
+        <div class="path" id="path-a">
+          <h3>A · 抢在第一轮之前出手 <span class="tag g">守住 · 剩 1</span></h3>
+          <p>先切一个弩手，两轮都只挨 4 格。</p>
+          <div class="nodes">
+            <div class="node">出手切 1<b>6 → 4</b></div>
+            <div class="node minus">第 1 轮<b>−4 → 5</b></div>
+            <div class="node minus">第 2 轮<b>−4 → 1</b></div>
+            <div class="node end">援军到<b>守住</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card full">
+      <h2><span class="n">5</span> 这个残局在教什么</h2>
+      <div class="notes">
+        <p><b>数值全部出自原文</b>，没有编造：塔 9 格、3 弩手每轮各 2 格、援军两轮到、悟空一棒跳过护卫切一个弩手。作者试了两次——等塔挨完一轮再出手，塔倒；抢在第一轮之前，塔剩 1 格。这里的复盘和那个结果一致。</p>
+        <ul>
+          <li><b>为什么用 DOM 而不是 3D：</b>原游戏是 3D 塔防，但这个残局的教学价值在「数弩手、算伤害、看时序」，做成清晰的数值推演比做成场景更好懂，也零依赖、手机能直接开。</li>
+          <li><b>为什么没有弹数学题：</b>作者原本的设计是「答对一道题才能派悟空」，后来自己推翻了——孩子正要放大招时弹题，只会想赶紧点过去。改后的机制是让玩家为了救塔主动去算。页面里那道验算题是<b>可选</b>的，不答也能玩，正是想让你体会这个差别。</li>
+          <li><b>可迁移的设计口径：</b>把知识藏进机制，而不是做成关卡硬塞；判断标准不是「练了几道题」，而是「玩家自己有没有开始琢磨」。</li>
+        </ul>
+        <p>来源：<a href="https://mp.weixin.qq.com/s/AjIv-0icHLJBG1ecRcGZWQ" target="_blank" rel="noopener">《我用 WorkBuddy 给孩子做了个 3D 塔防游戏，不仅能玩还能学习》</a>（仙人甲，2026-12-05）。配套知识库笔记《WorkBuddy 做 3D 塔防学习游戏 · 完整流程》。</p>
+      </div>
+    </div>
+  </div>
+  <div class="kicker">Nebula Folio · 子应用 /apps/tower-rescue</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var MAX_HP=9, DMG=2, ROUNDS=2, NAMES=['弩手 A','弩手 B','弩手 C'];
+  var S, logEl=document.getElementById('log'), runToken=0;
+  var $=function(id){return document.getElementById(id);};
+  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
+
+  function alive(){return S.archers.filter(function(v){return v;}).length;}
+  function log(msg,cls){
+    var d=document.createElement('div');
+    d.innerHTML='<span class="t">[r'+Math.min(S.phase+1,ROUNDS)+']</span> '+
+      '<span class="'+(cls||'')+'">'+msg+'</span>';
+    logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
+  }
+  function reset(){
+    runToken++;
+    S={phase:0,hp:MAX_HP,archers:[1,1,1],target:null,acted:false,over:false,auto:false,result:null};
+    logEl.innerHTML='';
+    $('quiz-fb').textContent=''; $('quiz-fb').className='fb';
+    $('quiz-in').value='';
+    log('残局重置：塔 9 格血，3 名弩手各射 2 格/轮，援军第 2 轮末到。','dim');
+    log('悟空只有一棒，可跳过护卫切掉一名弩手。','dim');
+    render();
+  }
+  function pickTarget(i){
+    if(S.over||S.acted||S.auto) return;
+    if(i==='guard'){
+      log('护卫不射箭，切它不改变每轮伤害。悟空是「跳过」护卫去切后排弩手。','warn');
+      return;
+    }
+    if(S.archers[i]===0) return;
+    S.target=i; log('目标锁定：'+NAMES[i]+'。','dim'); render();
+  }
+  function strike(force){
+    if(S.over||(S.auto&&!force)) return;
+    if(S.acted){log('悟空只有一棒，已经用过了。','warn');return;}
+    if(S.target===null){log('先点一个弩手选目标。','warn');return;}
+    if(S.archers[S.target]===0){log('这个弩手已经被切掉了，换一个。','warn');return;}
+    S.archers[S.target]=0; S.acted=true; S.target=null;
+    log('悟空跳过护卫，一棒切掉一名弩手 → 每轮伤害 6 格降到 '+alive()*DMG+' 格。','ok');
+    render();
+  }
+  function finish(win){
+    S.over=true; S.result=win;
+    if(win) log('援军抵达，塔守住了，剩 '+S.hp+' 格。','ok');
+    else log('塔倒了。援军还要等一轮，差的就是这一轮。','err');
+    render();
+  }
+  function endRound(force){
+    if(S.over||(S.auto&&!force)) return;
+    var n=alive(), dmg=n*DMG;
+    S.hp-=dmg; S.phase++;
+    var shown=S.hp<0?'−'+Math.abs(S.hp):S.hp;
+    log('第 '+S.phase+' 轮：'+n+' 名弩手齐射，塔 −'+dmg+' → '+shown+' 格'+(S.hp<0?'（塔倒）':'。'),dmg>=6?'err':'warn');
+    if(S.hp<=0){finish(false);return;}
+    if(S.phase>=ROUNDS){finish(true);return;}
+    render();
+  }
+  async function runPreset(early){
+    reset(); S.auto=true; render();
+    var my=runToken;
+    function aliveRun(){return my===runToken;}
+    if(early){
+      log('【回放 A】抢在第 1 轮之前出手。','t');
+      S.target=0; await sleep(450); if(!aliveRun())return; strike(true);
+      await sleep(700); if(!aliveRun())return; endRound(true);
+      await sleep(700); if(!aliveRun())return; endRound(true);
+    }else{
+      log('【回放 B】等塔挨完一轮再出手。','t');
+      await sleep(450); if(!aliveRun())return; endRound(true);
+      await sleep(700); if(!aliveRun())return; S.target=0; strike(true);
+      await sleep(700); if(!aliveRun())return; endRound(true);
+    }
+    if(!aliveRun())return;
+    S.auto=false; render();
+  }
+  function checkQuiz(){
+    var v=$('quiz-in').value.trim(), fb=$('quiz-fb');
+    if(v===''){fb.textContent='填一个数字再验算。';fb.className='fb no';return;}
+    if(parseInt(v,10)===3){
+      fb.textContent='算对了：3 × 2 = 6，9 − 6 = 3。没人让你算，是你想守住这座塔。';
+      fb.className='fb ok';
+      log('验算通过：9 − 3×2 = 3。玩家自己开始算了。','ok');
+    }else{
+      fb.textContent='再数一遍：3 个弩手 × 每轮 2 格 = 6，9 − 6 = 3。';
+      fb.className='fb no';
+    }
+  }
+  function render(){
+    $('m-phase').textContent=Math.min(S.phase+1,ROUNDS);
+    $('m-hp').textContent=Math.max(0,S.hp);
+    $('m-arch').textContent=alive();
+    $('m-dmg').textContent=alive()*DMG;
+    $('m-rein').textContent=Math.max(0,ROUNDS-S.phase);
+    $('hpnum').textContent=Math.max(0,S.hp)+' / '+MAX_HP;
+    var bar='';
+    for(var i=0;i<MAX_HP;i++) bar+='<i class="'+(i<Math.max(0,S.hp)?'':'off')+'"></i>';
+    $('hpbar').innerHTML=bar;
+    var ah='';
+    for(var j=0;j<3;j++){
+      ah+='<div class="unit '+(S.archers[j]?'':'dead')+(S.target===j?' sel':'')+'" data-i="'+j+'">'+
+        '<span class="glyph">'+(S.archers[j]?'🏹':'✕')+'</span>'+
+        '<span class="lbl">'+NAMES[j]+'</span>'+
+        '<span class="dmg">'+(S.archers[j]?'−2 / 轮':'已切掉')+'</span></div>';
+    }
+    $('archers').innerHTML=ah;
+    var ph='';
+    for(var k=0;k<3;k++) ph+='<button data-p="'+k+'" class="'+(S.target===k?'sel':'')+'" '+(S.archers[k]===0||S.acted||S.over||S.auto?'disabled':'')+'>'+NAMES[k]+'</button>';
+    $('pick').innerHTML=ph;
+    $('s-rule').textContent=alive()+' × 2 = '+(alive()*DMG)+' / 轮';
+    $('s-phase').textContent=S.over?'已结算':(S.phase===0?'第 1 轮开始前':'第 '+(S.phase+1)+' 轮开始前');
+    $('step').textContent=S.over
+      ? (S.result?'援军抵达，塔守住了。试试另一条时间线，看差在哪一轮。':'塔倒了。重开一次，抢在弩手齐射之前出手。')
+      : (S.phase===0?'现在：第 1 轮开始前。可以先让悟空出手，也可以直接让弩手齐射。'
+                    :'现在：第 2 轮开始前。塔剩 '+S.hp+' 格，这一轮撑过去援军就到。');
+    $('btn-strike').disabled=S.acted||S.over||S.auto;
+    $('btn-round').disabled=S.over||S.auto;
+    $('guardBtn').style.opacity=(S.acted||S.over||S.auto)?'.5':'1';
+    var b=$('banner');
+    if(S.over){
+      b.className='banner show '+(S.result?'win':'lose');
+      b.innerHTML='<b>'+(S.result?'守住了 · 塔剩 '+S.hp+' 格':'塔倒了')+'</b>'+
+        (S.result?'抢在齐射前切掉一名弩手，两轮各只挨 4 格：9 − 4 − 4 = 1。'
+                 :'先扛一轮就掉 6 格，只剩 3 格；再挨 4 格就是 −1。早一轮出手，结果反过来。');
+    }else b.className='banner';
+  }
+
+  $('archers').addEventListener('click',function(e){
+    var u=e.target.closest('.unit'); if(u) pickTarget(parseInt(u.dataset.i,10));
+  });
+  $('pick').addEventListener('click',function(e){
+    var bt=e.target.closest('button'); if(bt) pickTarget(parseInt(bt.dataset.p,10));
+  });
+  $('guardBtn').addEventListener('click',function(){pickTarget('guard');});
+  $('btn-strike').addEventListener('click',strike);
+  $('btn-round').addEventListener('click',endRound);
+  $('btn-reset').addEventListener('click',reset);
+  $('btn-a').addEventListener('click',function(){runPreset(true);});
+  $('btn-b').addEventListener('click',function(){runPreset(false);});
+  $('path-a').addEventListener('click',function(){runPreset(true);});
+  $('path-b').addEventListener('click',function(){runPreset(false);});
+  $('btn-quiz').addEventListener('click',checkQuiz);
+  $('quiz-in').addEventListener('keydown',function(e){if(e.key==='Enter')checkQuiz();});
+  reset();
+})();
+</script>

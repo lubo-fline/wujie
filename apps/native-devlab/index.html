@@ -1,0 +1,491 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 原生研发解剖台 · 淘宝 Agent 主导交付配套</title>
+<style>
+  :root{
+    --bg:#0a0f1c;--panel:#121a2b;--panel2:#182238;--line:#26344f;--ink:#e9f0fb;
+    --sub:#8ea2c4;--cyan:#3fd0c9;--cyan-bg:#123435;--amber:#e5a94b;--amber-bg:#3a2b16;
+    --red:#ef6b6b;--red-bg:#3a1d26;--blue:#6aa6f5;--blue-bg:#1b2c49;--green:#66d28e;--green-bg:#173425;
+    --violet:#a78bfa;--violet-bg:#2a224a;--magenta:#e879f9;--magenta-bg:#3a1d3d;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 90px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:23px;margin:0;letter-spacing:-.4px}
+  .ver{font:11px var(--mono);color:var(--cyan);background:var(--cyan-bg);padding:3px 9px;border-radius:20px;border:1px solid #25555c}
+  .hd-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .lead{color:var(--sub);margin:0 0 16px;font-size:12.5px;max-width:1080px}
+  .lead a{color:var(--cyan);text-decoration:none}
+  .lead b{color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .stat span{font:11px var(--mono);color:var(--sub);display:block}
+  .stat b{display:block;font:600 21px/1.4 var(--mono);color:var(--cyan)}
+  .stat small{font:10.5px var(--mono);color:var(--sub)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:11px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{color:var(--ink);border-color:#3d5172}
+  .tab.on{background:var(--cyan-bg);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:960px){.stats{grid-template-columns:repeat(2,1fr)}.grid,.grid.g3{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+  .full{grid-column:1/-1}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px var(--mono);color:#0a0f1c;background:var(--cyan);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 12px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.15s;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan-bg);border-color:#2b6c70;color:var(--cyan);font-weight:600}
+  .btn.mini{padding:3px 8px;font-size:11.5px}
+  .btn.on{background:var(--violet-bg);border-color:var(--violet);color:var(--violet);font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .pill{font:10.5px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;display:inline-block}
+  .p-cyan{background:var(--cyan-bg);color:var(--cyan)}.p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-red{background:var(--red-bg);color:var(--red)}.p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-green{background:var(--green-bg);color:var(--green)}.p-grey{background:#1e2940;color:var(--sub)}
+  .p-violet{background:var(--violet-bg);color:var(--violet)}.p-magenta{background:var(--magenta-bg);color:var(--magenta)}
+  .mono{font-family:var(--mono)}
+  select,textarea{background:#0b1220;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 9px;font:12.5px var(--mono)}
+  textarea{width:100%;min-height:60px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.6}
+  .f{font:10.5px var(--mono);color:var(--sub);display:block;margin-bottom:4px}
+  .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink);cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+  .chk input{accent-color:var(--cyan)}
+  .chain{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+  .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-width:96px;text-align:center;opacity:.34}
+  .node.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 1px #1d4b50 inset}
+  .node.gate.on{border-color:var(--amber);box-shadow:0 0 0 1px #5c441f inset}
+  .node.loop.on{border-color:var(--magenta);box-shadow:0 0 0 1px #5b2a62 inset}
+  .node .t{font-size:12.5px;font-weight:600;display:block}
+  .node .s{font:10px var(--mono);color:var(--sub);display:block;margin-top:2px}
+  .arr{color:var(--cyan);font:13px var(--mono);opacity:.6}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:9px 0}
+  .kv div{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+  .kv b{display:block;font:600 18px/1.3 var(--mono);color:var(--cyan)}
+  .kv span{font:10.5px var(--mono);color:var(--sub)}
+  .list{margin:6px 0;padding-left:18px;font-size:12.5px;color:var(--sub)}
+  .list li{margin:5px 0}.list li b{color:var(--ink)}
+  .rule{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:9px 12px;margin:8px 0;font-size:12.5px}
+  .rule b{color:var(--amber);font:11px var(--mono);display:block}
+  .warn{background:var(--red-bg);border:1px solid #5c2b3b;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#ffc8c8}
+  .ok{background:var(--green-bg);border:1px solid #275c3d;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#c6f5d8}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:11px var(--mono);color:var(--cyan);background:var(--panel2)}
+  td code{font:11.5px var(--mono);color:var(--amber)}
+  .bar{height:9px;background:#0b1220;border-radius:5px;overflow:hidden;border:1px solid var(--line);margin:4px 0 8px}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .q{background:var(--panel2);border-left:3px solid var(--violet);border-radius:0 8px 8px 0;padding:10px 13px;margin:9px 0;font-size:12.5px}
+  .q .lbl{font:10.5px var(--mono);color:var(--violet);display:block;margin-bottom:3px}
+  .q textarea{margin-top:7px;min-height:54px}
+  .log{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:11.5px/1.8 var(--mono);color:var(--sub);max-height:250px;overflow:auto;margin-top:10px;white-space:pre-wrap}
+  .log b{color:var(--cyan)}.log em{color:var(--amber);font-style:normal}.log s{color:var(--red);text-decoration:none}
+  .foot{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:14px;font:11px var(--mono);color:var(--sub)}
+  #toast{position:fixed;right:18px;bottom:18px;background:var(--cyan-bg);border:1px solid var(--cyan);color:var(--cyan);padding:9px 15px;border-radius:8px;font:12px var(--mono);opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  #toast.on{opacity:1}
+</style>
+<div class="wrap">
+  <header>
+    <h1>AI 原生研发解剖台</h1>
+    <span class="ver">v1 · 淘宝 Agent 主导交付配套</span>
+    <div class="hd-actions">
+      <button class="btn mini" onclick="doFullscreen()">全屏</button>
+      <a class="btn mini" href="" id="newwin" target="_blank" rel="noopener">新窗口 ↗</a>
+      <button class="btn mini" onclick="exportAnswers()">导出答案</button>
+      <button class="btn mini" onclick="resetAll()">重置</button>
+    </div>
+  </header>
+  <p class="lead">配套笔记《AI 原生研发系统 · 淘宝 Agent 主导交付实战与私域知识工程》，来源：<a href="https://mp.weixin.qq.com/s/Wr5QCVk4nkDFNTEvPUcBMg" target="_blank" rel="noopener">大淘宝技术 · Meta 技术团队（2026-12-18）</a>。这里把文章里<b>能点着走的机制</b>做成五个视图：动态执行流路由、三层 Agent 矩阵与有界闭环、Agent-as-Judge 原子评分点与反例校准、消融实验与交付指标、只列问题的清单。<b>口径红线：只采用正文明确给出的数值；原文「如下图所示」的图片里未列出的具体数值一律不脑补。</b>所有交互零依赖、离线可跑。</p>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" id="tabs"></div>
+
+  <!-- 1 动态执行流 -->
+  <section class="view on" id="v-flow">
+    <div class="controls">
+      <div><label class="f">需求场景（8 类原子需求以外的四类典型路径）</label>
+        <select id="scenario" onchange="applyScenario()">
+          <option value="config">简单配置修改 · 要素完备</option>
+          <option value="vague">业务边界不清 · 历史口径冲突</option>
+          <option value="multi">多独立功能点 · 如双11「免定卡」</option>
+          <option value="contract">新增接口 / 分布式事务 · 强契约</option>
+          <option value="custom">自定义：只按下面要素完备度推导</option>
+        </select>
+      </div>
+      <div><label class="f">要素完备度（勾选 = 已具备）</label>
+        <div class="row" id="factors" style="margin:0"></div>
+      </div>
+      <button class="btn primary" onclick="runRoute()">跑一次路由 →</button>
+    </div>
+    <div class="card full">
+      <h2><span class="n">1</span>动态执行流 · 基于需求分类与要素完备度条件路由</h2>
+      <p class="hint">不是机械跑完固定流水线：主 Agent（领域专家模型）按内化知识与需求差异性动态评估，要素完备且局部自治直通生码，边界不清先澄清，多独立功能点先拆解，涉及新增接口或分布式事务必经方案设计。</p>
+      <div class="chain" id="chain"></div>
+      <div id="routeNotes"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">2</span>执行内环 · Agent 调度清单</h2>
+        <p class="hint">主体移位后，Agent 进内环自主推进；阶段产物契约化交接，门禁达标即自动流转。</p>
+        <div id="routeAgents"></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">3</span>管控外环 · 人与门禁</h2>
+        <p class="hint">人聚焦意图定义、产物审核、问题兜底与生产发布质量把关；生产发布兜底与长线架构演进现阶段仍由人把控。</p>
+        <ul class="list">
+          <li><b>意图输入</b>：共创收敛需求契约，可基于真实代码仓与存量组件基线的可运行原型预览反馈</li>
+          <li><b>产物审核</b>：高信噪比审查视图（过滤 90% 噪音），常态节点异步卡片在线确认</li>
+          <li><b>问题兜底</b>：异常阻断或安全红线时钉钉主动召回，支持「对话微调 → 界面白盒直改 → 云端 IDE 接管」三级兜底</li>
+          <li><b>质量把关</b>：守住生产发布底线，需求自主完成率须跨过工程可用阈值（如 &gt;70%）</li>
+        </ul>
+        <div class="rule"><b>门禁与熔断</b>横向闭环受最大 5 轮 + 预算上限硬约束；超限、需求前提不成立或环境阻塞即熔断并上报 TL Agent 裁决。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 Agent 矩阵与闭环 -->
+  <section class="view" id="v-matrix">
+    <div class="card full">
+      <h2><span class="n">1</span>纵向三层分级 · 点击角色查看契约</h2>
+      <p class="hint">划分三原则：阶段上下文高内聚（研发正向收敛、测试逆向挑错，规避「自己审自己」）、过程产物契约化与可度量、单智能体认知负荷可控（Microsoft × Salesforce：多轮逐步给信息比单轮完整指令平均下降约 39%）。</p>
+      <div class="row" id="roleBtns"></div>
+      <div id="roleDetail" style="margin-top:10px"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">2</span>横向有界闭环模拟器</h2>
+        <p class="hint">禁止智能体间无序群聊；仅在测试与研发段开放「研发 / 用例生成 → 测试执行 → 问题诊断」受控迭代闭环。问题诊断 Agent 在约束反馈区签发缺陷单与已证伪避坑路径，定向打回对应角色。</p>
+        <div class="row">
+          <label class="f" style="margin:0">注入失败类型</label>
+          <select id="failType">
+            <option value="fe">前端代码缺陷</option>
+            <option value="be">后端代码缺陷</option>
+            <option value="case">用例缺陷</option>
+            <option value="env">环境阻塞（无仿真沙盒）</option>
+            <option value="loop">连续失败 ≥5 轮</option>
+          </select>
+          <button class="btn primary" onclick="runLoop()">注入一次测试失败</button>
+        </div>
+        <div class="row"><span class="pill p-cyan" id="loopRound">当前轮次 0 / 5</span><span class="pill p-violet" id="loopState">待命</span></div>
+        <div class="log" id="loopLog">（点「注入一次测试失败」看诊断归因 → 约束反馈区签发 → 定向打回 → 新版本快照 → 重测）</div>
+      </div>
+      <div class="card">
+        <h2><span class="n">3</span>运行时四项企业级增量机制</h2>
+        <p class="hint">单次需求可跨数天、累计千万级 Token；复用开源框架做单步循环与工具调用，自研集中在这四件事。</p>
+        <table><tr><th>机制</th><th>解决什么</th></tr>
+        <tr><td><code>声明式配置 + 混合流程调度</code></td><td>状态机与脚本严格执行常规流转、门禁与版本校验；只把非预期阻断归因与路径裁决交大模型，防流程漂移</td></tr>
+        <tr><td><code>双平面通信 + 外部共享内存</code></td><td>强控指令走同步 RPC 当场生效，汇报/纠偏走持久化邮箱；单任务隔离三区（阶段产物 / 约束反馈 / 作业现场），Agent 间只传不可覆盖的版本地址</td></tr>
+        <tr><td><code>上下文分区固化与防遗忘压缩</code></td><td>固定前置区（角色规范、核心契约、Hook 自动回补的人工纠偏与避坑约束）严禁有损压缩；仅折叠尾部动态工作记忆区的中间试错</td></tr>
+        <tr><td><code>研发快照与冷休眠唤醒</code></td><td>Shadow Git 绑定进度/上下文/代码现场，支持分叉重跑与一键还原；跨天等待自动落盘释放算力，唤醒后续跑</td></tr>
+        </table>
+        <div class="rule"><b>沙盒底座</b>需求/研发/测试场景化分级供给，工具链池化预热实现 5s 拉起；存算分离按执行/待审/闲置回收算力；任意节点秒级克隆排查沙盒或调试沙盒。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 评测器 -->
+  <section class="view" id="v-judge">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span>评测稳定性 · 24 个需求 / 769 个评测点 / 重复 5 轮</h2>
+        <p class="hint">同一份待评测代码，比较单次评测与「两路独立初审 + 争议终审仲裁」的打分波动。切换模式看真实数据。</p>
+        <div class="row" id="judgeModes"></div>
+        <div id="judgeBars"></div>
+        <div id="judgeNote" class="ok" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>原子评分点 · 独立责任拆分 + 反例校准</h2>
+        <p class="hint">边界清晰且可证伪；写死「怎样算对」与「哪些错法一律判 0 分」，再故意拿踩雷错误代码测评测器，拦不住就改规则。</p>
+        <table><tr><th>评分点 / 红线</th><th>拆分依据</th></tr>
+        <tr><td>前端入口隐藏</td><td>与服务端拦截分属两道独立防线，必须拆为两个独立评分点</td></tr>
+        <tr><td>服务端接口拦截</td><td>同上，防止一处通过即掩盖另一处失效</td></tr>
+        <tr><td>活动超时、余额为 0</td><td>仅为判定失效的内部触发条件，归入同一点综合核对，避免重复计分</td></tr>
+        <tr><td><code>直接读旧缓存余额不实时校验 → 一律判 0 分</code></td><td>错误红线，用反例代码反向验证评测器是否放水</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:13px">
+      <div class="card">
+        <h2><span class="n">3</span>反例校准实验 · 拿踩雷代码测评测器</h2>
+        <p class="hint">切换评测器版本，喂入一段「直接读旧缓存余额」的错误代码，看规则是否拦住。</p>
+        <pre class="log" style="margin:0 0 10px">// 反例代码：红包失效校验
+function canUseCoupon(userId) {
+  const balance = getOldCacheBalance(userId); // 直接读旧缓存，不实时校验
+  return balance &gt; 0;
+}</pre>
+        <div class="row" id="calButtons"></div>
+        <div id="calResult"></div>
+      </div>
+      <div class="card">
+        <h2><span class="n">4</span>为什么技术方案要「双轨评测」</h2>
+        <p class="hint">8 个案例对照：生码模型不变只换技术方案，最终代码得分差 18~25 分；方案不变只换生码模型，分差只有 4~13 分。方案质量对代码结果的影响远大于换模型。</p>
+        <div class="f">换技术方案（生码模型固定）</div><div class="bar"><i style="width:100%;background:linear-gradient(90deg,#3fd0c9,#a78bfa)"></i></div><div class="mono" style="font-size:11px;color:var(--cyan)">18~25 分</div>
+        <div class="f" style="margin-top:10px">换生码模型（技术方案固定）</div><div class="bar"><i style="width:52%;background:linear-gradient(90deg,#6aa6f5,#3fd0c9)"></i></div><div class="mono" style="font-size:11px;color:var(--blue)">4~13 分</div>
+        <div class="rule"><b>双轨机制</b>轨 1：用原子评分点直接核验方案里的关键架构落点与接口契约；轨 2：固定生码流水线把方案变成代码，由最终代码质量反验方案是否真的跑得通。</div>
+        <div class="warn" style="margin-top:9px"><b style="font:11px var(--mono)">卡点 · 专家标注成本</b>一条复杂需求 20~30 个细粒度检查点、横跨多个代码库，资深专家核对一遍动辄半天；高质量评测标杆集整体仍偏少。GT 取双源：平台原生交付三元组 + 历史工单/Git 逆向清洗。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 消融与指标 -->
+  <section class="view" id="v-data">
+    <div class="grid">
+      <div class="card">
+        <h2><span class="n">1</span>Agent 自身能力消融 · 谁决定交付上限</h2>
+        <p class="hint">人类专家精标的真实需求测试集对照实验。影响力排序决定资源投入策略。</p>
+        <div id="ablation"></div>
+        <div class="rule"><b>投入策略</b>私域知识自研做深（护城河）；基础模型与 Agent 运行时坚持「拿来主义」+ 轻量二方环境与安全规范适配。同期同层次模型相差一般 &lt;5pp，运行时三组对照波动 -0.2pp~+8.5pp。</div>
+      </div>
+      <div class="card">
+        <h2><span class="n">2</span>为什么局部生码提不了全局速</h2>
+        <p class="hint">完整交付链路的耗时结构极不均衡，编码只是其中一小段。</p>
+        <div class="f">跨阶段协同流转（认知转换 / 沟通对齐 / 排期等待）</div><div class="bar"><i style="width:70%;background:linear-gradient(90deg,#e879f9,#a78bfa)"></i></div><div class="mono" style="font-size:11px;color:var(--magenta)">60%~70%</div>
+        <div class="f" style="margin-top:10px">阶段内部作业（理解 / 判断 / 产出 / 核验）</div><div class="bar"><i style="width:40%;background:linear-gradient(90deg,#3fd0c9,#6aa6f5)"></i></div><div class="mono" style="font-size:11px;color:var(--cyan)">30%~40%　其中纯编码仅 10%~15%</div>
+        <div class="warn" style="margin-top:12px">局部生码变快，往往只是让需求<b>更快撞上排期等待队列</b>。组织效能指标因此升级为：需求交付周期、人均需求交付数、人均需求并行度。</div>
+        <div class="rule"><b>复杂度阶梯</b>新建工程 → 存量工程 → 深水区（淘宝核心业务 23 年、千级仓、亿级代码、数万动态开关、水下 90% 隐性规则、零资损底线）。第三级里缺全局私域约束的局部生码反而破坏隐性契约、引发返工。</div>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:13px">
+      <div class="card">
+        <h2><span class="n">3</span>交付周期</h2>
+        <div class="kv"><div><b>21.09 → 5.97 天</b><span>缩短 71.7% · 效率 3.5 倍</span></div><div><b>24.45 次</b><span>人均介入次数，较峰值 -22.0%</span></div></div>
+        <p class="hint" style="margin:0">9 月→11 月近 3 个月核心指标；淘宝直播互动（全托管）与直播营销（半托管）累计交付数百个需求。</p>
+      </div>
+      <div class="card">
+        <h2><span class="n">4</span>AI 需求覆盖率</h2>
+        <div class="kv"><div><b>27.91% → 62.86%</b><span>9 月 → 11 月，翻倍跃升</span></div><div><b>100%</b><span>路线一/二同题 AI 代码占比</span></div></div>
+        <p class="hint" style="margin:0">人均需求交付数与人均并行度仍依赖团队需求分配、跨角色排期机制配套调整，尚未完全释放。</p>
+      </div>
+      <div class="card">
+        <h2><span class="n">5</span>知识应用两条路线</h2>
+        <div class="kv"><div><b>88.0 → 93.5%</b><span>AI 代码采纳率（路线一 → 二）</span></div><div><b>40%+</b><span>共识补全带来的人机交互轮次下降</span></div></div>
+        <p class="hint" style="margin:0">线上各 60 个同口径上线需求 + 线下 A/B（300~600 行存量需求）。Token / 耗时 / 工具调用 / 知识召回均显著收敛，<b>原文图表未给具体百分比，此处不编</b>。</p>
+      </div>
+    </div>
+    <div class="grid" style="margin-top:13px">
+      <div class="card">
+        <h2><span class="n">6</span>知识中间层：10% 专家定骨架 + 90% 算法自进化</h2>
+        <table><tr><th>层</th><th>怎么来</th><th>给 Agent 什么</th></tr>
+        <tr><td>知识事实层（零人工）</td><td>静态代码分析 + 配置解析 + 运行态日志采集，抽调用拓扑、动态开关与类/方法映射、业务实体规则矩阵</td><td>完备、实时同步的客观事实底池，深层歧义才按需下钻</td></tr>
+        <tr><td>知识中间层</td><td>专家定高内聚业务领域骨架与技术分类标准；算法沿骨架自动提取规则索引与技术模式挂载入库并自更新</td><td>优先供高信噪比结构化知识点</td></tr>
+        </table>
+        <div class="rule"><b>路线一 · 动态注入</b>渐进式树形按需注入（基座只常驻顶层骨架与索引，模型自驱下钻到最小可执行知识即停）+ 结构化知识与本地代码事实双轨核验，<b>冲突一律以本地最新代码为准</b>。</div>
+      </div>
+      <div class="card">
+        <h2><span class="n">7</span>路线二 · 领域专家模型四道门槛</h2>
+        <table><tr><th>门槛</th><th>关键解法</th></tr>
+        <tr><td>知识内化</td><td>受事实约束的关联上下文多样化扩展，替代「实体—属性—值」模板短问答，避免退化成填空机</td></tr>
+        <tr><td>业务语义对齐</td><td>近一年约万次 Commit 提取业务语义 + AST/同 MR 类共现的有边界图关系传播，打通产品语言与代码实体</td></tr>
+        <tr><td>Agent 知识激发</td><td>代码 Diff 反构造对齐需求 +「过程 GT」（自由蒸馏轨迹约 40% 为无效盲目探查）</td></tr>
+        <tr><td>通用能力保持</td><td>参数隔离训练（CPT 冻 Attention 仅训 FFN，SFT 仅训 Attention）+ 与基座逐层自适应权重融合，保 150K+ 与 60+ 轮交互</td></tr>
+        </table>
+        <div class="rule"><b>双模协同</b>领域专家模型驱动主 Agent 及澄清/拆解/方案（大脑，全局规划与私域边界）；通用 SOTA 驱动 Coding Agent（双手，代码生成）。私域微调与通用基模升级解耦。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 问题清单 -->
+  <section class="view" id="v-questions">
+    <div class="card">
+      <h2><span class="n">1</span>需了解的知识点清单 · 只列问题，答案自己填</h2>
+      <p class="hint">命中能力地图的问题式骨架，AI 不代填答案。<span class="mono" id="ansCount">已填 0 / 12</span> · 答案只存本机 localStorage。</p>
+      <div id="qlist"></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>原文：大淘宝技术 · Meta 技术团队《从辅助编码到 Agent 主导交付》，2026-12-18</span>
+    <span>·</span><a class="mono" style="color:var(--cyan)" href="https://mp.weixin.qq.com/s/Wr5QCVk4nkDFNTEvPUcBMg" target="_blank" rel="noopener">mp.weixin.qq.com/s/Wr5QCVk4nkDFNTEvPUcBMg</a>
+    <span>·</span><span>零外部请求 · 离线可用 · 问题答案自己填</span>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function dl(name,txt,type){const b=new Blob([txt],{type:type||'text/plain;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+
+const FACTORS=[
+  ['spec','形式化需求契约 + AC'],
+  ['legacy','历史规则 / 口径已澄清'],
+  ['topo','跨仓调用拓扑可见'],
+  ['sandbox','高保真隔离仿真沙盒'],
+  ['tx','涉及新增接口 / 分布式事务'],
+];
+const SCENARIOS={
+  config:{label:'简单配置修改',factors:['spec','legacy','topo','sandbox'],multi:false,vague:false,contract:false},
+  vague:{label:'业务边界不清',factors:['topo','sandbox'],multi:false,vague:true,contract:false},
+  multi:{label:'多独立功能点（免定卡）',factors:['spec','topo'],multi:true,vague:false,contract:true},
+  contract:{label:'新增接口 / 分布式事务',factors:['spec','legacy','topo','sandbox'],multi:false,vague:false,contract:true},
+  custom:{label:'自定义',factors:['spec'],multi:false,vague:false,contract:false},
+};
+const ROLES=[
+  {id:'tl',layer:'L1',name:'TL Agent',pill:'p-violet',sla:'全局 / 跨天',inp:'产品 or 研发提交的需求',out:'需求基线、跨阶段并行调度、门禁裁决、熔断与人工召回',judge:'维护需求基线；闭环熔断或需求冲突时召回人工兜底'},
+  {id:'req',layer:'L2',name:'需求输入 Agent',pill:'p-cyan',sla:'流式 <5s',inp:'口头诉求 / 粗粒度 PRD + 存量组件基线',out:'可运行交互原型、结构化 PRD、验收标准 AC',judge:'卡片式追问收敛后端规则、异常边界与验收标准；高频人机实时共创'},
+  {id:'fe',layer:'L2',name:'前端研发 Agent',pill:'p-blue',sla:'异步 <30min',inp:'结构化 PRD + 前端技术方案 + 组件基线',out:'前端代码 Diff + 配置变更',judge:'按门禁产物独立评判，与后端研发并行推进'},
+  {id:'be',layer:'L2',name:'后端研发 Agent',pill:'p-blue',sla:'异步 <30min',inp:'结构化 PRD + 技术方案 + 跨仓拓扑',out:'后端代码 Diff + 配置平台联动变更',judge:'严守隐性私有契约与零资损红线'},
+  {id:'case',layer:'L2',name:'用例生成 Agent',pill:'p-green',sla:'异步 <30min',inp:'PRD + 验收标准 AC',out:'分层测试用例集（场景覆盖 + 断言）',judge:'与代码实现独立产出，避免自审偏误'},
+  {id:'test',layer:'L2',name:'测试执行 Agent',pill:'p-amber',sla:'异步 <30min',inp:'新版本代码快照 + 用例集',out:'回归验证结果 + 失败轨迹',judge:'在独立隔离沙盒检出并开展回归验证'},
+  {id:'diag',layer:'L2',name:'问题诊断 Agent',pill:'p-magenta',sla:'异步 <30min',inp:'失败日志 + 约束反馈区',out:'归属判定（前端/后端/用例）+ 缺陷单 + 已证伪避坑路径',judge:'定向打回对应角色局部修复，闭环 ≤5 轮 + 预算上限'},
+  {id:'gate',layer:'L2',name:'过程质量门禁 Agent',pill:'p-red',sla:'只读沙盒',inp:'各阶段契约产物',out:'客观门禁结果',judge:'独立运行于只读沙盒，隔离「开发实现」与「质量验收」'},
+  {id:'sub',layer:'L3',name:'瞬态 SubAgent',pill:'p-grey',sla:'1~5 分钟',inp:'所属专职 Agent 派发的原子子任务',out:'结构化精简结论，随即销毁',judge:'避免海量原始日志污染主智能体窗口'},
+];
+const QUESTIONS=[
+  '三级复杂度阶梯里，如何量化判定自己负责的存量系统处在第二级还是第三级？哪些信号说明「该先做 AI 友好化治理，而不是先接 Agent」？',
+  '形式化需求契约与验收标准（AC）的最小完备集是什么？如何在不把产品流程拖重的前提下，把口头需求收敛成无歧义输入？',
+  '「阶段上下文高内聚」按需求/研发/测试/运维切分，与按前后端切分相比，在多 Agent 设计上各自解决什么、牺牲什么？',
+  '契约门禁状态机怎么设计？哪些卡点该确定性脚本判，哪些该交给大模型裁决，如何避免门禁过松放水或过严卡死？',
+  '外部共享内存三区（阶段产物区 / 约束反馈区 / 智能体作业现场区）的读写权限与版本地址怎么设计，才能既不污染主窗口又能闭环回传缺陷单？',
+  '上下文「固定前置区 + 动态工作记忆区」里，哪些内容必须通过 Hook 自动回补进前置区，才不会在长链路中被压缩遗忘？',
+  '原子评分点如何做到「独立责任拆分 + 可证伪」？怎么设计反例代码来反向验证评测器本身没有放水？',
+  'Agent-as-Judge 沿调用链主动取证，与 LLM-as-Judge 读局部切片、与「跑测试用例」各自适用在什么阶段？两路初审 + 争议仲裁的稳定性收益怎么测？',
+  '「10% 专家定骨架 + 90% 算法自进化」的知识中间层，骨架的粒度怎么定？如何防止算法提取导致知识结构失控或过期节点污染？',
+  '渐进式树形按需注入相比 Top-K RAG，在「反向排除边界」上具体怎么实现？结构化知识与本地代码冲突时除了「以代码为准」，还需哪些校验？',
+  '代码 Diff 反构造对齐需求与「过程 GT」怎么生成，才能避免答案泄漏又保证决策轨迹可核验？',
+  '参数隔离训练（CPT 冻 Attention / SFT 训 Attention）与逐层自适应权重融合，为什么能保住长上下文下人类纠偏灵敏度？什么规模的业务才值得走这条路线？',
+];
+const STORE='native-devlab-v1';
+let state={answers:{},round:0};
+try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&s.answers)state.answers=s.answers}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}}
+
+function renderStats(){
+  const S=[['交付周期','21.09 → 5.97 天','缩短 71.7% · 3.5 倍'],['AI 需求覆盖率','62.86%','9 月 27.91% → 11 月'],['知识消融贡献','+43.39pp','模型 27.0pp / 运行时 3.53pp'],['跨阶段协同','60%~70%','纯编码仅 10%~15%'],['离线评测','769 点 × 5 轮','P90 波动 -69.9%']];
+  $('stats').innerHTML=S.map(x=>'<div class="stat"><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>').join('');
+}
+function initTabs(){const T=[['flow','动态执行流'],['matrix','Agent 矩阵与闭环'],['judge','评测器实验台'],['data','消融与指标'],['questions','问题清单']];
+  $('tabs').innerHTML=T.map(t=>'<button class="tab'+(t[0]==='flow'?' on':'')+'" data-k="'+t[0]+'">'+t[1]+'</button>').join('');
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(z=>z.classList.toggle('on',z===t));document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));$('v-'+t.dataset.k).classList.add('on')}))}
+
+function renderFactors(){const f=new Set((SCENARIOS[$('scenario').value]||SCENARIOS.custom).factors);
+  $('factors').innerHTML=FACTORS.map(([k,label])=>'<label class="chk"><input type="checkbox" value="'+k+'"'+(f.has(k)?' checked':'')+'>'+label+'</label>').join('')}
+function applyScenario(){renderFactors();runRoute()}
+function checked(){return new Set([...document.querySelectorAll('#factors input:checked')].map(x=>x.value))}
+
+function runRoute(){
+  const sc=SCENARIOS[$('scenario').value],f=checked(),steps=[],notes=[],agents=[];
+  const push=(t,s,cls)=>steps.push({t,s,cls:cls||''});
+  push('需求输入','需求输入 Agent · 原型共创','');
+  agents.push(['需求输入 Agent','交互原型 + 卡片式 PRD 追问，收敛形式化契约与 AC']);
+  if(!sc.vague&&!f.has('spec')){notes.push('<div class="warn"><b style="font:11px var(--mono)">源头阻断</b>缺形式化需求契约与 AC：文档化输入不足 → 从源头引发理解偏差与幻觉。必须先由需求输入 Agent 动态追问收敛，不能直通编码。</div>')}
+  if(sc.vague||!f.has('legacy')){
+    push('澄清 / 共识补全','定向追问 + 共识知识自动展开','loop');
+    notes.push('<div class="rule"><b>共识知识自动补全</b>领域专家模型将「规则复用之前」等模糊表述展开为默认人群圈选、预算池配置与关联接口供核对；依据需求类别识别历史口径冲突、范围变更并发起定向追问，人机交互轮次减少 40%+。</div>');
+    agents.push(['TL Agent（领域专家模型）','主导定向追问与共识补全，避免通用模型缺乏私域知识的无效盘问']);
+  }
+  if(sc.multi){
+    push('需求拆解','多独立功能点拆分','');
+    notes.push('<div class="rule"><b>多独立功能点</b>以双 11「免定卡」为例：出资（达人采买/商家充值抵押/平台资金池）、核销（哪领哪用，定金尾款两阶段叠加）、逆向（退资金、作废旧卡、补发不占限领名额新卡），横跨十余个系统，必须先拆解再并行。</div>');
+    agents.push(['需求输入 / TL Agent','按独立功能点拆解，分配跨仓改动点与验收责任']);
+  }
+  if(sc.contract||!f.has('topo')||!f.has('spec')){
+    push('方案设计','技术方案 · 双轨评测','gate');
+    notes.push('<div class="rule"><b>必经方案设计</b>涉及新增接口、分布式事务或跨仓拓扑不可见：由前后端研发 Agent 并行出方案，过门禁（轨 1 原子评分点 + 轨 2 固定生码流水线反验），防止隐性契约破坏。</div>');
+    agents.push(['前端 / 后端研发 Agent','技术方案先行；换方案影响代码 18~25 分，远大于换模型 4~13 分']);
+    agents.push(['过程质量门禁 Agent','只读沙盒核验方案原子评分点，达标才进入生码']);
+  }else{
+    notes.push('<div class="ok"><b style="font:11px var(--mono)">条件路由 · 直通生码</b>需求要素完备且局部自治：动态执行流直接跳过澄清与方案设计，走最短交付路径，避免简单配置修改也跑完整流水线。</div>');
+  }
+  push('并行编码','前端 / 后端研发 + 用例生成','');
+  agents.push(['前端研发 Agent','前端代码 Diff + 配置变更，与后端并行']);
+  agents.push(['后端研发 Agent','跨仓后端实现 + 配置平台联动修改']);
+  agents.push(['用例生成 Agent','独立产出分层测试用例集（场景覆盖与断言精准度）']);
+  push('质量门禁','只读沙盒核验契约产物','gate');
+  agents.push(['过程质量门禁 Agent','核验 PRD / 方案 / 代码 Diff / 用例集，达标自动流转']);
+  if(!f.has('sandbox')){
+    notes.push('<div class="warn"><b style="font:11px var(--mono)">验证端降级</b>缺少「应用与线上一致 + 数据物理隔离」的高保真仿真沙盒：不敢在共享预发环境写入，无法跑全链路动态测试。降级为 Agent-as-Judge 带原子评分点沿真实线上代码调用链主动取证，待仿真就绪后再接端到端动态运行测试。</div>');
+  }
+  push('测试执行','独立沙盒回归验证','');
+  agents.push(['测试执行 Agent','独立沙盒检出代码并开展回归验证']);
+  push('诊断闭环','≤5 轮 · 定向打回','loop');
+  agents.push(['问题诊断 Agent','失败时追踪日志判前端/后端/用例缺陷，在约束反馈区签发缺陷单与已证伪避坑路径，定向打回局部修复']);
+  push('人工把关','生产发布 · 外环兜底','gate');
+  $('chain').innerHTML=steps.map((s,i)=>'<div class="node on '+s.cls+'"><span class="t">'+esc(s.t)+'</span><span class="s">'+esc(s.s)+'</span></div>'+(i<steps.length-1?'<span class="arr">→</span>':'')).join('');
+  $('routeNotes').innerHTML=notes.join('');
+  $('routeAgents').innerHTML='<table><tr><th>拉起角色</th><th>本路径中的职责 / 产物</th></tr>'+agents.map(a=>'<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td></tr>').join('')+'</table><div class="mono" style="font-size:11px;color:var(--sub);margin-top:8px">本次路径：'+steps.length+' 个节点 · '+agents.length+' 个角色职责 · 场景：'+esc(sc.label)+'</div>';
+}
+
+function renderRoles(){const cur=state.role||'tl';
+  $('roleBtns').innerHTML=ROLES.map(r=>'<button class="btn mini '+(r.id===cur?'on':'')+'" onclick="pickRole(\''+r.id+'\')"><span class="pill '+r.pill+'">'+r.layer+'</span> '+r.name+'</button>').join('');
+  const r=ROLES.find(x=>x.id===cur)||ROLES[0];
+  $('roleDetail').innerHTML='<div class="card" style="background:var(--panel2)"><div class="row"><span class="pill '+r.pill+'">'+r.layer+'</span><b>'+esc(r.name)+'</b><span class="pill p-cyan">'+esc(r.sla)+'</span></div><table><tr><th>输入契约</th><th>输出产物</th><th>判据 / 边界</th></tr><tr><td>'+esc(r.inp)+'</td><td>'+esc(r.out)+'</td><td>'+esc(r.judge)+'</td></tr></table></div>';
+}
+function pickRole(id){state.role=id;renderRoles()}
+
+function runLoop(){
+  const t=$('failType').value,L=[];let round=state.round||0;
+  L.push('<b>[测试执行 Agent]</b> 独立沙盒回归失败，失败轨迹已写入阶段产物区');
+  if(t==='env'){
+    L.push('<em>[问题诊断 Agent]</em> 归因：环境阻塞（缺高保真全链路仿真 / 脱敏影子数据），非代码缺陷');
+    L.push('<s>[TL Agent]</s> 环境阻塞不可在约束反馈区局部修复 → 立即熔断，主动召回专家');
+    $('loopState').textContent='熔断 · 召回人工';$('loopState').className='pill p-red';state.round=0;
+  }else{
+    round=Math.min(5,round+1);state.round=round;
+    if(round>=5||t==='loop'){
+      L.push('<em>[问题诊断 Agent]</em> 连续失败已达最大轮次 5 轮 / 预算上限');
+      L.push('<s>[TL Agent]</s> 闭环熔断并上报裁决；支持 Shadow Git 快照分叉重跑或三级人工兜底');
+      $('loopState').textContent='熔断 · 上报 TL';$('loopState').className='pill p-red';state.round=0;
+    }else{
+      const who=t==='fe'?'前端研发 Agent':t==='be'?'后端研发 Agent':'用例生成 Agent';
+      const desc=t==='fe'?'前端代码缺陷':t==='be'?'后端代码缺陷':'用例缺陷（断言与 AC 不一致）';
+      L.push('<em>[问题诊断 Agent]</em> 沿日志判定：<b>'+desc+'</b>；在约束反馈区签发缺陷单与已证伪避坑路径');
+      L.push('<b>[运行时路由]</b> 定向打回 <b>'+who+'</b>，仅局部修复，不重启全链路');
+      L.push('<b>['+who+']</b> 产出新版本快照 → 汇聚测试执行 Agent 重测');
+      L.push('<b>[结果]</b> 闭环内即时生效，验证通过后退出交门禁核验（当前第 '+round+' / 5 轮）');
+      $('loopState').textContent='闭环自愈 · 第 '+round+' 轮';$('loopState').className='pill p-green';
+    }
+  }
+  $('loopRound').textContent='当前轮次 '+(state.round||0)+' / 5';
+  $('loopLog').innerHTML=L.join('\n');save();
+}
+
+let judgeMode='agg';
+const JMODES=[['single-llm','单次 LLM-as-Judge'],['single-agent','单次 Agent-as-Judge'],['agg','两路初审 + 争议仲裁']];
+function renderJudge(){
+  $('judgeModes').innerHTML=JMODES.map(([k,l])=>'<button class="btn mini '+(judgeMode===k?'on':'')+'" onclick="setJudge(\''+k+'\')">'+l+'</button>').join('');
+  let h='';
+  const row=(lbl,v,max,color)=>'<div class="f">'+lbl+'</div><div class="bar"><i style="width:'+Math.max(4,Math.round(v/max*100))+'%;background:'+color+'"></i></div><div class="mono" style="font-size:11px;color:var(--sub)">'+Number(v).toFixed(1)+' 分</div>';
+  if(judgeMode==='single-llm'){
+    h='<div class="warn" style="margin-bottom:10px">被动读局部代码切片判定：跨文件未见到的证据易被误判为功能缺失，或退化为比对标准代码的机械查重。<b>原文波动数据针对多路聚合与单次评测对比，未单列 LLM-as-Judge 数值。</b></div>'+row('中位波动（参考单次基线）',6.8,32,'linear-gradient(90deg,#ef6b6b,#e5a94b)')+row('P90 波动（参考单次基线）',24.6,32,'linear-gradient(90deg,#ef6b6b,#e5a94b)')+row('最大极端波动（参考单次基线）',31.0,32,'linear-gradient(90deg,#ef6b6b,#e5a94b)');
+    $('judgeNote').className='warn';$('judgeNote').innerHTML='单次评测基线：24 个业务需求 / 769 个评测点，待评测代码不变、重复 5 轮。';
+  }else if(judgeMode==='single-agent'){
+    h=row('中位波动',6.8,32,'linear-gradient(90deg,#e5a94b,#e879f9)')+row('P90 波动',24.6,32,'linear-gradient(90deg,#e5a94b,#e879f9)')+row('最大极端波动',31.0,32,'linear-gradient(90deg,#e5a94b,#e879f9)');
+    $('judgeNote').className='ok';$('judgeNote').innerHTML='Agent-as-Judge：带细粒度原子评分点沿代码调用链主动深入查证，替代断章取义读片段；单次打分仍有随机性，需多路聚合平抑。';
+  }else{
+    h=row('中位波动',2.3,32,'linear-gradient(90deg,#3fd0c9,#66d28e)')+row('P90 波动（较基线 -69.9%）',7.4,32,'linear-gradient(90deg,#3fd0c9,#66d28e)')+row('最大极端波动（较基线 -71.3%）',8.9,32,'linear-gradient(90deg,#3fd0c9,#66d28e)');
+    $('judgeNote').className='ok';$('judgeNote').innerHTML='多路聚合（两路独立初审 + 争议终审仲裁）：24 需求 / 769 评测点 × 5 轮独立评测，中位 6.8 → 2.3，P90 24.6 → 7.4（-69.9%），最大 31.0 → 8.9（-71.3%）。';
+  }
+  $('judgeBars').innerHTML=h;
+}
+function setJudge(k){judgeMode=k;renderJudge()}
+
+function calib(v){
+  const bad='直接读旧缓存余额不实时校验';
+  if(v===1){
+    $('calResult').innerHTML='<div class="warn" style="margin-top:10px"><b style="font:11px var(--mono)">v1 评测器 · 放水漏判</b>只核「红包失效时接口是否返回不可用」，未写死错误红线。反例代码对余额为 0 的用户恰好返回 false → <b>评测器给了通过</b>。用踩雷代码反测评测器拦不住 ⇒ 立即改规则。</div>';
+  }else{
+    $('calResult').innerHTML='<div class="ok" style="margin-top:10px"><b style="font:11px var(--mono)">v2 评测器 · 拦住判 0 分</b>评分点写死红线「'+bad+' 一律判 0 分」，主动沿调用链查证到 <code>getOldCacheBalance()</code> → <b>直接判 0 分并标红证据</b>。反例校准通过。</div>';
+  }
+}
+function renderCal(){const B=[['v1 · 只有正面判据','calib(1)'],['v2 · 加错误红线 + 反例校准','calib(2)']];
+  $('calButtons').innerHTML=B.map(x=>'<button class="btn mini" onclick="'+x[1]+'">'+x[0]+'</button>').join('');
+  calib(2)}
+
+function renderAblation(){const A=[['企业研发上下文知识','+43.39pp','核心自研壁垒 · 自主提取/组织/评价/高效使用',100,'linear-gradient(90deg,#3fd0c9,#a78bfa)'],['基础模型能力','头尾 27.0pp','SOTA 54.1% vs 基线 27.1%；同层次一般 <5pp · 直接接入复用',62,'linear-gradient(90deg,#6aa6f5,#3fd0c9)'],['单阶段 Agent 运行时','+3.53pp','波动 -0.2~+8.5pp · 轻量二方适配，避免自研内耗',8,'linear-gradient(90deg,#e5a94b,#ef6b6b)']];
+  $('ablation').innerHTML=A.map(x=>'<div style="margin:10px 0"><div class="row" style="justify-content:space-between;margin:0"><b>'+x[0]+'</b><span class="pill p-cyan mono">'+x[1]+'</span></div><div class="bar"><i style="width:'+x[3]+'%;background:'+x[4]+'"></i></div><div class="mono" style="font-size:11px;color:var(--sub)">'+x[2]+'</div></div>').join('');}
+
+function renderQuestions(){
+  $('qlist').innerHTML=QUESTIONS.map((q,i)=>'<div class="q"><span class="lbl">Q'+(i+1)+' · 答案自己填</span>'+esc(q)+'<textarea data-q="'+i+'" placeholder="（留空 = 还没学；填了只存在本机 localStorage）">'+esc(state.answers[i]||'')+'</textarea></div>').join('');
+  document.querySelectorAll('#qlist textarea').forEach(t=>t.addEventListener('input',()=>{state.answers[t.dataset.q]=t.value;save();ansCount()}));ansCount()}
+function ansCount(){const n=Object.values(state.answers).filter(v=>v&&v.trim()).length;$('ansCount').textContent='已填 '+n+' / '+QUESTIONS.length}
+function exportAnswers(){const L=['# 需了解的知识点清单 · 我自己的答案','','> 配套《AI 原生研发系统 · 淘宝 Agent 主导交付实战与私域知识工程》；只列问题，答案自己填。',''];QUESTIONS.forEach((q,i)=>{L.push('## Q'+(i+1)+' '+q);L.push('');L.push(state.answers[i]&&state.answers[i].trim()?state.answers[i]:'（还没填）');L.push('')});dl('ai-native-devlab-answers.md',L.join('\n'),'text/markdown;charset=utf-8')}
+function doFullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){toast('当前容器不允许全屏，试试「新窗口」')}}
+function resetAll(){if(!confirm('清空本机保存的问题答案？'))return;state={answers:{},round:0};save();renderQuestions();$('loopRound').textContent='当前轮次 0 / 5';$('loopState').textContent='待命';$('loopState').className='pill p-violet';$('loopLog').textContent='（点「注入一次测试失败」看诊断归因 → 约束反馈区签发 → 定向打回 → 新版本快照 → 重测）';toast('已重置')}
+
+(function(){initTabs();renderStats();renderFactors();runRoute();renderRoles();renderJudge();renderCal();renderAblation();renderQuestions();$('newwin').href=location.href})();
+</script>
