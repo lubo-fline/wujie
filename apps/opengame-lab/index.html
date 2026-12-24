@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenGame 接线台 · 给 AI 助手装游戏工作室</title>
+<style>
+  :root{
+    --bg:#0a0f1c;--panel:#121a2b;--panel2:#182238;--line:#26344f;--ink:#e9f0fb;
+    --sub:#8ea2c4;--cyan:#3fd0c9;--cyan-bg:#123435;--amber:#e5a94b;--amber-bg:#3a2b16;
+    --red:#ef6b6b;--red-bg:#3a1d26;--blue:#6aa6f5;--blue-bg:#1b2c49;--green:#66d28e;--green-bg:#173425;
+    --violet:#a78bfa;--violet-bg:#2a224a;--magenta:#e879f9;--magenta-bg:#3a1d3d;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 90px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:23px;margin:0;letter-spacing:-.4px}
+  .ver{font:11px var(--mono);color:var(--cyan);background:var(--cyan-bg);padding:3px 9px;border-radius:20px;border:1px solid #25555c}
+  .hd-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .lead{color:var(--sub);margin:0 0 16px;font-size:12.5px;max-width:1080px}
+  .lead a{color:var(--cyan);text-decoration:none}
+  .lead b{color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .stat span{font:11px var(--mono);color:var(--sub);display:block}
+  .stat b{display:block;font:600 21px/1.4 var(--mono);color:var(--cyan)}
+  .stat small{font:10.5px var(--mono);color:var(--sub)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:11px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{color:var(--ink);border-color:#3d5172}
+  .tab.on{background:var(--cyan-bg);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  @media(max-width:960px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 17px;margin-bottom:13px}
+  .full{grid-column:1/-1}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px var(--mono);color:#0a0f1c;background:var(--cyan);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 12px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.15s;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan-bg);border-color:#2b6c70;color:var(--cyan);font-weight:600}
+  .btn.mini{padding:3px 8px;font-size:11.5px}
+  .btn.on{background:var(--violet-bg);border-color:var(--violet);color:var(--violet);font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .pill{font:10.5px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;display:inline-block}
+  .p-cyan{background:var(--cyan-bg);color:var(--cyan)}.p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-red{background:var(--red-bg);color:var(--red)}.p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-green{background:var(--green-bg);color:var(--green)}.p-grey{background:#1e2940;color:var(--sub)}
+  .p-violet{background:var(--violet-bg);color:var(--violet)}.p-magenta{background:var(--magenta-bg);color:var(--magenta)}
+  .mono{font-family:var(--mono)}
+  input,select,textarea{background:#0b1220;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 9px;font:12.5px var(--mono)}
+  input,select{min-width:180px}
+  textarea{width:100%;min-height:58px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.6}
+  .f{font:10.5px var(--mono);color:var(--sub);display:block;margin-bottom:4px}
+  .field{display:flex;flex-direction:column;min-width:220px;flex:1}
+  pre{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:12px/1.6 var(--mono);color:#cfe4f5;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+  pre .c{color:#6f87a8}.prehead{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .prehead b{font:11px var(--mono);color:var(--cyan);margin-right:auto}
+  .step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .idx{font:700 14px var(--mono);color:var(--cyan);background:var(--cyan-bg);border:1px solid #25555c;width:28px;height:28px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center}
+  .step .body{flex:1;min-width:0}
+  .step .body h3{font-size:13.5px;margin:0 0 4px}
+  .rule{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:9px 12px;margin:8px 0;font-size:12.5px}
+  .rule b{color:var(--amber);font:11px var(--mono);display:block}
+  .warn{background:var(--red-bg);border:1px solid #5c2b3b;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#ffc8c8;margin:8px 0}
+  .ok{background:var(--green-bg);border:1px solid #275c3d;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#c6f5d8;margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:11px var(--mono);color:var(--cyan);background:var(--panel2)}
+  td code{font:11.5px var(--mono);color:var(--amber)}
+  .list{margin:6px 0;padding-left:18px;font-size:12.5px;color:var(--sub)}
+  .list li{margin:5px 0}.list li b{color:var(--ink)}
+  .chain{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+  .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-width:108px;text-align:center;opacity:.35;cursor:pointer;transition:.15s}
+  .node.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 1px #1d4b50 inset}
+  .node.gate.on{border-color:var(--amber);box-shadow:0 0 0 1px #5c441f inset}
+  .node .t{font-size:12.5px;font-weight:600;display:block}
+  .node .s{font:10px var(--mono);color:var(--sub);display:block;margin-top:2px}
+  .arr{color:var(--cyan);font:13px var(--mono);opacity:.6}
+  .q{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .q .qt{font-size:12.5px;color:var(--ink)}
+  .q .qn{font:11px var(--mono);color:var(--violet);margin-right:7px}
+  .q textarea{margin-top:8px;min-height:46px}
+  .tpl{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--sub)}
+  .tpl b{color:var(--ink);display:block;font-size:12.5px}
+  footer{color:var(--sub);font:11px var(--mono);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>OpenGame 接线台</h1>
+  <span class="ver">AS OF 2026-12-24 · MAIN</span>
+  <div class="hd-actions">
+    <button class="btn mini" id="btn-full">全屏</button>
+    <button class="btn mini" id="btn-new">新窗口</button>
+  </div>
+</header>
+<p class="lead">文章《给你的WorkBuddy装上游戏工作室，想玩什么自己做》配套核对台。核心判断：<b>从模板改，比从零写更可能真的能玩</b>。文章 12-03 发布，主线 20 天内换了环境变量与 MCP 工具内核——本页所有命令按 <b>当前 main</b> 生成，并逐项标出与文章旧口径的差异。仓库：<a href="https://github.com/nexu-io/opengame" target="_blank" rel="noopener">nexu-io/opengame</a>（Apache-2.0）。</p>
+
+<div class="stats">
+  <div class="stat"><span>可玩模板</span><b>25</b><small>3D / 体素 / 像素 / 9:16</small></div>
+  <div class="stat"><span>本地助手</span><b>22</b><small>含 WorkBuddy 一等宿主</small></div>
+  <div class="stat"><span>MCP 工具</span><b>15</b><small>opendesign_* Kernel v2</small></div>
+  <div class="stat"><span>GitHub Star</span><b>7541</b><small>1136 fork · 11-25 建仓</small></div>
+  <div class="stat"><span>知识点清单</span><b>10</b><small>只列问题，答案自己填</small></div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-v="setup">① 三步跑起</button>
+  <button class="tab" data-v="mcp">② MCP 接线台</button>
+  <button class="tab" data-v="flow">③ 工作流与指令</button>
+  <button class="tab" data-v="diff">④ 口径对照与坑</button>
+  <button class="tab" data-v="qs">⑤ 需了解的问题</button>
+</div>
+
+<section class="view on" id="v-setup">
+  <div class="card">
+    <h2><span class="n">1</span>按当前 main 生成安装命令</h2>
+    <p class="hint">切换终端与安装目标。标 <span class="pill p-red">已换代</span> 的是文章 12-03 口径与今天主线不一致的地方，照抄旧命令会连不上或拉全量素材。</p>
+    <div class="row">
+      <button class="btn mini on" data-os="ps">PowerShell (Windows)</button>
+      <button class="btn mini" data-os="sh">sh (macOS / Linux)</button>
+      <span class="pill p-grey" style="margin-left:auto">Node 26.11.1 建议 · 徽章 22.18+</span>
+    </div>
+    <div id="setup-steps"></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">2</span>装前四处先看</h2>
+      <ul class="list">
+        <li><b>Clone 参数一个别删</b>：<code>-c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false</code> 跳过 LFS 素材；官方设计是玩到哪个游戏才下载哪个游戏的素材。</li>
+        <li><b>数据目录两端一致</b>：Studio 与 MCP 共用同一个 <code>APP_DATA_DIR</code>，且放在 checkout 之外。</li>
+        <li><b>端口不固定</b>：运行时可能复用已有服务或另挑空闲端口，一律用启动时返回的 <code>previewUrl</code> + <code>/game</code>。</li>
+        <li><b>先验证再动手</b>：存了 MCP 配置 ≠ 连上，必须让助手读到草稿 ID。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="n">3</span>适用范围与不适用</h2>
+      <ul class="list">
+        <li><b>用得上</b>：已在用本地编程助手；想几小时内出一个能点开玩的 demo；要发网页或竖屏平台。</li>
+        <li><b>用不上</b>：想从零手写游戏引擎；要做多人联机（新建仅单人）；只有云端聊天窗口、连不到本地进程。</li>
+        <li><b>新入口</b>：官方另开 OpenDesign Cloud 托管版，零本地 Node / Playwright / API Key，浏览器直接 Remix， 不适合本地 MCP 时可选。</li>
+        <li><b>前置依赖</b>：Chrome/Chromium 为自动截图与试玩必需；视频预告片另需 FFmpeg/ffprobe。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-mcp">
+  <div class="card">
+    <h2><span class="n">1</span>实时生成 MCP 配置</h2>
+    <p class="hint">填本机绝对路径，配置随输入实时重算。Windows JSON 里反斜杠自动转义。</p>
+    <div class="row">
+      <label class="field"><span class="f">Node 可执行文件（Windows: (Get-Command node).Source）</span><input id="in-node" value="C:\Program Files\nodejs\node.exe"></label>
+      <label class="field"><span class="f">opengame 仓库路径（含 mcp.ts）</span><input id="in-repo" value="C:\Users\Dell\opengame"></label>
+    </div>
+    <div class="row">
+      <label class="field"><span class="f">Studio 使用的数据目录</span><input id="in-data-a" value="C:\Users\Dell\.opengame\workspace"></label>
+      <label class="field"><span class="f">MCP 使用的数据目录</span><input id="in-data-b" value="C:\Users\Dell\.opengame\workspace"></label>
+    </div>
+    <div class="row">
+      <label class="field" style="flex:0 0 260px"><span class="f">工具内核</span>
+        <select id="in-kernel"><option value="v2">OpenDesign Kernel v2（默认 · 15 个 opendesign_*）</option><option value="legacy">legacy（旧宿主 · openmotion_game_*）</option></select>
+      </label>
+      <label class="field" style="flex:0 0 210px"><span class="f">自动更新</span>
+        <select id="in-update"><option value="">默认（24h 窗口，本地改动不覆盖）</option><option value="APP_AUTO_UPDATE=0">关闭 APP_AUTO_UPDATE=0</option></select>
+      </label>
+    </div>
+    <div id="mcp-check"></div>
+    <div class="prehead"><b>mcp.json · 贴进客户端 MCP 配置</b><button class="btn mini" id="btn-copy-mcp">复制</button><button class="btn mini" id="btn-dl-mcp">下载 mcp.json</button></div>
+    <pre id="mcp-json"></pre>
+    <div class="prehead"><b>连通性验证 · 让助手执行</b><button class="btn mini" id="btn-copy-verify">复制</button></div>
+    <pre id="mcp-verify"></pre>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>接线四个坑</h2>
+    <ul class="list">
+      <li><b>绝对路径</b>：<code>command</code> 必须是 Node 可执行文件绝对路径，Windows JSON 反斜杠要转义或改正斜杠。</li>
+      <li><b>目录一致</b>：<code>APP_DATA_DIR</code> 与启动 Studio 的值完全一致，否则助手看不到你选中的草稿。</li>
+      <li><b>工具前缀</b>：连接标签 <code>opengame</code> 只是客户端显示名；默认工具前缀是 <code>opendesign_*</code>（legacy 才是 <code>openmotion_game_*</code>），照标签搜工具一无所获。</li>
+      <li><b>配置 ≠ 连通</b>：先让助手跑 <code>opendesign_discover</code>（<code>{"target":"workspace"}</code>）读出你选中的草稿 ID 才算接通。</li>
+    </ul>
+    <div class="rule"><b>WORKBUDDY 提示</b>官方 README 有 <code>#workbuddy-setup</code> 与 <code>docs/agent-adapters.md</code>：WorkBuddy 是一等支持宿主，可直接导入 connector 或贴上面的 <code>mcp.json</code>；适配器与 Codex / Claude Code / DSH 共用同一份 <code>mcp.ts</code> 运行时。</div>
+  </div>
+</section>
+
+<section class="view" id="v-flow">
+  <div class="card">
+    <h2><span class="n">1</span>从模板到可玩：四步流程</h2>
+    <p class="hint">点节点切换说明。每一步都不可省，尤其「验证」和「试玩」是两类不同动作。</p>
+    <div class="chain" id="flow-chain">
+      <div class="node on" data-f="0"><span class="t">Remix</span><span class="s">模板只读 → 可编辑草稿</span></div><span class="arr">→</span>
+      <div class="node" data-f="1"><span class="t">描述三要素</span><span class="s">设备 / 动作 / 美术</span></div><span class="arr">→</span>
+      <div class="node gate on" data-f="2"><span class="t">验证 + 试玩</span><span class="s">validate / simulate / playtest</span></div><span class="arr">→</span>
+      <div class="node" data-f="3"><span class="t">发布快照</span><span class="s">改后需重发</span></div>
+    </div>
+    <div id="flow-detail"></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">2</span>指令生成器</h2>
+      <p class="hint">说清三件事，别让 AI 自由发挥。</p>
+      <div class="row"><label class="field"><span class="f">目标设备</span><input id="in-dev" value="竖屏触屏手机 (9:16)"></label></div>
+      <div class="row"><label class="field"><span class="f">核心动作 / 玩法</span><input id="in-act" value="五关色环分拣消除，带撤销与重来"></label></div>
+      <div class="row"><label class="field"><span class="f">美术方向</span><input id="in-art" value="第一版用手绘风格几何图形代替美术资源"></label></div>
+      <div class="prehead"><b>给助手的指令</b><button class="btn mini" id="btn-copy-prompt">复制</button></div>
+      <pre id="prompt-out"></pre>
+    </div>
+    <div class="card">
+      <h2><span class="n">3</span>模板库概览（25 内置）</h2>
+      <p class="hint">只列原文与仓库明确提到的模板与类型，不臆造其余名字；浅克隆自带目录元数据、封面、Tidebreaker 与精选模板，其余首次玩/Remix 时按 SHA-256 从 R2 按需下载。</p>
+      <div class="grid" style="gap:8px">
+        <div class="tpl"><b>Tidebreaker</b>3D 快艇模板 · 浅克隆自带，可离线玩</div>
+        <div class="tpl"><b>Gate Legion</b>9:16 竖屏算数门军队跑酷</div>
+        <div class="tpl"><b>其余类型</b>3D 赛车 / 体素射击 / 像素跳跃 / 动漫与 9:16 竖屏小游戏</div>
+        <div class="tpl"><b>发布渠道</b>静态网页快照、本地市场、TapTap、CrazyGames、微信/抖音/QQ 小游戏、小红书、Telegram、itch.io 与可玩广告</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-diff">
+  <div class="card">
+    <h2><span class="n">1</span>文章（12-03）vs 当前 main（12-24）</h2>
+    <p class="hint">文章写于建仓后第 8 天，主线 20 天内换代；README 与 setup 文档至今并存两套说法，<b>以 <code>docs/opengame-setup.md</code> 为准</b>。</p>
+    <div style="overflow:auto"><table>
+      <thead><tr><th style="width:130px">项</th><th>文章口径（12-03）</th><th>当前 main（12-24）</th></tr></thead>
+      <tbody id="diff-body"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>几个让人抓狂的坑</h2>
+    <table>
+      <thead><tr><th style="width:130px">坑</th><th>原说法与当前修订</th></tr></thead>
+      <tbody id="pit-body"></tbody>
+    </table>
+    <div class="rule"><b>一条元教训</b>AI 工具教程半衰期极短：20 天环境变量与工具前缀就换代，且仓库 README 自身还留着旧段落。记「事实源 + as-of 日期」，别只抄文章命令。</div>
+  </div>
+</section>
+
+<section class="view" id="v-qs">
+  <div class="card">
+    <h2><span class="n">1</span>需了解的知识点清单（只列问题，答案自己填）</h2>
+    <p class="hint">按知识系统 v2 红线：这里只给问题和来源，不给答案。填写内容自动存本机浏览器，刷新不丢。</p>
+    <div id="qlist"></div>
+    <div class="row" style="margin-top:12px"><button class="btn mini" id="btn-export-q">导出我的答案 (.md)</button><span class="pill p-grey" id="q-count"></span></div>
+  </div>
+</section>
+
+<footer>配套笔记：kb/OpenGame-给AI助手装游戏工作室与MCP口径核实.md · 原文 2026-12-03 诗意凌风 · 仓库核实 2026-12-24 · 零外部请求</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let OS = 'ps', FLOW = 0;
+const copy = txt => { if(navigator.clipboard) navigator.clipboard.writeText(txt); };
+const dl = (name, txt) => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if(!b) return;
+  $$('.tab').forEach(x=>x.classList.toggle('on', x===b));
+  $$('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+b.dataset.v));
+});
+$('#btn-full').onclick = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+$('#btn-new').onclick = () => window.open(location.href, '_blank');
+
+const SETUP = {
+  ps: [
+    {t:'装入口 Skill', tag:'--copy 新增', old:false, c:`npx --yes skills@1.9.0 add https://github.com/nexu-io/opengame/tree/skills --skill opengame --global --agent claude-code --copy --yes\n# Codex 换 --agent codex；DeepSeek Harness / 无专项目标填 universal\n# 新安装默认只装顶层 opendesign Skill（4 域手册收进 references/）`},
+    {t:'浅克隆 + 构建', tag:'--include=optional 新增', old:false, c:`git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false clone --depth 1 --single-branch --branch main https://github.com/nexu-io/opengame.git\ncd opengame\ngit lfs install --local --skip-smudge\nnpm ci --include=optional\nnpm run build:studio`},
+    {t:'独立工作区 + 启动', tag:'MOTION_DATA_DIR → APP_DATA_DIR', old:true, c:`$env:APP_DATA_DIR = Join-Path $env:USERPROFILE '.opengame\\workspace'\nnpm run prepare:account\nnpm start\n# 打开启动日志的 previewUrl + /game，不要写死端口 3000`},
+  ],
+  sh: [
+    {t:'装入口 Skill', tag:'--copy 新增', old:false, c:`npx --yes skills@1.9.0 add https://github.com/nexu-io/opengame/tree/skills --skill opengame --global --agent claude-code --copy --yes`},
+    {t:'浅克隆 + 构建', tag:'--include=optional 新增', old:false, c:`git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false clone --depth 1 --single-branch --branch main https://github.com/nexu-io/opengame.git\ncd opengame\ngit lfs install --local --skip-smudge\nnpm ci --include=optional\nnpm run build:studio`},
+    {t:'独立工作区 + 启动', tag:'MOTION_DATA_DIR → APP_DATA_DIR', old:true, c:`export APP_DATA_DIR="$HOME/.opengame/workspace"\nnpm run prepare:account\nnpm start\n# 打开 previewUrl + /game`},
+  ]
+};
+function renderSetup(){
+  $('#setup-steps').innerHTML = SETUP[OS].map((s,i)=>`<div class="step"><div class="idx">${i+1}</div><div class="body"><h3>${s.t} <span class="pill ${s.old?'p-red':'p-amber'}">${s.tag}</span></h3><div class="prehead"><b>STEP ${i+1}</b><button class="btn mini" data-cp="s${i}">复制</button></div><pre id="s${i}">${s.c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre></div></div>`).join('');
+  $$('[data-os]').forEach(b=>b.classList.toggle('on', b.dataset.os===OS));
+}
+$$('[data-os]').forEach(b=>b.onclick=()=>{OS=b.dataset.os; renderSetup();});
+renderSetup();
+
+function escJsonPath(p){ return p.replace(/\\/g,'/'); }
+function renderMcp(){
+  const node=escJsonPath($('#in-node').value.trim()), repo=escJsonPath($('#in-repo').value.trim());
+  const da=$('#in-data-a').value.trim(), db=$('#in-data-b').value.trim();
+  const legacy=$('#in-kernel').value==='legacy', upd=$('#in-update').value;
+  const env={ APP_DATA_DIR: escJsonPath(db) };
+  if(legacy) env.OPENDESIGN_MCP_KERNEL='legacy';
+  if(upd) env.APP_AUTO_UPDATE='0';
+  const cfg={ mcpServers:{ opengame:{ command:node, args:['--experimental-strip-types', repo+'/mcp.ts'], env } } };
+  $('#mcp-json').textContent=JSON.stringify(cfg,null,2);
+  $('#mcp-verify').textContent=legacy
+    ? '让助手用 openmotion_game_get 读取你选中的草稿 ID，能读出来才算接通。\n（旧宿主仍需 opendesign_discover 兼容时以客户端 tools/list 为准）'
+    : '让助手执行 opendesign_discover（{"target":"workspace"}），并检查 opendesign://workflow/game/start 能否读到选中草稿 ID；能读出来才算接通。';
+  const same = da.replace(/\\/g,'/').toLowerCase() === db.replace(/\\/g,'/').toLowerCase()
+            || da.replace(/\\/g,'/').replace(/\/$/,'').toLowerCase() === db.replace(/\\/g,'/').replace(/\/$/,'').toLowerCase();
+  const inCheckout = db.replace(/\\/g,'/').toLowerCase().startsWith(repo.replace(/\\/g,'/').toLowerCase().replace(/\/$/,'')+'/');
+  let html='';
+  const issues=[];
+  if(!da || !db || !node || !repo) issues.push('路径不完整：Node、仓库路径与两端数据目录都要填。');
+  else{
+    if(!same) issues.push('✗ 数据目录不一致：Studio 用 <code>'+da+'</code>，MCP 用 <code>'+db+'</code>。助手将看不到你在界面里选中的草稿，改成同一绝对路径。');
+    if(inCheckout) issues.push('⚠ 数据目录位于 checkout 内：仓库自动更新时可能波及工程数据，官方建议放到 checkout 之外。');
+  }
+  html = issues.length ? issues.map(x=>'<div class="warn">'+x+'</div>').join('')
+    : '<div class="ok">✓ 两端数据目录一致，且在 checkout 之外；当前工具内核：<code>'+(legacy?'openmotion_* (legacy)':'opendesign_* (15 工具 v2)')+'</code>。</div>';
+  $('#mcp-check').innerHTML=html;
+}
+['in-node','in-repo','in-data-a','in-data-b','in-kernel','in-update'].forEach(id=>$('#'+id).addEventListener('input',renderMcp));
+renderMcp();
+$('#btn-copy-mcp').onclick=()=>copy($('#mcp-json').textContent);
+$('#btn-dl-mcp').onclick=()=>dl('mcp.json',$('#mcp-json').textContent);
+$('#btn-copy-verify').onclick=()=>copy($('#mcp-verify').textContent);
+
+const FLOWS=[
+  {t:'Remix，不改模板本体', body:'模板是只读的，点 Remix 生成一份属于你的可编辑草稿（存在 APP_DATA_DIR 指定工作区）。别指望直接编辑模板本身。官方也提醒：仅调用服务侧的草稿创建操作不等于做完游戏，还要让助手改、验、试玩。'},
+  {t:'描述三要素', body:'目标设备 + 核心动作 + 美术方向。把「撤销/重来按钮」「触屏操作清楚」「第一版用几何图形代替美术」这类验收项直接写进指令，减少来回返工。'},
+  {t:'验证与试玩分开跑', body:'工具里有 validate（静态检查 + 50-tick 逻辑冒烟）、simulate（参考胜/弱/idle 败三层确定性无头模拟）、playtest（无头试玩）等动作。助手说「做完了」别直接信，让它各跑一遍再要链接。自动截图和试玩测不出音质、真机性能和人的手感——最后必须自己点开玩。'},
+  {t:'发布是快照', body:'发布动作生成静态快照或网页链接。之后你在本地继续改，已发布的快照不会自动更新，得重新发一次。多人联机新建不支持；旧多人房间项目要本地服务器，静态发布不会把服务器一起部署。'}
+];
+function renderFlow(){
+  $$('#flow-chain .node').forEach(n=>n.classList.toggle('on', +n.dataset.f===FLOW));
+  const f=FLOWS[FLOW];
+  $('#flow-detail').innerHTML=`<div class="rule"><b>STEP ${FLOW+1} · ${f.t}</b>${f.body}</div>`;
+}
+$$('#flow-chain .node').forEach(n=>n.onclick=()=>{FLOW=+n.dataset.f;renderFlow();});
+renderFlow();
+
+function renderPrompt(){
+  $('#prompt-out').textContent='用游戏工作流做一个'+($('#in-dev').value.trim()||'竖屏触屏')+'游戏，'+($('#in-act').value.trim()||'……')+'。'+
+    ($('#in-art').value.trim()||'第一版用几何图形代替美术资源')+'。做完自己验证并试玩，给我本地试玩链接。';
+}
+['in-dev','in-act','in-art'].forEach(id=>$('#'+id).addEventListener('input',renderPrompt));
+renderPrompt();
+$('#btn-copy-prompt').onclick=()=>copy($('#prompt-out').textContent);
+
+const DIFF=[
+  ['数据目录变量','<code>MOTION_DATA_DIR</code>','<b><code>APP_DATA_DIR</code></b>（Studio 与 MCP 必须同一绝对路径）'],
+  ['MCP 工具前缀','12 个 <code>openmotion_game_*</code>','默认 <b>15 工具 <code>opendesign_*</code></b>（Kernel v2）；README 仍留旧段；旧宿主设 <code>OPENDESIGN_MCP_KERNEL=legacy</code>'],
+  ['连通验证','<code>openmotion_game_get</code> 读草稿 ID','<code>opendesign_discover</code>（<code>{"target":"workspace"}</code>）+ <code>opendesign://workflow/game/start</code>'],
+  ['装 Skill','无 <code>--copy</code>','加 <b><code>--copy</code></b>；新安装默认只装顶层 <code>opendesign</code> Skill'],
+  ['构建命令','<code>npm ci</code>','<code>npm ci --include=optional</code>，启动前多一步 <code>npm run prepare:account</code>'],
+  ['自动更新','每 24h 创建类调用静默合并主线，改主线第二天可能没了','24h 单窗口含重建/重启/回滚；<b>本地改动与非 main 分支不会被覆盖</b>；<code>APP_AUTO_UPDATE=0</code> 可关'],
+  ['仓库体积','约 1 GB','<code>size</code> ≈ 1.9 GB；浅克隆只带精选模板，其余首次玩/Remix 时按需从 R2 下载'],
+  ['发布能力','静态快照网页链接','另列 TapTap / CrazyGames / 微信抖音 QQ 小游戏 / 小红书 / Telegram / itch.io 与 9 家广告网络可玩广告'],
+  ['云入口','未提','新增 <b>OpenDesign Cloud</b> 托管版，零本地 Node / Playwright / API Key'],
+  ['不变项','25 模板 / 22 助手 / Node 22.18+ CI 26.11.1','一致；另需 Chrome/Chromium 做截图与试玩，视频预告片需 FFmpeg/ffprobe']
+];
+$('#diff-body').innerHTML=DIFF.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+const PITS=[
+  ['Node 两版本','徽章 22.18 / CI 钉 26.11.1；保守装 26 系列，别卡最低线。'],
+  ['改动会被冲掉','旧口径说改主线会被覆盖；当前版明确本地改动/非 main 分支不会被自动覆盖，彻底关闭用 <code>APP_AUTO_UPDATE=0</code>。'],
+  ['端口不固定','别写死 3000，运行时可能复用已有服务或另挑空闲端口，一律用启动返回的 <code>previewUrl</code> + <code>/game</code>。'],
+  ['云端连不上','走本地 stdio 进程，纯云端聊天窗口够不到本机程序；但可改走 OpenDesign Cloud 托管版。'],
+  ['不支持多人','新建仅单人；旧多人房间需本地服务器，静态发布不带服务器。'],
+  ['旧口径照抄（新）','文章给的 <code>MOTION_DATA_DIR</code> / <code>openmotion_game_get</code> 已换代为 <code>APP_DATA_DIR</code> / <code>opendesign_discover</code>；README 与 setup 并存两套说法，以 setup 为准。']
+];
+$('#pit-body').innerHTML=PITS.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>').join('');
+
+const QS=[
+ 'MCP stdio 连接里，为什么「数据目录两端一致」比「工具前缀正确」更容易被忽略？一旦不一致，报错通常长什么样、该从哪一层先排查？',
+ '模板 Remix 与从零生成，在「可玩成功率 / 玩法自由度 / 后续可维护性」三维上怎么权衡？什么类型的游戏点子必须放弃模板从零写？',
+ '50-tick 逻辑冒烟、三层确定性 headless 模拟（reference 胜 / 弱 / idle 败）、无头试玩各自能抓出哪一类 bug，又必然漏掉哪一类？',
+ '给 AI 的游戏需求描述里，「目标设备 / 核心动作 / 美术方向」为什么是最小完备集？触屏与键鼠在验收标准上该差哪些条目？',
+ '静态快照发布与「本地市场 / 云网页 / 小游戏平台」发布的产物契约有什么不同？已发布快照为什么不会跟随本地改动？',
+ 'Git LFS 的 filter.lfs.* 三个跳过参数各自拦住了哪一步？按需从 R2 下载模板素材与 git lfs pull 的适用场景怎么分？',
+ '24 小时自动更新窗口在「创建类调用前静默合并」时，如何保证本地未提交改动、分支状态与依赖指纹三者不冲突？APP_AUTO_UPDATE=0 与分支隔离各自适合什么场景？',
+ '统一 15 工具 opendesign_* 内核与旧 12 个 openmotion_game_* 工具，在客户端兼容层上是怎么共存的？为什么 README 与 setup 文档会出现两套口径？',
+ '竖屏 9:16 小游戏在触屏操作、关卡节奏、首屏加载上，和横屏 3D 模板的验收清单有哪些不能共用的项？',
+ '自动截图和试玩之外，人工试玩最该优先测哪三件事（音质、真机性能、手感之外还有没有）？怎么把人工反馈写成 AI 能直接消费的修订指令？'
+];
+const KEY='opengame_lab_answers_v1';
+let ANS={}; try{ANS=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(_){}
+function renderQ(){
+  $('#qlist').innerHTML=QS.map((q,i)=>`<div class="q"><div class="qt"><span class="qn">Q${String(i+1).padStart(2,'0')}</span>${q}</div><textarea data-q="${i}" placeholder="我的答案（只给自己看，答案留空是规矩）">${(ANS[i]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
+  $$('#qlist textarea').forEach(t=>t.addEventListener('input',()=>{ANS[t.dataset.q]=t.value;localStorage.setItem(KEY,JSON.stringify(ANS));updQCount();}));
+  updQCount();
+}
+function updQCount(){ const n=Object.values(ANS).filter(v=>v&&v.trim()).length; $('#q-count').textContent=`已填 ${n} / ${QS.length}`; }
+renderQ();
+$('#btn-export-q').onclick=()=>dl('opengame-我的答案.md','# OpenGame 接线台 · 我的答案\n\n'+QS.map((q,i)=>`## Q${i+1}. ${q}\n\n${ANS[i]||'（未填）'}\n`).join('\n'));
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-cp]'); if(b) copy($('#'+b.dataset.cp).textContent);
+});
+</script>
+</body>
+</html>

@@ -49,7 +49,7 @@
     <h1>学习中心</h1>
     <span class="badge">STUDY HUB</span>
   </div>
-  <p>考研备考与关联记忆，共 5 个工具一处切换；各工具进度分别保存在当前浏览器。</p>
+  <p>考研备考与关联记忆，共 6 个工具一处切换；各工具进度分别保存在当前浏览器。</p>
 </header>
 
 <nav class="tabs" aria-label="学习工具切换">
@@ -57,6 +57,7 @@
     <span class="grp-label">考研备考</span>
     <button class="tab on" data-t="kaoyan">考研复习工作台</button>
     <button class="tab" data-t="psyquiz">普心刷题台</button>
+    <button class="tab" data-t="studybank">三科刷题台 · 发心/实心/政治</button>
     <button class="tab" data-t="wordcards">考研词斩 · 每日50词</button>
   </div>
   <div class="grp memory">
@@ -69,6 +70,7 @@
 <div class="stage">
   <iframe class="on" id="f-kaoyan" src="kaoyan.html" title="考研复习工作台"></iframe>
   <iframe id="f-psyquiz" src="../psyquiz/index.html" title="普心刷题台"></iframe>
+  <iframe id="f-studybank" src="../studybank/index.html" title="三科刷题台"></iframe>
   <iframe id="f-wordcards" src="../wordcards/index.html" title="考研词斩"></iframe>
   <iframe id="f-px" src="assoc.html?tab=px" title="行书关联工作台"></iframe>
   <iframe id="f-en" src="assoc.html?tab=en" title="英语词根工作台"></iframe>
@@ -80,7 +82,7 @@
 </div>
 
 <script>
-const VIEWS=['kaoyan','psyquiz','wordcards','px','en'];
+const VIEWS=['kaoyan','psyquiz','studybank','wordcards','px','en'];
 function show(t){
   if(!VIEWS.includes(t))t='kaoyan';
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
@@ -88,7 +90,7 @@ function show(t){
   document.getElementById('solo').href=document.getElementById('f-'+t).src;
 }
 document.querySelectorAll('.tab').forEach(x=>x.addEventListener('click',()=>show(x.dataset.t)));
-// 支持 ?view=px|en|kaoyan|psyquiz|wordcards 直接定位：
+// 支持 ?view=px|en|kaoyan|psyquiz|studybank|wordcards 直接定位：
 // 主站是 HashRouter，参数在 #/apps/learnlab?view=... 里，需同时读 search 与 hash 中的 query
 function viewParam(loc){
   let s=loc.search||'';

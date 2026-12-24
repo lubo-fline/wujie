@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一句话驱动台 · 游戏 Skill 路由 / 漫剧流水线 / 知识卡成片</title>
+<style>
+:root{--bg:#0a0f1c;--panel:#111a2c;--panel2:#0d1524;--line:rgba(120,160,220,.16);--txt:#e8f0ff;--dim:#8fa4c4;--cyan:#22d3ee;--purple:#8b5cf6;--pink:#e879f9;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.10),transparent),radial-gradient(800px 500px at 95% 0%,rgba(139,92,246,.10),transparent),var(--bg);color:var(--txt);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--cyan);text-decoration:none}.mono{font-family:ui-monospace,Consolas,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font-size:22px;margin:0;letter-spacing:.5px}h1 span{color:var(--cyan)}.kicker{font:11px ui-monospace,monospace;color:var(--purple);letter-spacing:3px}
+.sub{color:var(--dim);font-size:12px;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px}.tab{border:1px solid var(--line);background:var(--panel2);color:var(--dim);padding:8px 14px;border-radius:9px;cursor:pointer;font-size:13px;transition:.15s}
+.tab:hover{border-color:var(--cyan);color:var(--txt)}.tab.on{background:linear-gradient(120deg,rgba(34,211,238,.16),rgba(139,92,246,.16));border-color:var(--cyan);color:#fff}
+.view{display:none}.view.on{display:block}
+.panel{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.pt{font-size:14px;font-weight:700;margin:0 0 10px;display:flex;gap:8px;align-items:center}.pt i{width:6px;height:16px;background:linear-gradient(var(--cyan),var(--purple));border-radius:3px;display:inline-block}
+.hint{color:var(--dim);font-size:12px}.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px}
+.btn:hover{border-color:var(--cyan)}.btn.pri{background:linear-gradient(120deg,rgba(34,211,238,.22),rgba(139,92,246,.22));border-color:var(--cyan)}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:12px;white-space:nowrap}
+.chip:hover{color:#fff;border-color:var(--purple)}.chip.on{background:rgba(34,211,238,.15);border-color:var(--cyan);color:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{background:#0b1322;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;font:13px inherit;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--cyan)}textarea{resize:vertical;min-height:64px}
+.kv{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--dim)}.kv b{color:var(--cyan);font-weight:600}
+.stat{text-align:center;padding:12px 6px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px}
+.stat b{display:block;font:700 22px ui-monospace,monospace;color:var(--cyan)}.stat span{font-size:11px;color:var(--dim)}
+.card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;transition:.12s}
+.card:hover{border-color:var(--pink);transform:translateY(-1px)}.card.hit{border-color:var(--cyan);background:rgba(34,211,238,.10)}
+.card .n{font:600 12px ui-monospace,monospace;color:var(--cyan);word-break:break-all}.card .d{font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.55}
+.card .c{font-size:10px;color:var(--purple);margin-top:6px}
+.list{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr));max-height:560px;overflow:auto;padding-right:6px}
+@media(max-width:820px){.list{grid-template-columns:1fr}}
+.flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.step{flex:1;min-width:120px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px}
+.step.on{border-color:var(--cyan);background:rgba(34,211,238,.09)}.step b{color:var(--cyan);font:600 11px ui-monospace,monospace;display:block;margin-bottom:4px}
+.arrow{color:var(--purple);align-self:center;font-size:18px}
+pre{background:#080e1a;border:1px solid var(--line);border-radius:9px;padding:11px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace;color:#cfe3ff;white-space:pre-wrap;word-break:break-word;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{color:var(--purple);background:rgba(139,92,246,.07)}
+.badge{display:inline-block;font:11px ui-monospace,monospace;padding:2px 8px;border-radius:6px;background:rgba(139,92,246,.14);color:#c4b5fd;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(34,211,238,.12);color:var(--cyan);margin:2px 4px 2px 0}
+.warn{border-left:3px solid var(--amber);background:rgba(251,191,36,.07);padding:9px 12px;border-radius:0 8px 8px 0;font-size:12px;color:#fde68a;margin-top:10px}
+.ok{border-left:3px solid var(--cyan);background:rgba(34,211,238,.06);padding:9px 12px;border-radius:0 8px 8px 0;font-size:12px;margin-top:10px}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0;font-size:12.5px}
+.bar{height:6px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+footer{color:var(--dim);font-size:11px;text-align:center;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.src{font-size:11.5px;color:var(--dim);line-height:1.9}.src a{color:#7dd3fc}
+</style></head><body><div class="wrap">
+<header><div><div class="kicker">ONE-LINE DRIVEN LAB</div><h1>一句话驱动台 <span>/ 三篇归档的交互版</span></h1>
+<div class="sub">游戏 Skill 路由 · AI 漫剧 7 步流水线 · 知识卡片转讲解视频　｜　零依赖、零外部请求、断网可用</div></div>
+<div class="kv"><span class="badge">82 skills + router</span><span class="badge">7 步</span><span class="badge">3 个闭环</span></div></header>
+<div class="tabs">
+ <button class="tab on" data-v="router">🎮 游戏 Skill 路由台</button>
+ <button class="tab" data-v="comic">🎬 AI 漫剧 7 步流水线</button>
+ <button class="tab" data-v="card">📇 知识卡片 → 讲解视频</button>
+ <button class="tab" data-v="source">📚 来源与口径</button>
+</div>
+
+<!-- ============ 视图 A ============ -->
+<div class="view on" id="v-router">
+ <div class="grid g4" style="margin-bottom:14px">
+  <div class="stat"><b id="stTotal">82</b><span>技能总数（3.0）</span></div>
+  <div class="stat"><b id="stCat">9</b><span>目录分类</span></div>
+  <div class="stat"><b>12</b><span>引擎</span></div>
+  <div class="stat"><b id="stHit">0</b><span>本次加载 / 跳过 <span id="stSkip">82</span></span></div>
+ </div>
+ <div class="panel"><div class="pt"><i></i>① 认引擎：从项目文件识别，一次只认一个（互斥）</div>
+  <div class="chips" id="engChips"></div>
+  <div class="hint" id="engInfo">选一个项目文件特征，路由器会先读项目锁定的版本号：比 skill 基准旧就不用旧版没有的接口，比基准新提醒翻官方迁移说明。</div>
+ </div>
+ <div class="panel"><div class="pt"><i></i>② 说人话：点预设或自己输入，路由器读意图后只加载对得上的几个</div>
+  <div class="chips" id="presetChips"></div>
+  <div style="display:flex;gap:8px"><input id="ask" placeholder="例如：给我的角色加个二段跳 / 做个塔防 / 把游戏发到 itch"><button class="btn pri" id="go">路由 →</button></div>
+  <div class="flow" style="margin-top:12px">
+   <div class="step" id="fs1"><b>STEP 1 · 认引擎</b><span id="fs1t">等待输入</span></div><div class="arrow">→</div>
+   <div class="step" id="fs2"><b>STEP 2 · 读意图</b><span id="fs2t">概念 / 类型 / 发布 / 整局</span></div><div class="arrow">→</div>
+   <div class="step" id="fs3"><b>STEP 3 · 最小加载</b><span id="fs3t">引擎基础 → 学科 → 类型/工作流</span></div>
+  </div>
+  <div id="routeOut" style="margin-top:12px"></div>
+ </div>
+ <div class="panel"><div class="pt"><i></i>③ 全量目录：82 个 skill，按 9 类筛选 / 搜索（点卡片看说明）</div>
+  <div class="chips" id="catChips"></div>
+  <input id="q" placeholder="搜索 skill 名或说明，例如 跳跃 / 存档 / threejs / publish">
+  <div class="kv" style="margin:10px 0"><span>当前显示 <b id="shown">82</b> 个</span><span id="catVer" class="hint"></span></div>
+  <div class="list" id="list"></div>
+ </div>
+ <div class="grid g2">
+  <div class="panel"><div class="pt"><i></i>路由评测：两组口径不可比</div>
+   <table><tr><th>口径</th><th>文章（12-14，2.x 快照）</th><th>仓库 3.0（12-16 后）</th></tr>
+   <tr><td>样本</td><td>366 条，四组：237 该触发 / 79 擦边 / 30 多 skill / 20 不用</td><td>410 requests × 3 个独立模型会话</td></tr>
+   <tr><td>方法</td><td>只看名字和描述选 skill，Opus 5.5 最终版</td><td>只看名字与描述、分批跑；3.0.0 描述在这批上调过</td></tr>
+   <tr><td>结果</td><td>该中 98.7% / 擦边 97.5% / 多 skill 80% / 不用 100%</td><td>96.85% 选中期望 skill、99.21% 找到所需 skill</td></tr>
+   <tr><td>局限</td><td>模型打分非用户实测，每格只跑一次，小差距当平手</td><td>浏览器/日志测试有；未在 Unity/Unreal/Roblox 编辑器内测</td></tr></table>
+   <div class="warn">README 明确：v2.0 结果方法不同，数字不可比。写笔记引用评测数字时必须标明口径。</div>
+  </div>
+  <div class="panel"><div class="pt"><i></i>边界：成本与依赖前置（文章第八、九节）</div>
+   <ul><li>大多数 skill 不接任何 API；极少数走 MCP 外部服务，要 key 要花钱，用前看 SKILL.md 有无外部依赖。</li>
+   <li><b>create-game-assets 自己不出图</b>：管风格指南 → 素材清单 → 尺寸/透明通道 → 逐张验收 → 脚本出报告；工作区装了图像生成工具才真出图，否则授权素材包或灰盒占位。生成 API 按张收费，批量跑前先问一遍。</li>
+   <li>79（现 82）个里没有一个专门做视频生成；文生图、图生图、图生视频、文生视频都得自己装工具。</li>
+   <li>audio-design 用引擎自带音频 API（Godot 音频节点 / Unity 混音器 / FMOD / Wwise），不是文生音频。</li>
+   <li>文章说「只管具体动作，不生成游戏成品」；<b>3.0 的 Game Loop 补上了从想法到可玩 build</b>（Quick Play ≤3 / Arcade ≤8 / Overdrive ≤16 / Insane ≤32 / Ultra 无上限）。</li></ul>
+   <div class="ok">安装：<span class="mono">npx skills add gamedev-skills/awesome-gamedev-agent-skills -y</span>，再在 AGENTS.md 写「For any game-development task, load the `router` skill first...」。</div>
+  </div>
+ </div>
+</div>
+
+<!-- ============ 视图 B ============ -->
+<div class="view" id="v-comic">
+ <div class="grid g2">
+  <div class="panel"><div class="pt"><i></i>两大工具，分工协作</div>
+   <div class="kv" style="margin-bottom:8px"><span class="tag">豆包 · 前期创作</span><span class="tag">想法 → 剧本 → 分镜</span></div>
+   <ul><li>选题策划与故事大纲</li><li>生成分集剧本与台词</li><li>拆解分镜与画面描述</li><li>提供人物和场景设定思路</li></ul>
+   <div class="kv" style="margin:10px 0 8px"><span class="tag">剪映 · 后期制作</span><span class="tag">画面 → 动态 → 配音 → 剪辑</span></div>
+   <ul><li>导入图片并整理镜头</li><li>添加动画、转场与特效</li><li>配音、背景音乐与音效</li><li>字幕排版与画面调色</li><li>合成并导出成片</li></ul>
+   <div class="warn">小贴士原话：前期用豆包完成内容创作，中后期用剪映完成成片制作；按流程一步步来，能有效提升效率、保证作品质量。</div>
+  </div>
+  <div class="panel"><div class="pt"><i></i>参数速查（可核对的数值最值钱）</div>
+   <table><tr><th>环节</th><th>参数</th></tr>
+   <tr><td>单集节奏（第 2 步）</td><td>30 秒–2 分钟，短平快</td></tr>
+   <tr><td>单镜头（第 4 步分镜）</td><td>2–5 秒</td></tr>
+   <tr><td>单镜头（第 6 步剪映）</td><td>3–8 秒</td></tr>
+   <tr><td>画幅 / 清晰度</td><td>9:16 竖屏 · 1080P 或 2K</td></tr>
+   <tr><td>帧率</td><td>24–30fps</td></tr>
+   <tr><td>人声 / BGM / 音效</td><td>−8～−12db / −18～−24db / −14～−18db</td></tr>
+   <tr><td>字幕</td><td>白字 + 深色描边</td></tr></table>
+   <div class="warn">两处单镜头口径不一致（2–5s vs 3–8s），成片节奏该以哪个为准？留作自己填答案的问题。</div>
+   <div class="ok" style="margin-top:12px">进度（本机保存）：<b id="progTxt">0 / 7</b><div class="bar" style="margin-top:8px"><i id="progBar" style="width:0%"></i></div></div>
+  </div>
+ </div>
+ <div class="panel"><div class="pt"><i></i>7 步流水线（点任一步展开目标 / 要点 / 提示词 / 参数 / 贴士，可勾完成）</div>
+  <div class="chips" id="stepChips"></div><div id="stepOut"></div>
+ </div>
+</div>
+
+<!-- ============ 视图 C ============ -->
+<div class="view" id="v-card">
+ <div class="panel"><div class="pt"><i></i>一次真人实测：一张「声现象」知识卡片 → 20 多秒竖屏讲解视频</div>
+  <div class="flow">
+   <div class="step"><b>① 装 skill</b>豆包工作里装 Remotion 剪辑 skill：新建任务发一句安装指令，装完重启一下。</div><div class="arrow">→</div>
+   <div class="step"><b>② 说清需求</b>在出卡片的对话里接着说：竖屏、多长、知识点怎么出、字幕怎么配，这次不要配乐。</div><div class="arrow">→</div>
+   <div class="step"><b>③ 等出片，接着改</b>写代码、渲染、抽帧检查都是它自己做。第一版把卡片切成一条、字看不清，说清哪里不好就重做。</div>
+  </div>
+  <div class="warn">实测观察：换一张英语卡片，一句话也照样出 → 换的是素材不是管线。质量红线原话：「知识点对不对，发给学生前自己看一眼」。</div>
+ </div>
+ <div class="grid g2">
+  <div class="panel"><div class="pt"><i></i>需求拼装器（5 个可验收维度）</div>
+   <div style="display:grid;gap:9px">
+    <div><div class="hint">画幅</div><select id="cAspect"><option>竖屏 9:16</option><option>横屏 16:9</option><option>方形 1:1</option></select></div>
+    <div><div class="hint">时长</div><select id="cDuration"><option>20 多秒</option><option>30 秒左右</option><option>1 分钟</option></select></div>
+    <div><div class="hint">知识点怎么出</div><select id="cPoint"><option>逐条浮出 + 高亮关键词</option><option>先提问再揭晓</option><option>按卡片分区依次讲解</option></select></div>
+    <div><div class="hint">字幕</div><select id="cSub"><option>全程字幕，白字深色描边</option><option>只标关键词</option><option>不要字幕</option></select></div>
+    <div><div class="hint">配乐</div><select id="cBgm"><option>不要配乐</option><option>轻背景乐（不压人声）</option></select></div>
+   </div>
+   <button class="btn pri" id="cGen" style="margin-top:12px">生成需求话术 →</button><pre id="cOut">点上面的按钮生成可复制的一句话需求。</pre>
+  </div>
+  <div class="panel"><div class="pt"><i></i>可迁移点与对照</div>
+   <ul><li><b>装 skill → 说需求 → 按反馈重做</b> 是 Agent 化剪辑的最小闭环；难点在「把不满意说清楚」（版式与字号是可描述缺陷）。</li>
+   <li>Remotion 这类<b>代码驱动剪辑</b>让 Agent 能自己写代码、渲染、抽帧检查——产物要能被程序检查，才谈得上自动返工。</li>
+   <li>对照视图 B：那边是人工按 7 步操作工具，这里是一句话让 skill 走完代码化剪辑，把第 6/7 步压缩成一次对话；但 9:16、单镜头 3–8 秒、三档音量仍是通用验收口径。</li>
+   <li>面向他人输出前，事实层必须留人工复核点，不能用「AI 自己抽帧检查过了」代替。</li></ul>
+   <div class="ok">标签：#豆包剪辑 #豆包工作 #Remotion #教师备课 #知识卡片 #初中物理</div>
+  </div>
+ </div>
+</div>
+
+<!-- ============ 视图 D ============ -->
+<div class="view" id="v-source">
+ <div class="panel"><div class="pt"><i></i>来源与核实口径</div>
+  <div class="src" id="srcList"></div>
+  <div class="warn" style="margin-top:14px"><b>核实结论</b>：文章（12-14）是 2.x 快照，写的是 79 个 skill、1.4 万星、170 万次安装、Godot 4.7 / Unity 6.3 LTS / Unreal 5.8、366 条评测；仓库 3.0（12-16 后）已是 <b>82 skills / 12 engines / 9 categories</b>、Godot 4.8 / Unity 6.7 LTS & 6.3 LTS / Unreal 5.9、410 requests × 3 sessions 评测、新增 Game Loop。本页目录与路由用 3.0 口径，评测对比区保留文章口径并标注不可比。</div>
+  <div class="ok">三篇完整归档见 kb：AI漫剧七步创作流程-豆包前期与剪映后期.md、豆包Remotion剪辑Skill-知识卡片转讲解视频.md、79个游戏Skill与路由机制-仓库3.0核实.md（同步在飞书「技术笔记」分类）。</div>
+ </div>
+ <div class="panel"><div class="pt"><i></i>只列问题，答案自己填</div>
+  <ul><li>7 步里哪一步失败会让后面全部返工？我自己的项目最先该加校验的是哪一步？</li>
+  <li>单镜头 2–5 秒与 3–8 秒为什么不一致？成片节奏以哪个为准？</li>
+  <li>82 个 skill 里，哪 3 个能直接搬进我现有的塔防 / Three.js 工作流？</li>
+  <li>「认引擎」该看哪几个文件？认不出来时降级策略是什么？</li>
+  <li>如果评测只看名字和描述，我的 skill 描述该怎么写才能既命中又不误触发？</li></ul>
+  <div class="hint">答案只存本机 localStorage，不上传。</div><textarea id="answers" placeholder="在这里写自己的答案…" style="margin-top:10px"></textarea>
+  <div class="hint" id="ansTip" style="margin-top:6px"></div>
+ </div>
+</div>
+
+<footer>一句话驱动台 · 事实源为三篇公众号原文与 GitHub 仓库 README 核实结果 · 零网络请求 · 断网可用</footer>
+</div>
+<script>
+const D = {"cats": [{"k": "godot", "l": "Godot · 16", "v": "Godot 4.8"}, {"k": "unity", "l": "Unity · 9", "v": "Unity 6.7 / 6.3 LTS"}, {"k": "unreal", "l": "Unreal · 6", "v": "Unreal 5.9"}, {"k": "ebitengine", "l": "Ebitengine · 1", "v": "v2.10.7 · Go 1.25+"}, {"k": "web", "l": "网页引擎 · 7", "v": "Phaser 4.3 / PixiJS 8.23 / three.js r187"}, {"k": "other", "l": "其他引擎 · 12", "v": "Bevy / pygame / LÖVE / Defold / Roblox"}, {"k": "disciplines", "l": "通用手艺 · 16", "v": "跨引擎，换引擎也跟着走"}, {"k": "genres", "l": "类型模板 · 9", "v": "套路层，串联引擎与学科"}, {"k": "workflows", "l": "工作流 · 6", "v": "发出去怎么办"}], "skills": [{"c": "godot", "n": "godot-gdscript", "d": "GDScript 2.0：静态类型、@export/@onready、await、3.x 代码移植"}, {"c": "godot", "n": "godot-nodes-scenes", "d": "场景树、可复用场景实例化、自动加载、res:// 路径与 uid 检查"}, {"c": "godot", "n": "godot-signals-groups", "d": "类型化信号、connect + Callable、事件总线、节点组"}, {"c": "godot", "n": "godot-2d-movement", "d": "CharacterBody2D 平台跳跃与俯视移动，斜坡、单向平台、无头落地测试"}, {"c": "godot", "n": "godot-tilemap", "d": "TileMapLayer/TileSet：图集、数据层、地形自动拼接、运行时 set_cell"}, {"c": "godot", "n": "godot-physics", "d": "Body 与 Area 类型（2D+3D）、碰撞层/掩码、射线、Jolt"}, {"c": "godot", "n": "godot-ui-control", "d": "Control 节点：锚点、容器、主题、焦点导航、无头布局检查"}, {"c": "godot", "n": "godot-animation", "d": "AnimationPlayer / AnimationTree 状态机、AnimatedSprite2D、Tween"}, {"c": "godot", "n": "godot-shaders", "d": "canvas_item / spatial / 粒子着色器，带无头编译检查"}, {"c": "godot", "n": "godot-3d-essentials", "d": "3D 相机、灯光、WorldEnvironment、标准材质、GridMap"}, {"c": "godot", "n": "godot-resources", "d": "自定义 Resource 数据、.tres、共享 vs duplicate_deep()、线程加载"}, {"c": "godot", "n": "godot-audio", "d": "AudioStreamPlayer 2D/3D、总线、音量、循环、节拍同步"}, {"c": "godot", "n": "godot-multiplayer", "d": "ENet、@rpc、MultiplayerSpawner / Synchronizer，双实例无头测试"}, {"c": "godot", "n": "godot-export", "d": "导出模板与预设、命令行导出、网页 COOP/COEP 头"}, {"c": "godot", "n": "godot-csharp", "d": "C#/.NET：分部类、[Export]/[Signal]、信号作为事件、与 GDScript 互操作"}, {"c": "godot", "n": "godot-gdscript-headless-testing", "d": "godot --headless 跑测试，失败非零退出，CI 任务"}, {"c": "unity", "n": "unity-csharp-scripting", "d": "MonoBehaviour 生命周期、序列化、.meta/GUID 纪律、命令行编译检查"}, {"c": "unity", "n": "unity-input-system", "d": "Input System：.inputactions、动作映射、PlayerInput、控制方案"}, {"c": "unity", "n": "unity-physics", "d": "3D/2D 物理：Rigidbody(2D)、碰撞、层、射线、关节"}, {"c": "unity", "n": "unity-animation", "d": "Animator 状态与过渡、混合树、Avatar Mask、root motion、人形 IK"}, {"c": "unity", "n": "unity-scriptableobjects", "d": "ScriptableObject 配置资产、共享运行时变量、事件通道"}, {"c": "unity", "n": "unity-tilemap-2d", "d": "Tile Palette、Tilemap Collider 2D + Composite、Rule Tiles、运行时 SetTile"}, {"c": "unity", "n": "unity-navmesh", "d": "AI Navigation：NavMeshSurface 烘焙、NavMeshAgent/Link、运行时重烘焙"}, {"c": "unity", "n": "unity-build-pipeline", "d": "构建与 Player 设置、IL2CPP vs Mono、代码剥离、脚本化/CI 构建、Addressables"}, {"c": "unity", "n": "unity-build-size", "d": "Build Report 归因、纹理/音频导入预算、各平台体积杠杆"}, {"c": "unreal", "n": "unreal-blueprints", "d": "Blueprint Class vs Level Blueprint、Event Graph、Cast、接口、事件分发器"}, {"c": "unreal", "n": "unreal-cpp-gameplay", "d": "C++ 反射 UCLASS/UPROPERTY、Gameplay Framework、GC 安全指针、命令行构建"}, {"c": "unreal", "n": "unreal-enhanced-input", "d": "Input Actions、Mapping Contexts、ETriggerEvent 绑定、可改键"}, {"c": "unreal", "n": "unreal-behavior-trees", "d": "行为树/黑板/EQS/StateTree：Observer Aborts、C++ BTTask"}, {"c": "unreal", "n": "unreal-niagara", "d": "Niagara 系统、发射器、User 参数、生成、GPU vs CPU 模拟"}, {"c": "unreal", "n": "unreal-packaging", "d": "Shipping 构建、cook、pak/IoStore、RunUAT BuildCookRun、读 UAT 与 cook 日志"}, {"c": "ebitengine", "n": "ebitengine-game", "d": "Go 2D 游戏：试玩重试循环、输入、像素缩放、文本、音频、测试，桌面/WASM/手机构建"}, {"c": "web", "n": "web-game-playtest", "d": "用真实键鼠/触摸输入玩浏览器游戏、断言结果、抓运行时错误与截图"}, {"c": "web", "n": "phaser-core", "d": "Phaser 4.3（含 3.90）：Game config、Scene 生命周期、loader、3→4 迁移"}, {"c": "web", "n": "phaser-arcade-physics", "d": "Arcade Physics：刚体、速度、重力、collider vs overlap、组、子弹池"}, {"c": "web", "n": "pixijs-rendering", "d": "PixiJS 8.23：async init、Assets、Container/Sprite 场景图、指针拖拽、v7→v8"}, {"c": "web", "n": "threejs-scene-setup", "d": "three.js r187 场景/相机/渲染器、setAnimationLoop、resize、OrbitControls、WebGPURenderer"}, {"c": "web", "n": "threejs-gltf-loading", "d": "glTF/GLB + DRACO/Meshopt/KTX2、AnimationMixer 交叉淡入、SkeletonUtils 克隆"}, {"c": "web", "n": "threejs-materials-lighting", "d": "标准/物理/无光照材质、灯光与阴影、HDR 环境、色调映射"}, {"c": "other", "n": "bevy-ecs", "d": "Bevy ECS：组件、Query/Commands 系统、调度、States、观察者、无头测试（0.20）"}, {"c": "other", "n": "pygame-core", "d": "pygame-ce 事件-更新-绘制循环、delta time、Surface/Rect、精灵组、无头测试"}, {"c": "other", "n": "love2d-core", "d": "LÖVE 回调、conf.lua、固定步长、像素缩放、love.filesystem 存档（11.5）"}, {"c": "other", "n": "defold-core", "d": "Defold 集合、游戏对象、输入焦点、msg.post、工厂、集合代理、Bob 构建"}, {"c": "other", "n": "roblox-luau", "d": "Luau 服务、Instance、Script/LocalScript/ModuleScript、task 库、类型化 Luau"}, {"c": "other", "n": "roblox-datastores", "d": "DataStoreService：进游戏读、离开存、BindToClose、UpdateAsync、会话锁、排行榜"}, {"c": "other", "n": "roblox-ui", "d": "ScreenGui/PlayerGui、UDim2 缩放、布局、安全区、StyleSheet、手柄选择、触控"}, {"c": "other", "n": "roblox-networking", "d": "Remote 契约、服务器权威、限流、命中校验、复制"}, {"c": "other", "n": "roblox-characters", "d": "CharacterAdded 生命周期、Humanoid、R6/R15/自定义骨架、重生、Tools"}, {"c": "other", "n": "roblox-physics", "d": "Assemblies、约束、碰撞组、Raycast/Shapecast、网络所有权"}, {"c": "other", "n": "roblox-studio-workflow", "d": "安全改已有 place 或 Rojo 项目，用正确测试模式或 Studio MCP 验证"}, {"c": "other", "n": "roblox-simulator-economy", "d": "模拟经营经济：升级成本曲线、每秒收益、重生节奏、大数字、付费蛋概率"}, {"c": "disciplines", "n": "create-game-assets", "d": "一致的游戏美术：风格指南、精灵图、像素画、图块、图标、纹理、QA 与授权记录（自己不出图）"}, {"c": "disciplines", "n": "game-visuals", "d": "把大白话美术方向变成灯光、反射、粒子与适配设备的特效"}, {"c": "disciplines", "n": "game-ai", "d": "敌人/NPC AI：选 FSM、行为树、效用还是 GOAP；感知、转向、A* 寻路"}, {"c": "disciplines", "n": "ai-behavior-trees-utility-ai", "d": "引擎无关的行为树与效用 AI 代码：黑板、反应式组合、装饰器、响应曲线"}, {"c": "disciplines", "n": "procedural-gen", "d": "种子随机、随机地牢、波函数坍缩、噪声地形、战利品表"}, {"c": "disciplines", "n": "dialogue-systems", "d": "Ink / Yarn Spinner / JSON 图分支对白：选择、条件、变量、本地化 ID"}, {"c": "disciplines", "n": "save-systems", "d": "存什么、存档位与自动存、原子写入、版本化迁移"}, {"c": "disciplines", "n": "audio-design", "d": "总线布局、分贝音量滑杆、响度、对话压低背景乐、自适应音乐、音效变化"}, {"c": "disciplines", "n": "shader-programming", "d": "溶解、描边、菲涅尔边缘光、后期等效果的 GLSL 原理与 HLSL 对照"}, {"c": "disciplines", "n": "physics-tuning", "d": "固定时间步与插值、CCD 防穿模、阻尼、求解器迭代、碰撞层矩阵"}, {"c": "disciplines", "n": "level-design", "d": "玩家度量、能力与关键路径门禁、软锁检查、blockout、节奏"}, {"c": "disciplines", "n": "input-systems", "d": "命名动作、摇杆死区、输入缓冲、改键与冲突检查"}, {"c": "disciplines", "n": "game-feel", "d": "手感 juice：trauma 震屏、顿帧、缓动、挤压拉伸、击退"}, {"c": "disciplines", "n": "game-ui-ux", "d": "HUD/菜单规则：锚点、缩放、安全区、手柄焦点、事件驱动 HUD、无障碍底线"}, {"c": "disciplines", "n": "camera-systems", "d": "2D 跟随（死区+前瞻）、第三人称环绕、第一人称视角、分屏"}, {"c": "disciplines", "n": "performance-optimization", "d": "先测再优化：区分 CPU/GPU 瓶颈，再挑最大收益项（draw call、池化、GC 尖峰）"}, {"c": "genres", "n": "platformer", "d": "跳跃手感（土狼时间、跳跃缓冲、可变跳高、下落重力）、蹬墙跳、危险、检查点、跳跃计算器"}, {"c": "genres", "n": "roguelike", "d": "单局结构、永久死亡、元进度、种子/每日挑战、回合顺序、视野"}, {"c": "genres", "n": "rpg", "d": "属性修正栈、经验曲线、伤害公式、物品装备、任务"}, {"c": "genres", "n": "fps-shooter", "d": "hitscan vs 弹道、TTK、伤害衰减、后坐力、ADS 灵敏度、延迟补偿"}, {"c": "genres", "n": "tower-defense", "d": "路径与迷宫、波次节奏、目标选择、护甲/飞行克制、金币经济、波次曲线检查"}, {"c": "genres", "n": "card-game", "d": "卡牌即数据、单一效果解释器、牌区、触发栈、种子洗牌、肉鸽构筑"}, {"c": "genres", "n": "visual-novel", "d": "路线与结局、随时存档、回放、跳过已读、打字机文本"}, {"c": "genres", "n": "survival-crafting", "d": "采集、配方与科技树、负重、腐坏、需求、基地建造"}, {"c": "genres", "n": "puzzle", "d": "三消连锁、推箱子、唯一解网格、精确撤销、求解器校验关卡"}, {"c": "workflows", "n": "game-loop", "d": "3.0 新增：粗想法→可玩游戏→playtest 精修→重放成品，可断点续跑"}, {"c": "workflows", "n": "game-jam", "d": "读 jam 规则、按时钟砍范围、维护 cut list、提交前验构建"}, {"c": "workflows", "n": "prototype-fast", "d": "约一小时做一次性原型，回答一个问题"}, {"c": "workflows", "n": "steam-publish", "d": "SteamPipe：depots、app_build 脚本、steamcmd 上传、beta 分支、SetLive、商店审核"}, {"c": "workflows", "n": "itch-publish", "d": "butler push 渠道、平台标签、HTML5 构建、--userversion、CI 上传"}, {"c": "workflows", "n": "game-docs", "d": "一页 GDD + 功能索引与短注，与代码保持同步"}], "engines": [{"id": "godot", "label": "Godot", "files": ["project.godot"], "ver": "Godot 4.8", "hint": "GDScript 2.0 / 场景树 / 信号"}, {"id": "unity", "label": "Unity", "files": ["ProjectSettings/ProjectVersion.txt", "*.unity"], "ver": "Unity 6.7 LTS & 6.3 LTS", "hint": "C# / Input System / NavMesh"}, {"id": "unreal", "label": "Unreal", "files": ["*.uproject"], "ver": "Unreal 5.9", "hint": "蓝图 / C++ / 增强输入"}, {"id": "ebitengine", "label": "Ebitengine", "files": ["go.mod + ebiten"], "ver": "v2.10.7 · Go 1.25+", "hint": "Go 2D 一条龙"}, {"id": "web", "label": "Web / three.js", "files": ["package.json + three"], "ver": "three.js r187", "hint": "WebGL / WebGPU 场景"}, {"id": "other", "label": "Bevy / Defold / Roblox", "files": ["Cargo.toml + bevy", "game.project", "*.rbxlx"], "ver": "按项目锁定版本", "hint": "其他引擎组"}, {"id": "none", "label": "空文件夹 / 认不出", "files": [], "ver": "无锁定版本", "hint": "路由器会开口问，或挑能跑能测的栈"}], "presets": [{"t": "给我的角色加个二段跳", "e": "godot", "i": "概念 + 类型", "p": ["godot-2d-movement", "platformer"], "note": "文章原例：认出 Godot，加载 2 个、跳过其余 80 个"}, {"t": "给我的 Unity RPG 做个背包", "e": "unity", "i": "概念 + 类型 + 学科", "p": ["unity-scriptableobjects", "rpg", "save-systems"]}, {"t": "用 Go 的 Ebitengine 做 2D 解谜", "e": "ebitengine", "i": "整局 + 类型", "p": ["ebitengine-game", "puzzle"]}, {"t": "给 Defold 游戏加玩家移动", "e": "other", "i": "引擎基础 + 学科", "p": ["defold-core", "input-systems"]}, {"t": "做一套统一的像素风角色、敌人、地砖", "e": "godot", "i": "学科（美术流程）", "p": ["create-game-assets"], "note": "自己不出图；装了 imagegen 类工具才真出图，否则授权素材或灰盒"}, {"t": "存档槽该怎么设计", "e": "unity", "i": "学科", "p": ["save-systems"]}, {"t": "用 butler 把游戏发到 itch", "e": "web", "i": "发布步骤", "p": ["itch-publish"]}, {"t": "make me a game, surprise me", "e": "none", "i": "整局（3.0 Game Loop）", "p": ["game-loop"]}, {"t": "make the water sparkle under the bridge", "e": "web", "i": "学科（美术方向）", "p": ["game-visuals"]}, {"t": "play my browser game on a phone and test restart", "e": "web", "i": "引擎基础（浏览器测试）", "p": ["web-game-playtest"]}, {"t": "procedural dungeon roguelike in Godot", "e": "godot", "i": "引擎基础 + 学科 + 类型", "p": ["godot-tilemap", "procedural-gen", "roguelike"]}, {"t": "我的跳跃上升手感对了，要更快下落和落地灰尘", "e": "godot", "i": "学科（手感）", "p": ["game-feel", "godot-2d-movement"]}], "rules": [{"k": ["二段跳", "跳跃", "跳", "jump", "platform"], "p": ["godot-2d-movement", "platformer"]}, {"k": ["背包", "装备", "rpg", "属性", "经验"], "p": ["unity-scriptableobjects", "rpg", "save-systems"]}, {"k": ["存档", "存读档", "save", "存档槽"], "p": ["save-systems"]}, {"k": ["分镜", "镜头", "camera", "相机"], "p": ["camera-systems"]}, {"k": ["着色器", "shader", "溶解", "描边", "菲涅尔"], "p": ["shader-programming"]}, {"k": ["手感", "震屏", "顿帧", "挤压", "打击感"], "p": ["game-feel"]}, {"k": ["itch", "butler", "上架", "发包"], "p": ["itch-publish"]}, {"k": ["steam", "steampipe", "depot"], "p": ["steam-publish"]}, {"k": ["地牢", "随机生成", "procedural", "噪声"], "p": ["procedural-gen"]}, {"k": ["塔防", "波次", "路径"], "p": ["tower-defense"]}, {"k": ["肉鸽", "roguelike", "永久死亡"], "p": ["roguelike"]}, {"k": ["解谜", "推箱子", "三消"], "p": ["puzzle"]}, {"k": ["卡牌", "构筑", "洗牌"], "p": ["card-game"]}, {"k": ["音效", "混音", "bgm", "音频总线"], "p": ["audio-design"]}, {"k": ["优化", "瓶颈", "帧率", "draw call"], "p": ["performance-optimization"]}, {"k": ["界面", "hud", "菜单", "安全区"], "p": ["game-ui-ux"]}, {"k": ["像素风", "素材", "美术风格", "角色和敌人"], "p": ["create-game-assets"]}, {"k": ["试玩", "playtest", "浏览器测试", "手机测试"], "p": ["web-game-playtest"]}, {"k": ["做一个游戏", "整个游戏", "surprise me", "从零"], "p": ["game-loop"]}, {"k": ["水面", "反射", "粒子", "闪光"], "p": ["game-visuals"]}, {"k": ["移动", "输入", "走路"], "p": ["input-systems"]}, {"k": ["ai", "行为树", "寻路", "npc"], "p": ["game-ai"]}], "steps": [{"n": 1, "t": "故事选题", "tool": "豆包", "goal": "确定题材、受众和故事方向", "pts": ["核心目标三条：定题材与受众方向、搭故事背景/人物关系/核心冲突、规划单集时长/集数/更新节奏", "先做 4 件事：选题方向（校园/都市/悬疑/成长/甜宠）、故事背景（时间/地点/环境）、人物关系（主角/配角及关系）、冲突亮点（误会/秘密/竞争/反转/悬念）"], "prompt": "帮我生成一个适合短视频平台的 AI 漫剧选题，要求包含题材、故事背景、主角设定、人物关系、核心冲突和剧情卖点。", "params": ["豆包负责：想法 → 大纲 → 角色 → 剧情方向"], "tips": ["先定题材，再写人物和冲突", "冲突越清晰，后面越容易写剧本", "前期策划越完整，后面返工越少"]}, {"n": 2, "t": "剧本创作", "tool": "豆包", "goal": "把故事大纲扩展成完整的分集剧本，包含剧情、对白和镜头描述", "pts": ["剧本五要素：剧情结构（开头抓人/中段推进/结尾留悬念）、人物对白、镜头描述（场景/景别/人物动作）、旁白/内心、单集节奏", "优质剧本：开头有冲突、人物目标明确、剧情有起伏设反转或悬念、台词自然、适合短视频时长节奏"], "prompt": "请以《消失的最后一封信》为主题，把故事大纲扩写成第 1 集剧本，包含：场景、镜头描述、人物对白、旁白，时长控制在 1–2 分钟。", "params": ["单集节奏建议 30 秒–2 分钟，短平快", "示例表头：镜号 / 场景 / 画面描述 / 台词或旁白"], "tips": ["用表格写剧本，第 4 步拆镜头才不会丢字段"]}, {"n": 3, "t": "人物设定", "tool": "豆包", "goal": "设计主要角色、配角形象和风格，规划核心场景", "pts": ["人物设定五要素：基础信息、性格特点、外观设定、风格统一、人物关系", "产出主角三视图（正面/侧面/背面）与关键场景图（教室/走廊/校园/图书馆）"], "prompt": "请为校园漫剧设计主要角色和场景设定，包括：1. 角色信息（姓名/年龄/身份/性格/外貌/服装）；2. 人物关系；3. 主要场景（教室、走廊、图书馆等）；4. 生成每个角色的三视图提示词和场景提示词。", "params": ["风格统一：画风、色调、气质", "同一角色的发型/服装/配色要一致"], "tips": ["先确定角色核心设定，再生成参考图", "场景风格要与故事主题和人物匹配", "整理好提示词，便于后续批量生成画面"]}, {"n": 4, "t": "分镜设计", "tool": "豆包", "goal": "把剧本拆成镜头，明确画面、动作、台词和镜头节奏", "pts": ["标准分镜 7 字段：镜号、时长、场景、景别、画面描述、台词/旁白、运镜", "示例 5 镜：0–3s 教室·白天 / 3–6s 特写 / 6–10s 中景 / 10–14s 走廊 / 14–18s 特写"], "prompt": "请把第 1 集剧本拆成标准分镜脚本，按表格输出：镜号、时长、场景、景别、画面描述、人物动作、台词/旁白、运镜。风格适合校园青春悬疑漫剧，节奏紧凑，单镜头控制在 2–5 秒。", "params": ["单镜头控制在 2–5 秒", "为后续画面生成与剪映剪辑做准备"], "tips": ["一个镜头只表达一个重点", "先写动作，再补环境和情绪", "情绪转折处可加近景或特写", "前后镜头注意人物位置连续性"]}, {"n": 5, "t": "画面生成", "tool": "豆包", "goal": "根据分镜生成统一风格的角色与场景画面", "pts": ["四类画面：人物画面（特征/表情/动作/服装/景别）、场景画面（地点/时间/氛围/画风）、动作画面、情绪画面", "本步产出：角色多角度参考图、主要场景背景图、分镜对应的画面素材、风格统一的成套图片"], "prompt": "人物画面提示词：校园漫画风，女主林夏，黑色长发，校服，教室内坐在课桌前，神情专注，光线明亮，细腻画风。\n场景画面提示词：校园操场，春天，樱花盛开，阳光柔和，画面清新，动漫风格。", "params": ["先用同一人物参考图保持形象一致", "同一场景保持光线、色调和画风统一"], "tips": ["提示词中明确人物特征（发型/服装等）", "多生成几张备选，挑最合适的", "按分镜顺序整理素材，方便后续剪辑"]}, {"n": 6, "t": "动态制作", "tool": "剪映", "goal": "在剪映中导入图片，添加动态效果，做成连贯的动态视频", "pts": ["剪映 5 步：导入素材 → 按分镜顺序摆放 → 设置推拉/平移等动效 → 转场衔接 → 调整时长控制节奏", "常用动效：推近、平移、拉远、轻微摇镜、转场切换、关键帧动画"], "prompt": "（本步为时间线操作，不用提示词）按分镜表把第 5 步的画面素材排进时间线，逐镜设置推近/平移与关键帧动画。", "params": ["单镜头时长 3–8 秒", "视频比例 9:16 竖屏", "分辨率 1080P 或 2K", "帧率 24–30fps", "画面节奏与剧情、配音匹配"], "tips": ["图片加「缩放+位移」让画面动起来", "对话场景多用特写突出人物情绪", "不同场景用合适转场，避免生硬跳切", "善用关键帧制作人物轻微动作效果"]}, {"n": 7, "t": "剪辑合成", "tool": "剪映", "goal": "添加配音、字幕、BGM，输出成片", "pts": ["音频与字幕五类：人物配音/配角对白、旁白（补剧情信息与心理活动）、BGM（烘托情绪不压人声）、音效（脚步/翻书/开门）、字幕（对白字幕、旁白字幕、重点字卡）", "本步产出：音画同步的完整片段、配音/BGM/音效匹配、字幕清晰可读、可进入发布或封面制作"], "prompt": "（本步为时间线操作，不用提示词）导入动态镜头素材与配音，加入人物对白/旁白/BGM/环境音效，制作并校对字幕，调整节奏与调色后合成导出。", "params": ["人声音量 −8db～−12db", "BGM 音量 −18db～−24db", "音效音量 −14db～−18db", "字幕：白字 + 深色描边", "画面比例 9:16 竖屏", "输出清晰度 1080P"], "tips": ["人声优先，BGM 不要盖住对白", "情绪转折处可适当加停顿与音效", "关键镜头可加轻微放大和转场", "字幕尽量简洁，避免遮挡人物表情", "成片导出前完整检查一遍"]}], "sources": [{"t": "AI漫剧完整创作流程，收藏起来！很难找全的", "d": "2026-12-22 · 图片消息 8 张长图", "u": "https://mp.weixin.qq.com/s/6XS8b-BQd8KiXAfHiRllrg"}, {"t": "豆包+剪辑skill，知识卡片变成讲解视频", "d": "11-04 · 图文短帖", "u": "https://mp.weixin.qq.com/s/H-Cr6jm85OOWSZ-pNl2H2A"}, {"t": "79个游戏skill帮你开发微信小游戏", "d": "一人AI作坊 · 2026-12-14", "u": "https://mp.weixin.qq.com/s/oRkvi3SLk19ZU6KtSy1v5Q"}, {"t": "awesome-gamedev-agent-skills（仓库 3.0 核实）", "d": "82 skills / 12 engines / Apache-2.0", "u": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills"}]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS='aiflowlab.v1';
+let state={view:'router',eng:'godot',cat:'all',q:'',step:1,done:[],answers:''};
+try{Object.assign(state,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}};
+const catOf=k=>D.cats.find(c=>c.k===k);
+const engOf=k=>D.engines.find(e=>e.id===k);
+
+/* ---------- tabs ---------- */
+function show(v){state.view=v;save();$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));}
+$$('.tab').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const vp=new URLSearchParams(location.search).get('view');if(vp&&['router','comic','card','source'].includes(vp))show(vp);
+
+/* ---------- 视图 A ---------- */
+function engChips(){$('#engChips').innerHTML=D.engines.map(e=>`<button class="chip ${state.eng===e.id?'on':''}" data-e="${e.id}">${esc(e.label)}</button>`).join('');
+ $$('#engChips .chip').forEach(b=>b.onclick=()=>{state.eng=b.dataset.e;save();engChips();engInfo();if(window._lastRoute)route(window._lastRoute.t,window._lastRoute.preset,true)});}
+function engInfo(){const e=engOf(state.eng);$('#engInfo').innerHTML=`<span class="kv">识别文件：<b>${esc(e.files.join(' / ')||'（无）')}</b>　锁定版本：<b>${esc(e.ver)}</b>　<span class="hint">${esc(e.hint)}</span></span>`;}
+function presetChips(){$('#presetChips').innerHTML=D.presets.map((p,i)=>`<button class="chip" data-i="${i}">${esc(p.t)}</button>`).join('');
+ $$('#presetChips .chip').forEach(b=>b.onclick=()=>{const p=D.presets[+b.dataset.i];state.eng=p.e;save();engChips();engInfo();$('#ask').value=p.t;route(p.t,p);});}
+function catChips(){$('#catChips').innerHTML=`<button class="chip ${state.cat==='all'?'on':''}" data-c="all">全部 82</button>`+D.cats.map(c=>`<button class="chip ${state.cat===c.k?'on':''}" data-c="${c.k}">${esc(c.l)}</button>`).join('');
+ $$('#catChips .chip').forEach(b=>b.onclick=()=>{state.cat=b.dataset.c;save();catChips();renderList();});}
+function renderList(){const q=state.q.trim().toLowerCase();let arr=D.skills.filter(s=>(state.cat==='all'||s.c===state.cat)&&(!q||s.n.includes(q)||s.d.toLowerCase().includes(q)));
+ $('#shown').textContent=arr.length;$('#catVer').textContent=state.cat==='all'?'按项目 skills/ 目录分 9 组':catOf(state.cat).v;
+ const hits=new Set(window._lastHit||[]);
+ $('#list').innerHTML=arr.map(s=>`<div class="card ${hits.has(s.n)?'hit':''}" data-n="${s.n}"><div class="n">${esc(s.n)}</div><div class="d">${esc(s.d)}</div><div class="c">${esc(catOf(s.c).l)}</div></div>`).join('');}
+$('#q').oninput=e=>{state.q=e.target.value;save();renderList()};
+$('#go').onclick=()=>{const t=$('#ask').value.trim();if(!t)return;route(t,null)};
+$('#ask').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+function customMatch(t){const x=t.toLowerCase();const out=[];for(const r of D.rules){if(r.k.some(k=>x.includes(k)))for(const p of r.p)if(!out.includes(p))out.push(p);}
+ if(!out.length)out.push('game-loop');return out.slice(0,5);}
+function route(t,preset,manualEng){window._lastRoute={t,preset};const e=engOf(state.eng);const p=preset?preset.p:customMatch(t);
+ const intent=preset?preset.i:(p.includes('game-loop')?'整局（3.0 Game Loop）':'概念 / 类型 / 发布步骤（关键词匹配演示）');
+ window._lastHit=p;$('#fs1t').textContent=`${e.label} · ${e.ver}`;$('#fs2t').textContent=intent;$('#fs3t').textContent=`加载 ${p.length} 个，跳过 ${82-p.length} 个`;
+ ['#fs1','#fs2','#fs3'].forEach(s=>$(s).classList.add('on'));
+ $('#stHit').textContent=p.length;$('#stSkip').textContent=82-p.length;
+ const known=new Set(D.skills.map(s=>s.n));const ok=p.filter(n=>known.has(n)),miss=p.filter(n=>!known.has(n));
+ $('#routeOut').innerHTML=`<div class="ok"><b>路由结果</b>：「${esc(t)}」→ 引擎 <span class="tag">${esc(e.label)} · ${esc(e.ver)}</span> 意图 <span class="tag">${esc(intent)}</span><br>
+ 按顺序加载（引擎基础 → 学科 → 类型/工作流）：${ok.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}<br>
+ <span class="hint">跳过其余 ${82-p.length} 个 skill。引擎互斥一次只认一个，学科/类型/工作流可叠加；方向变了重新挑。</span></div>`+
+ (preset&&preset.note?`<div class="warn">${esc(preset.note)}</div>`:'')+
+ (manualEng?`<div class="warn">已手动切换引擎：STEP 1 按新引擎显示，命中列表仍按预设意图保留（演示用近似路由，真实项目由 router/SKILL.md 重挑）。</div>`:'')+
+ (miss.length?`<div class="warn">关键词规则是演示用近似路由，以下名称不在 82 个目录里：<span class="mono">${esc(miss.join(', '))}</span>。真实项目请用 router/SKILL.md 与 routing-table.md。</div>`:'');
+ renderList();}
+engChips();engInfo();presetChips();catChips();renderList();route('给我的角色加个二段跳',D.presets[0]);
+
+/* ---------- 视图 B ---------- */
+function stepChips(){$('#stepChips').innerHTML=D.steps.map(s=>`<button class="chip ${state.step===s.n?'on':''}" data-s="${s.n}">${s.n}. ${esc(s.t)}${state.done.includes(s.n)?' ✓':''}</button>`).join('');
+ $$('#stepChips .chip').forEach(b=>b.onclick=()=>{state.step=+b.dataset.s;save();stepChips();stepOut();});}
+function stepOut(){const s=D.steps.find(x=>x.n===state.step),done=state.done.includes(s.n);
+ $('#stepOut').innerHTML=`<div class="panel" style="background:rgba(255,255,255,.02);margin-top:12px">
+  <div class="pt" style="justify-content:space-between"><span><i></i>第 ${s.n} 步 · ${esc(s.t)}</span><span><span class="tag">${esc(s.tool)}</span> <button class="btn ${done?'pri':''}" id="doneBtn">${done?'✓ 已完成（取消）':'标记完成'}</button></span></div>
+  <div class="hint" style="margin-bottom:8px">目标：${esc(s.goal)}</div>
+  <div class="grid g2"><div><div class="pt" style="font-size:12px">要点</div><ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="pt" style="font-size:12px;margin-top:10px">提示词 / 操作</div><pre>${esc(s.prompt)}</pre></div>
+   <div><div class="pt" style="font-size:12px">参数与产出</div><ul>${s.params.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="pt" style="font-size:12px;margin-top:10px">小贴士</div><ul>${s.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`;
+ $('#doneBtn').onclick=()=>{state.done=state.done.includes(s.n)?state.done.filter(x=>x!==s.n):[...state.done,s.n];save();stepChips();stepOut();prog();};}
+function prog(){$('#progTxt').textContent=`${state.done.length} / 7`;$('#progBar').style.width=(state.done.length/7*100)+'%';}
+stepChips();stepOut();prog();
+
+/* ---------- 视图 C ---------- */
+$('#cGen').onclick=()=>{$('#cOut').textContent=`把这张知识卡片做成一个${$('#cAspect').value}的讲解视频，时长${$('#cDuration').value}；知识点${$('#cPoint').value}；${$('#cSub').value}；${$('#cBgm').value}。先出第一版，我会抽帧说清哪里不好再改。`;};
+
+/* ---------- 视图 D ---------- */
+$('#srcList').innerHTML=D.sources.map(s=>`<div>· <a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>　<span class="hint">${esc(s.d)}</span></div>`).join('');
+$('#answers').value=state.answers||'';$('#answers').oninput=e=>{state.answers=e.target.value;save();$('#ansTip').textContent='已保存到本机';};
+</script></body></html>
