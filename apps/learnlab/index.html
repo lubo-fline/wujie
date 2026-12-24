@@ -49,13 +49,14 @@
     <h1>学习中心</h1>
     <span class="badge">STUDY HUB</span>
   </div>
-  <p>考研备考与关联记忆，共 6 个工具一处切换；各工具进度分别保存在当前浏览器。</p>
+  <p>考研备考与关联记忆，共 7 个工具一处切换；各工具进度默认保存在当前浏览器，复习日历可绑定本地文件夹写入文件。</p>
 </header>
 
 <nav class="tabs" aria-label="学习工具切换">
   <div class="grp exam">
     <span class="grp-label">考研备考</span>
     <button class="tab on" data-t="kaoyan">考研复习工作台</button>
+    <button class="tab" data-t="studyplan">五阶段并行复习日历</button>
     <button class="tab" data-t="psyquiz">普心刷题台</button>
     <button class="tab" data-t="studybank">三科刷题台 · 发心/实心/政治</button>
     <button class="tab" data-t="wordcards">考研词斩 · 每日50词</button>
@@ -69,6 +70,7 @@
 
 <div class="stage">
   <iframe class="on" id="f-kaoyan" src="kaoyan.html" title="考研复习工作台"></iframe>
+  <iframe id="f-studyplan" src="../studyplan/index.html" title="五阶段并行复习日历"></iframe>
   <iframe id="f-psyquiz" src="../psyquiz/index.html" title="普心刷题台"></iframe>
   <iframe id="f-studybank" src="../studybank/index.html" title="三科刷题台"></iframe>
   <iframe id="f-wordcards" src="../wordcards/index.html" title="考研词斩"></iframe>
@@ -77,12 +79,12 @@
 </div>
 
 <div class="fillbar">
-  <span>提示：进度保存在当前浏览器，换设备不会同步；词斩建议单独打开到手机使用。</span>
+  <span>提示：进度默认保存在当前浏览器，换设备不会同步；复习日历绑定本地文件请单独打开；词斩建议单独打开到手机使用。</span>
   <a id="solo" href="kaoyan.html" target="_blank" rel="noopener">↗ 单独打开当前工具</a>
 </div>
 
 <script>
-const VIEWS=['kaoyan','psyquiz','studybank','wordcards','px','en'];
+const VIEWS=['kaoyan','studyplan','psyquiz','studybank','wordcards','px','en'];
 function show(t){
   if(!VIEWS.includes(t))t='kaoyan';
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
@@ -90,7 +92,7 @@ function show(t){
   document.getElementById('solo').href=document.getElementById('f-'+t).src;
 }
 document.querySelectorAll('.tab').forEach(x=>x.addEventListener('click',()=>show(x.dataset.t)));
-// 支持 ?view=px|en|kaoyan|psyquiz|studybank|wordcards 直接定位：
+// 支持 ?view=px|en|kaoyan|studyplan|psyquiz|studybank|wordcards 直接定位：
 // 主站是 HashRouter，参数在 #/apps/learnlab?view=... 里，需同时读 search 与 hash 中的 query
 function viewParam(loc){
   let s=loc.search||'';
