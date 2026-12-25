@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameDev Skill 路由台 · 82 个游戏 Skill 按需加载</title>
+<style>
+  :root{
+    --bg:#0a0f1c;--panel:#121a2b;--panel2:#182238;--line:#26344f;--ink:#e9f0fb;
+    --sub:#8ea2c4;--cyan:#3fd0c9;--cyan-bg:#123435;--amber:#e5a94b;--amber-bg:#3a2b16;
+    --red:#ef6b6b;--red-bg:#3a1d26;--blue:#6aa6f5;--blue-bg:#1b2c49;--green:#66d28e;--green-bg:#173425;
+    --violet:#a78bfa;--violet-bg:#2a224a;--magenta:#e879f9;--magenta-bg:#3a1d3d;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 90px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  h1{font-size:23px;margin:0;letter-spacing:-.4px}
+  .ver{font:11px var(--mono);color:var(--cyan);background:var(--cyan-bg);padding:3px 9px;border-radius:20px;border:1px solid #25555c}
+  .hd-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .lead{color:var(--sub);margin:0 0 16px;font-size:12.5px;max-width:1080px}
+  .lead a{color:var(--cyan);text-decoration:none}
+  .lead b{color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .stat span{font:11px var(--mono);color:var(--sub);display:block}
+  .stat b{display:block;font:600 21px/1.4 var(--mono);color:var(--cyan)}
+  .stat small{font:10.5px var(--mono);color:var(--sub)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:11px}
+  .tab{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px;transition:.15s}
+  .tab:hover{color:var(--ink);border-color:#3d5172}
+  .tab.on{background:var(--cyan-bg);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+  .view{display:none}.view.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  @media(max-width:960px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px 17px;margin-bottom:13px}
+  .card h2{font-size:14px;margin:0 0 3px;display:flex;align-items:center;gap:8px}
+  .card h2 .n{font:11px var(--mono);color:#0a0f1c;background:var(--cyan);width:19px;height:19px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .hint{color:var(--sub);font-size:12px;margin:0 0 12px}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.15s;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .btn.primary{background:var(--cyan-bg);border-color:#2b6c70;color:var(--cyan);font-weight:600}
+  .btn.mini{padding:3px 8px;font-size:11.5px}
+  .btn.on{background:var(--violet-bg);border-color:var(--violet);color:var(--violet);font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .pill{font:10.5px var(--mono);padding:2px 7px;border-radius:5px;white-space:nowrap;display:inline-block}
+  .p-cyan{background:var(--cyan-bg);color:var(--cyan)}.p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-red{background:var(--red-bg);color:var(--red)}.p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-green{background:var(--green-bg);color:var(--green)}.p-grey{background:#1e2940;color:var(--sub)}
+  .p-violet{background:var(--violet-bg);color:var(--violet)}.p-magenta{background:var(--magenta-bg);color:var(--magenta)}
+  .mono{font-family:var(--mono)}
+  input,select,textarea{background:#0b1220;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 9px;font:12.5px var(--mono)}
+  input,select{min-width:150px}
+  textarea{width:100%;min-height:56px;resize:vertical;font-family:inherit;font-size:13px;line-height:1.6}
+  .f{font:10.5px var(--mono);color:var(--sub);display:block;margin-bottom:4px}
+  .field{display:flex;flex-direction:column;min-width:200px;flex:1}
+  pre{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:11px 13px;overflow:auto;font:12px/1.6 var(--mono);color:#cfe4f5;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+  .chk{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink);cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+  .chk input{accent-color:var(--cyan)}
+  .rule{background:var(--panel2);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:9px 12px;margin:8px 0;font-size:12.5px}
+  .rule b{color:var(--amber);font:11px var(--mono);display:block}
+  .warn{background:var(--red-bg);border:1px solid #5c2b3b;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#ffc8c8;margin:8px 0}
+  .ok{background:var(--green-bg);border:1px solid #275c3d;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#c6f5d8;margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:11px var(--mono);color:var(--cyan);background:var(--panel2)}
+  td code{font:11.5px var(--mono);color:var(--amber)}
+  .list{margin:6px 0;padding-left:18px;font-size:12.5px;color:var(--sub)}
+  .list li{margin:5px 0}.list li b{color:var(--ink)}
+  .hit{background:var(--panel2);border:1px solid var(--cyan);border-radius:9px;padding:11px 13px;margin:7px 0}
+  .hit .hn{font:700 12.5px var(--mono);color:var(--cyan)}
+  .hit .hr{font-size:12px;color:var(--sub);margin-top:3px}
+  .matrix{display:flex;flex-wrap:wrap;gap:3px;margin:10px 0}
+  .dot{width:13px;height:13px;border-radius:3px;background:#1c2740;border:1px solid #26344f}
+  .dot.on{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 6px #3fd0c988}
+  .tplgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:8px}
+  .tpl{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12px;color:var(--sub)}
+  .tpl b{color:var(--ink);display:block;font:12px var(--mono)}
+  .tpl.new{border-color:var(--magenta)}
+  .q{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .q .qt{font-size:12.5px;color:var(--ink)}
+  .q .qn{font:11px var(--mono);color:var(--violet);margin-right:7px}
+  .q textarea{margin-top:8px;min-height:46px}
+  .chain{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
+  .node{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-width:110px;text-align:center;opacity:.35;cursor:pointer;transition:.15s}
+  .node.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 1px #1d4b50 inset}
+  .node .t{font-size:12.5px;font-weight:600;display:block}
+  .node .s{font:10px var(--mono);color:var(--sub);display:block;margin-top:2px}
+  .arr{color:var(--cyan);font:13px var(--mono);opacity:.6}
+  footer{color:var(--sub);font:11px var(--mono);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>GameDev Skill 路由台</h1>
+  <span class="ver">82 SKILLS · AS OF 2026-12-24</span>
+  <div class="hd-actions">
+    <button class="btn mini" id="btn-full">全屏</button>
+    <button class="btn mini" id="btn-new">新窗口</button>
+  </div>
+</header>
+<p class="lead">文章《79个游戏skill帮你开发微信小游戏》配套核对台。核心机制：<b>用大白话说要干什么 → 从项目文件认引擎 → 只加载对得上的几个 Skill</b>。文章 12-14 发布，主线已到 3.0（82 个 Skill + Game Loop）；本页内置真实 82 个名字，逐项标出新增与版本基准变化。仓库：<a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills" target="_blank" rel="noopener">gamedev-skills/awesome-gamedev-agent-skills</a>（Apache-2.0）。</p>
+
+<div class="stats">
+  <div class="stat"><span>当前 Skill</span><b>82</b><small>文章口径 79 · +3</small></div>
+  <div class="stat"><span>分组</span><b>9</b><small>引擎 / 学科 / 类型 / 工作流</small></div>
+  <div class="stat"><span>GitHub Star</span><b>17636</b><small>1906 fork · 06-24 建仓</small></div>
+  <div class="stat"><span>路由评测</span><b>96.85%</b><small>精确率 · 召回 99.21% · 410 请求</small></div>
+  <div class="stat"><span>知识点清单</span><b>10</b><small>只列问题，答案自己填</small></div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-v="route">① 路由实验台</button>
+  <button class="tab" data-v="cat">② 82 个目录</button>
+  <button class="tab" data-v="loop">③ Game Loop 3.0</button>
+  <button class="tab" data-v="diff">④ 口径与评测</button>
+  <button class="tab" data-v="qs">⑤ 需了解的问题</button>
+</div>
+
+<section class="view on" id="v-route">
+  <div class="card">
+    <h2><span class="n">1</span>说成人话，看它挑哪几个</h2>
+    <p class="hint">先选项目文件信号（引擎互斥，一次只认一个），再输入要干的活。路由器只加载对得上的 Skill，其余全部跳过。</p>
+    <div class="row" id="signals"></div>
+    <div class="row">
+      <label class="field" style="flex:2 1 420px"><span class="f">要干的活（README 例子或自己写）</span>
+        <select id="in-preset" style="width:100%;margin-bottom:6px"></select>
+        <input id="in-task" style="width:100%" value="给 Godot 角色加二段跳">
+      </label>
+      <label class="field" style="flex:0 0 220px"><span class="f">项目锁定版本（可选）</span><input id="in-ver" placeholder="如 4.7 / 6.3 LTS / 5.8"></label>
+    </div>
+    <div id="route-out"></div>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>安装与触发（当前 README 口径）</h2>
+    <pre>npx skills add gamedev-skills/awesome-gamedev-agent-skills -y
+
+# 在项目指令文件里加一行（Claude Code 有 CLAUDE.md 用 CLAUDE.md，Gemini CLI 用 GEMINI.md，其余用 AGENTS.md）
+For any game-development task, load the `router` skill first and follow the skill it points to.</pre>
+    <div class="rule"><b>上下文效率</b>README 示例「给我的角色加个二段跳」认出 Godot（有 <code>project.godot</code>）→ 只加载 <code>godot-2d-movement</code> + <code>platformer</code>，跳过其余 80 个。顺序：引擎基础打底 → 概念居中 → 类型/工作流收尾。</div>
+  </div>
+</section>
+
+<section class="view" id="v-cat">
+  <div class="card">
+    <h2><span class="n">1</span>九组 82 个 Skill 全目录</h2>
+    <p class="hint">按仓库 <code>skills/**/SKILL.md</code> 递归目录实测；<span class="pill p-magenta">12-14 后新增</span> 为文章 79 个清单之外的 3 个。</p>
+    <div class="row"><input id="in-search" placeholder="搜索名字或用途…" style="flex:1;min-width:220px"><span class="pill p-cyan" id="cat-count"></span></div>
+    <div class="row" id="cat-filters"></div>
+    <div class="tplgrid" id="cat-grid"></div>
+  </div>
+</section>
+
+<section class="view" id="v-loop">
+  <div class="card">
+    <h2><span class="n">1</span>Game Loop · 3.0 新增流程层</h2>
+    <p class="hint">文章说「只管具体动作，不生成成品」——3.0 已补上从粗略想法到可玩版本、再由试玩迭代的流程。点节点看 README 的「海小镇下坡赛车」示例。</p>
+    <div class="chain" id="loop-chain">
+      <div class="node on" data-l="0"><span class="t">选引擎</span><span class="s">看可用工具与输入设备</span></div><span class="arr">→</span>
+      <div class="node" data-l="1"><span class="t">做一个计时下坡</span><span class="s">车 / 镜头 / 检查点 / 重开</span></div><span class="arr">→</span>
+      <div class="node" data-l="2"><span class="t">三种过弯对比</span><span class="s">早刹 / 漂移 / 贴墙</span></div><span class="arr">→</span>
+      <div class="node" data-l="3"><span class="t">试着破坏竞速</span><span class="s">抄近道 / 重开清纪录</span></div>
+    </div>
+    <div id="loop-detail"></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">2</span>这套项目不替你做什么</h2>
+      <ul class="list">
+        <li><b>不接 API 也能用</b>：写逻辑、调手感、打包上架都不花 API 钱；少数走 MCP 外部服务要 key，用前翻 <code>SKILL.md</code> 看外部依赖。</li>
+        <li><b><code>create-game-assets</code> 自己不出图</b>：管风格、清单、尺寸透明通道、逐张验收与报告；装了图像生成工具才调，没装就授权素材或灰盒；批量生成前会先问一遍。</li>
+        <li><b>没有专门做视频生成的 Skill</b>；<code>audio-design</code> 管引擎自带混音技术，不是文生音频。</li>
+        <li><b>广告要分清</b>：README 顶部赞助商 MCP 横幅与项目自带依赖无关，别当成必需项。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="n">3</span>和另两条游戏 AI 路线的分工</h2>
+      <ul class="list">
+        <li><b>歸藏 Game Skill（12-04）</b>：单个深度实战 Skill，6 小时 / 4.5 亿 Token / 33MB 单文件，沉淀手感参数与自验证钩子 —— 赌上限。</li>
+        <li><b>OpenGame（12-24）</b>：25 个可玩模板 + 15 工具 MCP，验证 / 模拟 / 试玩 / 发布 —— 赌交付成功率。</li>
+        <li><b>本库（本篇）</b>：82 个手艺 Skill + 路由器，按需加载 2 个跳过 80 个 —— 赌覆盖面与上下文效率。</li>
+        <li><b>共同红线</b>：参考配方与事实可外包，自己的能力与判断不能。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-diff">
+  <div class="card">
+    <h2><span class="n">1</span>文章（12-14）vs 当前 main（12-24）</h2>
+    <p class="hint">10 天换代：79→82、评测方法整换、引擎版本基准上移、流程层补齐。</p>
+    <div style="overflow:auto"><table>
+      <thead><tr><th style="width:120px">项</th><th>文章口径（12-14）</th><th>当前 main（12-24）</th></tr></thead>
+      <tbody id="diff-body"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2><span class="n">2</span>评测口径与边界</h2>
+    <div class="grid">
+      <div class="rule"><b>文章 v2.0 口径（366 条）</b>237 该触发 / 79 擦边不该触发 / 30 多 skill / 20 不触发；只看名字与描述的模型选 skill，Opus 5.5 得 98.7% / 97.5% / 80% / 100%，小模型擦边 91.1%→96.2%。<b>模型打分、非用户实测、每格只跑一次</b>。</div>
+      <div class="rule"><b>当前 3.0.0 口径（410 requests）</b>三个独立模型会话，精确率 <b>96.85%</b> / 召回率 <b>99.21%</b>；README 明写 v2.0 结果「方法不同，数字不可比」。浏览器测试重放键鼠触屏输入，<b>Unity / Unreal / Roblox 编辑器内未跑测试</b>。</div>
+    </div>
+    <div class="warn"><b>别混数字</b>把文章那组百分比和当前这组并列成「退步/进步」是错的——分母、分组、指标定义全换了，只能各标 as-of 分开看。</div>
+  </div>
+</section>
+
+<section class="view" id="v-qs">
+  <div class="card">
+    <h2><span class="n">1</span>需了解的知识点清单（只列问题，答案自己填）</h2>
+    <p class="hint">只给问题和来源，不给答案。填写内容自动存本机浏览器，刷新不丢。</p>
+    <div id="qlist"></div>
+    <div class="row" style="margin-top:12px"><button class="btn mini" id="btn-export-q">导出我的答案 (.md)</button><span class="pill p-grey" id="q-count"></span></div>
+  </div>
+</section>
+
+<footer>配套笔记：kb/GameDev-Agent-Skills-82个游戏Skill路由与GameLoop核实.md · 原文 2026-12-14 一人AI作坊 · 仓库核实 2026-12-24 · 零外部请求</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const copy = txt => { if(navigator.clipboard) navigator.clipboard.writeText(txt); };
+const dl = (name, txt) => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+$('#tabs').addEventListener('click', e => {
+  const b=e.target.closest('.tab'); if(!b) return;
+  $$('.tab').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+});
+$('#btn-full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.();};
+$('#btn-new').onclick=()=>window.open(location.href,'_blank');
+
+// 真实 82 个 SKILL.md（按仓库 skills/** 目录实测）
+const CATS=[
+  {id:'disciplines',label:'通用手艺',n:16},
+  {id:'genres',label:'类型模板',n:9},
+  {id:'godot',label:'Godot',n:16},
+  {id:'unity',label:'Unity',n:9},
+  {id:'unreal',label:'Unreal',n:6},
+  {id:'ebitengine',label:'Ebitengine',n:1},
+  {id:'other-engines',label:'其他引擎',n:12},
+  {id:'web-engines',label:'Web 引擎',n:7},
+  {id:'workflows',label:'工作流',n:6},
+];
+const SKILLS=[
+// disciplines 16
+['disciplines','ai-behavior-trees-utility-ai','跨语言给 NPC 写行为树和效用 AI，黑板、反应式选择'],
+['disciplines','audio-design','总线布局、音量滑杆、响度、对话时压低背景乐'],
+['disciplines','camera-systems','2D 跟随、3D 环绕、分屏镜头'],
+['disciplines','create-game-assets','规划、生成或找素材并验收，风格指南、精灵图、像素画、音效'],
+['disciplines','dialogue-systems','用 Ink、Yarn Spinner 或 JSON 图做分支对白'],
+['disciplines','game-ai','选状态机、行为树、效用或 GOAP 再落地'],
+['disciplines','game-feel','震屏、顿帧、缓动、挤压拉伸'],
+['disciplines','game-ui-ux','锚点、缩放、安全区、手柄焦点、无障碍'],
+['disciplines','game-visuals','视觉风格与画面表现（3.0 新增）',1],
+['disciplines','input-systems','命名动作、摇杆死区、输入缓冲、改键'],
+['disciplines','level-design','玩家尺寸、关键路径、软锁检查、节奏'],
+['disciplines','performance-optimization','先测再优化，定位 CPU 还是 GPU 瓶颈'],
+['disciplines','physics-tuning','固定时间步、防穿模、碰撞层矩阵'],
+['disciplines','procedural-gen','种子随机、地牢、噪声地形、战利品表'],
+['disciplines','save-systems','存档位、自动存、版本迁移'],
+['disciplines','shader-programming','溶解、描边、菲涅尔、后期'],
+// genres 9
+['genres','card-game','卡牌当数据、单一效果解释器、抽弃牌堆'],
+['genres','fps-shooter','命中判定、击杀时间、后坐力、延迟补偿'],
+['genres','platformer','土狼时间、跳跃缓冲、可变跳高、下落重力 + 跳跃计算器'],
+['genres','puzzle','三消连锁、推箱子、唯一解验证'],
+['genres','roguelike','单局结构、永久死亡、元进度、每日挑战'],
+['genres','rpg','属性修正栈、经验曲线、伤害公式、装备任务'],
+['genres','survival-crafting','采集、配方、科技树、负重、腐坏、基地'],
+['genres','tower-defense','路径、波次节奏、目标选择、金币经济'],
+['genres','visual-novel','分支结局、随时存档、跳过已读、路线'],
+// godot 16
+['godot','godot-2d-movement','CharacterBody2D 平台跳跃与俯视八方向，斜坡、单向平台、无头落地测试'],
+['godot','godot-3d-essentials','3D 场景、相机、灯光、环境、标准材质'],
+['godot','godot-animation','AnimationPlayer、AnimationTree 状态机'],
+['godot','godot-audio','播放器、总线布局、音量与静音'],
+['godot','godot-csharp','C# / .NET，局部类、导出、信号、异步'],
+['godot','godot-export','桌面/网页/安卓预设与命令行导出，含网页 COOP/COEP 头'],
+['godot','godot-gdscript','GDScript 2.0 静态类型、@export/@onready、await、3.x 移植'],
+['godot','godot-gdscript-headless-testing','无头跑 GDScript 测试'],
+['godot','godot-multiplayer','ENet 建房加入、RPC、同步生成'],
+['godot','godot-nodes-scenes','场景树、实例化、自动加载、坏 res:// 路径检查'],
+['godot','godot-physics','2D/3D 物理，刚体、区域、碰撞层'],
+['godot','godot-resources','自定义资源、配置文件、数据驱动'],
+['godot','godot-shaders','canvas_item / spatial / 粒子着色器，带无头编译检查'],
+['godot','godot-signals-groups','类型化信号、一次性与延迟连接、节点组'],
+['godot','godot-tilemap','图集、数据层、地形自动拼接'],
+['godot','godot-ui-control','Control 节点、锚点、容器、主题、焦点导航'],
+// unity 9
+['unity','unity-animation','Animator 状态机、混合树、过渡'],
+['unity','unity-build-pipeline','构建配置、IL2CPP 与 Mono、托管剥离'],
+['unity','unity-build-size','读构建报告、找压缩设置、砍体积'],
+['unity','unity-csharp-scripting','生命周期、序列化、脚本组织'],
+['unity','unity-input-system','输入动作资源、动作映射、设备绑定'],
+['unity','unity-navmesh','烘焙导航网格、导航代理'],
+['unity','unity-physics','2D/3D 刚体、受力、碰撞'],
+['unity','unity-scriptableobjects','用配置对象做数据和解耦'],
+['unity','unity-tilemap-2d','调色板、瓦片碰撞、规则瓦片'],
+// unreal 6
+['unreal','unreal-behavior-trees','行为树、黑板、EQS、StateTree'],
+['unreal','unreal-blueprints','蓝图类和关卡蓝图'],
+['unreal','unreal-cpp-gameplay','反射、Gameplay Framework、能力系统'],
+['unreal','unreal-enhanced-input','输入动作、映射上下文'],
+['unreal','unreal-niagara','Niagara 系统、发射器、从代码生成'],
+['unreal','unreal-packaging','发行构建、烘焙、pak 与 IoStore'],
+// ebitengine 1
+['ebitengine','ebitengine-game','Go 2D 一条龙，写完试玩、试完再改、最后打包，桌面/WASM/手机'],
+// other-engines 12
+['other-engines','bevy-ecs','Rust + Bevy 组件、查询、系统'],
+['other-engines','defold-core','Lua + Defold 集合、游戏对象、消息'],
+['other-engines','love2d-core','Lua + LÖVE 主循环回调、固定步长'],
+['other-engines','pygame-core','Python + pygame 事件更新绘制循环'],
+['other-engines','roblox-characters','角色生成、人形、R6 与 R15'],
+['other-engines','roblox-datastores','进游戏读、离开存、更新数据'],
+['other-engines','roblox-luau','服务、实例、脚本分类'],
+['other-engines','roblox-networking','远程事件与函数、客户端服务端防作弊'],
+['other-engines','roblox-physics','约束、碰撞组、射线检测'],
+['other-engines','roblox-simulator-economy','升级成本曲线、每秒收益'],
+['other-engines','roblox-studio-workflow','安全改已有 Roblox 项目，先找真正源头'],
+['other-engines','roblox-ui','屏幕 GUI、缩放偏移、布局'],
+// web-engines 7
+['web-engines','phaser-arcade-physics','Phaser 碰撞与移动，刚体、速度、重叠'],
+['web-engines','phaser-core','Phaser 项目配置，场景生命周期、加载、输入'],
+['web-engines','pixijs-rendering','PixiJS 初始化、资源加载、容器与精灵'],
+['web-engines','threejs-gltf-loading','模型 load 进 three.js 并播放动画'],
+['web-engines','threejs-materials-lighting','标准材质、光源、阴影'],
+['web-engines','threejs-scene-setup','导入映射、相机、渲染器、setAnimationLoop、OrbitControls'],
+['web-engines','web-game-playtest','用真实键鼠触屏输入重放浏览器游戏并抓运行时错误（3.0 新增）',1],
+// workflows 6
+['workflows','game-docs','一页 GDD、功能索引，跟代码保持同步'],
+['workflows','game-jam','读规则、砍范围、按时交付'],
+['workflows','game-loop','从粗略想法做可玩游戏，再用试玩迭代调优（3.0 新增）',1],
+['workflows','itch-publish','用 butler 命令行把游戏发到 itch.io'],
+['workflows','prototype-fast','约一小时做一个一次性原型，回答一个问题'],
+['workflows','steam-publish','Steamworks / SteamPipe depots、构建脚本、测试分支、.SetLive'],
+];
+const NEWSET=new Set(['game-visuals','web-game-playtest','game-loop']);
+const BASELINE={'Godot':'4.8','Unity':'6.7 LTS / 6.3 LTS','Unreal':'5.9','Ebitengine':'v2.10.7 · Go 1.25+','Web / three.js':'Phaser 4.3 · PixiJS 8.23 · three.js r187','其他引擎':'按各引擎 SKILL.md','未识别':'—'};
+const SIGNALS=[
+  {id:'godot',label:'project.godot',engine:'Godot'},
+  {id:'unreal',label:'*.uproject',engine:'Unreal'},
+  {id:'ebitengine',label:'go.mod (+ebiten)',engine:'Ebitengine'},
+  {id:'three',label:'package.json (+three)',engine:'Web / three.js'},
+  {id:'phaser',label:'package.json (+phaser)',engine:'Web / three.js'},
+  {id:'unity',label:'Assets/ + ProjectSettings/',engine:'Unity'},
+  {id:'bevy',label:'Cargo.toml (+bevy)',engine:'其他引擎'},
+  {id:'roblox',label:'default.project.json',engine:'其他引擎'},
+  {id:'none',label:'空目录（认不出才问）',engine:''},
+];
+const PRESETS=[
+  '给 Godot 角色加二段跳',
+  '给 Unity RPG 做个背包',
+  '用 Go 的 Ebitengine 做 2D 解谜',
+  '给 Defold 游戏加玩家移动',
+  '做一套统一的像素风角色、敌人、地砖',
+  '存档槽该怎么设计',
+  '用 butler 把游戏发到 itch',
+  '给我做一个海小镇的下坡赛车，用我的最佳成绩幽灵对比，调转向直到能漂移过弯',
+  '帮我给 three.js 场景加 GLTF 模型并做浏览器试玩',
+];
+let SIG=new Set(['godot']);
+$('#signals').innerHTML=SIGNALS.map(s=>`<label class="chk"><input type="checkbox" value="${s.id}" ${SIG.has(s.id)?'checked':''}>${s.label}</label>`).join('');
+$('#in-preset').innerHTML='<option value="">— 选一个 README / Game Loop 例子 —</option>'+PRESETS.map((p,i)=>`<option value="${i}">${p}</option>`).join('');
+$('#signals').addEventListener('change',e=>{
+  const id=e.target.value;
+  if(id==='none'){ e.target.checked=true; SIG=new Set(['none']); }
+  else { SIG.delete('none'); e.target.checked?SIG.add(id):SIG.delete(id); if(!SIG.size) SIG.add('none'); }
+  renderRoute();
+});
+$('#in-preset').addEventListener('change',e=>{ if(e.target.value!==''){ $('#in-task').value=PRESETS[+e.target.value]; renderRoute(); }});
+$('#in-task').addEventListener('input',renderRoute);
+$('#in-ver').addEventListener('input',renderRoute);
+
+function renderRoute(){
+  const chosen=SIGNALS.filter(s=>SIG.has(s.id));
+  const engines=[...new Set(chosen.map(s=>s.engine).filter(Boolean))];
+  const engine=engines[0]||'';
+  const conflict=engines.length>1;
+  const t=$('#in-task').value.trim();
+  const tl=t.toLowerCase();
+  const byName=Object.fromEntries(SKILLS.map(s=>[s[1],s]));
+  const hits=[]; const add=(n,why)=>{ if(byName[n] && !hits.some(x=>x[0]===n)) hits.push([n,why]); };
+  // 引擎基础
+  if(engine==='Godot') add('godot-2d-movement','引擎基础 · 角色控制与移动');
+  if(engine==='Unity') add('unity-csharp-scripting','引擎基础 · C# 脚本规范');
+  if(engine==='Unreal') add('unreal-blueprints','引擎基础 · 蓝图 / C++ 玩法');
+  if(engine==='Ebitengine') add('ebitengine-game','引擎基础 · Go 2D 一条龙');
+  if(engine==='Web / three.js'){ add('threejs-scene-setup','引擎基础 · three.js 场景'); add('threejs-gltf-loading','模型加载与动画'); }
+  // 概念 / 类型 / 工作流
+  if(/二段跳|跳跃|移动|platform|跳/.test(tl)) add('platformer','类型模板 · 跳跃手感参数');
+  if(/像素|美术|素材|角色.*敌人|地砖/.test(tl)){ add('create-game-assets','通用手艺 · 风格与素材验收'); if(engine==='Godot') add('godot-tilemap','引擎基础 · 瓦片地图'); }
+  if(/背包|rpg|存档|物品/.test(tl)){ add('unity-scriptableobjects','通用手艺 · 数据配置'); add('rpg','类型模板 · RPG 数值结构'); add('save-systems','通用手艺 · 存档方案'); }
+  if(/解谜|puzzle|消除|推箱/.test(tl)) add('puzzle','类型模板 · 网格与唯一解');
+  if(/defold|lua/.test(tl)) add('defold-core','其他引擎 · Defold 集合与消息');
+  if(/输入|input|按键/.test(tl)) add('input-systems','通用手艺 · 输入架构');
+  if(/butler|itch/.test(tl)) add('itch-publish','工作流 · butler 命令行上传');
+  if(/steam/.test(tl)) add('steam-publish','工作流 · SteamPipe 发布');
+  if(/试玩|playtest|浏览器/.test(tl)) add('web-game-playtest','Web 引擎 · 真实输入重放测试');
+  if(/下坡|赛车|幽灵|漂移|粗略想法|给我做一个/.test(tl)){ add('game-loop','工作流 · 3.0 流程层'); add('game-feel','通用手艺 · 手感调优'); }
+  if(/手感|顿帧|震屏|挤压/.test(tl)) add('game-feel','通用手艺 · 手感参数');
+  if(/着色器|shader|描边|溶解/.test(tl)){ add('shader-programming','通用手艺 · 着色器技术'); if(engine==='Godot') add('godot-shaders','引擎基础 · 着色器配方'); }
+  if(/存档槽|存档/.test(tl)) add('save-systems','通用手艺 · 存档位与迁移');
+  if(!hits.length) add('router','路由器 · 没匹配到具体技能，先澄清需求');
+  const ver=$('#in-ver').value.trim();
+  let verNote='';
+  const num=parseFloat(ver);
+  const baselines={'Godot':4.8,'Unity':6.3,'Unreal':5.9};
+  if(ver && baselines[engine]){
+    if(num && num<baselines[engine]) verNote=`⚠ 项目版本 ${ver} 低于 skill 基准 ${baselines[engine]}：不调用基准之后才有的接口，必要时按项目版本降级写法。`;
+    else if(num && num>baselines[engine]) verNote=`⚠ 项目版本 ${ver} 高于 skill 基准 ${baselines[engine]}：提醒去翻官方迁移说明，别照抄旧接口。`;
+    else verNote=`✓ 项目版本 ${ver} 与基准 ${baselines[engine]} 对齐，按对应版本配方执行。`;
+  }
+  const dots=SKILLS.map(s=>`<span class="dot ${hits.some(h=>h[0]===s[1])?'on':''}" title="${s[1]}"></span>`).join('');
+  $('#route-out').innerHTML=
+    (conflict?`<div class="warn">⚠ 同时命中多个引擎（${engines.join(' / ')}）：引擎互斥，本演示按文件信号顺序取 <b>${engine}</b>；真实项目需先消歧。</div>`:'')+
+    `<div class="ok">识别引擎：<b>${engine||'未识别（路由器先问一句）'}</b> · 版本基准：<code>${BASELINE[engine||'未识别']}</code> · 意图：${t?'「'+t+'」':'（空）'}</div>`+
+    (verNote?`<div class="rule"><b>版本核对</b>${verNote}</div>`:'')+
+    `<div style="margin-top:10px"><span class="pill p-cyan">加载 ${hits.length} 个</span> <span class="pill p-grey">跳过其余 ${SKILLS.length-hits.length} 个</span></div>`+
+    hits.map((h,i)=>`<div class="hit"><span class="hn">${String(i+1).padStart(2,'0')} · ${h[0]}</span><div class="hr">${byName[h[0]][2]} <span class="pill p-amber" style="margin-left:6px">${h[1]}</span>${NEWSET.has(h[0])?' <span class="pill p-magenta">新增</span>':''}</div></div>`).join('')+
+    `<div class="f" style="margin-top:10px">82 个 Skill 命中矩阵（亮=加载，暗=跳过）</div><div class="matrix" id="route-matrix">${dots}</div>`;
+}
+renderRoute();
+
+let CAT='all';
+$('#cat-filters').innerHTML='<button class="btn mini on" data-c="all">全部 82</button>'+CATS.map(c=>`<button class="btn mini" data-c="${c.id}">${c.label} ${c.n}</button>`).join('');
+$('#cat-filters').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;CAT=b.dataset.c;$$('#cat-filters [data-c]').forEach(x=>x.classList.toggle('on',x===b));renderCat();});
+$('#in-search').addEventListener('input',renderCat);
+function renderCat(){
+  const q=$('#in-search').value.trim().toLowerCase();
+  const list=SKILLS.filter(s=>(CAT==='all'||s[0]===CAT)&&(!q||s[1].includes(q)||s[2].toLowerCase().includes(q)));
+  $('#cat-count').textContent=`显示 ${list.length} / ${SKILLS.length}`;
+  $('#cat-grid').innerHTML=list.map(s=>`<div class="tpl ${s[3]?'new':''}"><b>${s[1]} ${s[3]?'<span class="pill p-magenta">新增</span>':''}</b>${s[2]}</div>`).join('')||'<div class="hint">没有匹配的 Skill</div>';
+}
+renderCat();
+
+const LOOPS=[
+  ['选引擎','Agent 先检查本机有哪些工具能跑、目标平台与输入设备是什么，再挑适配 3D 赛道 + PC + 手柄的引擎。空目录可自选栈；已有项目保留原引擎与版本。'],
+  ['做一个计时下坡','搭好车、镜头、检查点和一键重开，保存最快一圈作为可追逐的幽灵车。先让「跑一圈」这件事成立，不急着加美术。'],
+  ['三种过弯对比','同一弯道跑三遍：早刹、漂移、贴墙。比较出弯速度与分段计时，调抓地力，让干净线路确实更快，又不让晚刹完全没救。'],
+  ['试着破坏竞速','抄近道能不能跳过检查点？重开会不会抹掉最佳成绩？修完再从零重跑更优版本交付，附上操作说明和测过什么。']
+];
+function renderLoop(){
+  $$('#loop-chain .node').forEach(n=>n.classList.toggle('on',+n.dataset.l===LOOP));
+  $('#loop-detail').innerHTML=`<div class="rule"><b>STEP ${LOOP+1} · ${LOOPS[LOOP][0]}</b>${LOOPS[LOOP][1]}</div>`;
+}
+$$('#loop-chain .node').forEach(n=>n.onclick=()=>{LOOP=+n.dataset.l;renderLoop();});
+let LOOP=0; renderLoop();
+
+const DIFF=[
+  ['Skill 数量','79 个，逐一列全','<b>82 个 SKILL.md + router</b>；新增 <code>game-visuals</code> / <code>web-game-playtest</code> / <code>game-loop</code>'],
+  ['流程层','「只管具体动作，不生成成品；要配流程型项目」','<b>3.0 新增 Game Loop</b>：从粗略想法选引擎、做可玩版、试玩迭代'],
+  ['引擎基准','Godot 4.7 / Unity 6.3 LTS / Unreal 5.8','<b>Godot 4.8 / Unity 6.7 LTS 与 6.3 LTS / Unreal 5.9</b>；Phaser 4.3 · PixiJS 8.23 · three.js r187'],
+  ['路由评测','366 条四组，Opus 5.5 98.7% / 97.5% / 80% / 100%，小模型擦边 91.1%→96.2%','<b>410 requests / 三模型会话，精确率 96.85% / 召回率 99.21%</b>；README 明写方法不同、不可比'],
+  ['热度','一万四千星、170 万次安装','<b>17636 star / 1906 fork</b>；170 万次安装出自 skills.sh 徽章，未独立核实'],
+  ['安装方式','只给项目地址','<code>npx skills add gamedev-skills/awesome-gamedev-agent-skills -y</code> + AGENTS.md / CLAUDE.md / GEMINI.md 加 router 触发行'],
+  ['不变项','Apache-2.0 / Agent Skills 通用格式 / 三步路由 / 大多数不接 API','一致；README 顶部赞助商 MCP 横幅与项目自带依赖无关']
+];
+$('#diff-body').innerHTML=DIFF.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+
+const QS=[
+ 'Agent Skills 通用格式的 SKILL.md 最小结构是什么？同一份文件夹如何在 Claude Code / Codex / WorkBuddy 等不同宿主里被发现和加载？',
+ '路由器「从项目文件认引擎」的判定优先级怎么设计？package.json 同时含 three 和 phaser，或 monorepo 里有多份 project.godot 时该怎么消歧？',
+ '只加载 2 个 Skill 与全量塞进上下文，在 Token 成本、命中率、相互冲突上的量化差异怎么测？「精确率 / 召回率」在这套评测里分别对应什么错误类型？',
+ '为什么「模型只看名字和描述选 Skill」的评测不能直接代表真实用户实测？要补哪些真实项目任务才能验证 Skill 正文确实被正确执行？',
+ '引擎版本基准（Godot 4.8 / Unity 6.7 LTS / Unreal 5.9）落后或超前于项目锁定版本时，Skill 该给「降级写法」还是「拒绝执行并指迁移文档」？边界在哪？',
+ 'platformer 里的土狼时间、跳跃缓冲、可变跳高、下落重力，各自典型取值区间与相互耦合关系是什么？怎么用跳跃计算器反推关卡尺寸？',
+ 'game-feel 里的顿帧、震屏、挤压拉伸在 2D / 3D、键鼠 / 触屏上的参数差异有哪些？怎么避免全局减速让手感发黏？',
+ 'web-game-playtest 用真实键鼠触屏输入重放浏览器游戏时，如何保证确定性（固定时间步、种子随机、输入录制格式），才能复现偶发 bug？',
+ 'create-game-assets 的「风格指南 → 素材清单 → 尺寸与透明通道 → 逐张验收 → 脚本报告」落到写实 3D 数字人管线里，哪些环节可复用、哪些必须换？',
+ 'Game Loop 从一句粗略想法到可玩版本，再由试玩迭代调优的收敛判据是什么？什么时候该停手交付，而不是继续调参数？'
+];
+const KEY='gamedev_router_answers_v1';
+let ANS={};try{ANS=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(_){}
+function renderQ(){
+  $('#qlist').innerHTML=QS.map((q,i)=>`<div class="q"><div class="qt"><span class="qn">Q${String(i+1).padStart(2,'0')}</span>${q}</div><textarea data-q="${i}" placeholder="我的答案（只给自己看）">${(ANS[i]||'').replace(/</g,'&lt;')}</textarea></div>`).join('');
+  $$('#qlist textarea').forEach(t=>t.addEventListener('input',()=>{ANS[t.dataset.q]=t.value;localStorage.setItem(KEY,JSON.stringify(ANS));updQCount();}));
+  updQCount();
+}
+function updQCount(){$('#q-count').textContent=`已填 ${Object.values(ANS).filter(v=>v&&v.trim()).length} / ${QS.length}`;}
+renderQ();
+$('#btn-export-q').onclick=()=>dl('gamedev-router-我的答案.md','# GameDev Skill 路由台 · 我的答案\n\n'+QS.map((q,i)=>`## Q${i+1}. ${q}\n\n${ANS[i]||'（未填）'}\n`).join('\n'));
+</script>
+</body>
+</html>
