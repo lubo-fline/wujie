@@ -60,6 +60,7 @@
     <button class="tab" data-t="psyquiz">普心刷题台</button>
     <button class="tab" data-t="studybank">三科刷题台 · 发心/实心/政治</button>
     <button class="tab" data-t="wordcards">考研词斩 · 每日50词</button>
+    <button class="tab" data-t="sentences">句子斩 · 每日10句</button>
   </div>
   <div class="grp memory">
     <span class="grp-label">关联记忆</span>
@@ -74,6 +75,7 @@
   <iframe id="f-psyquiz" src="../psyquiz/index.html" title="普心刷题台"></iframe>
   <iframe id="f-studybank" src="../studybank/index.html" title="三科刷题台"></iframe>
   <iframe id="f-wordcards" src="../wordcards/index.html" title="考研词斩"></iframe>
+  <iframe id="f-sentences" src="../sentences/index.html" title="句子斩"></iframe>
   <iframe id="f-px" src="assoc.html?tab=px" title="行书关联工作台"></iframe>
   <iframe id="f-en" src="assoc.html?tab=en" title="英语词根工作台"></iframe>
 </div>
@@ -84,7 +86,7 @@
 </div>
 
 <script>
-const VIEWS=['kaoyan','studyplan','psyquiz','studybank','wordcards','px','en'];
+const VIEWS=['kaoyan','studyplan','psyquiz','studybank','wordcards','sentences','px','en'];
 function show(t){
   if(!VIEWS.includes(t))t='kaoyan';
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
@@ -92,7 +94,7 @@ function show(t){
   document.getElementById('solo').href=document.getElementById('f-'+t).src;
 }
 document.querySelectorAll('.tab').forEach(x=>x.addEventListener('click',()=>show(x.dataset.t)));
-// 支持 ?view=px|en|kaoyan|studyplan|psyquiz|studybank|wordcards 直接定位：
+// 支持 ?view=px|en|kaoyan|studyplan|psyquiz|studybank|wordcards|sentences 直接定位：
 // 主站是 HashRouter，参数在 #/apps/learnlab?view=... 里，需同时读 search 与 hash 中的 query
 function viewParam(loc){
   let s=loc.search||'';
