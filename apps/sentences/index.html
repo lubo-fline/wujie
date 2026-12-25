@@ -100,6 +100,7 @@ textarea::placeholder{color:#5c6f96}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
 th{color:var(--cy)}
+.okb{color:var(--ok);font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -129,6 +130,7 @@ const DATA = {"meta":{"title":"句子斩 · 用户原稿句库","total":340,"per
 const KEY='nf_sentences_v1';
 const SENT=DATA.sentences, BYID={}; SENT.forEach(s=>BYID[s.id]=s);
 const TOTAL=DATA.meta.total, PER=DATA.meta.perDay, DAYS=DATA.meta.days, GOAL=DATA.meta.goal||TOTAL;
+const AUTO=45; // 中文释义重合度 ≥45% 视为「意思基本一致」，自动记为认识
 const SRC_NAME={docx:'用户原docx',web:'原文补全',exam:'真题补充'};
 let S={day:1,done:{},wrong:[],checkins:{},chat:false};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(S,o)}catch(e){}
@@ -151,13 +153,56 @@ function similarity(a,b){
   return Math.round(Math.min(100,hit/Math.max(1,a.length-1)*100));
 }
 function speak(t){try{if(!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;window.speechSynthesis.speak(u)}catch(e){}}
+function markLearned(id,level,auto){
+  const d=S.done[id]||{hits:0,miss:0};
+  d.level=level;d.last=today();
+  if(auto)d.auto=true;else delete d.auto;
+  S.done[id]=d;
+  const wi=S.wrong.indexOf(id);
+  if(level===2&&wi>=0)S.wrong.splice(wi,1);
+  if(level!==2&&wi<0)S.wrong.unshift(id);
+}
 function renderTop(){
   const learned=Object.keys(S.done).length;
   document.getElementById('hstat').innerHTML='Day '+S.day+' · <b>'+learned+'</b>/'+TOTAL;
   document.getElementById('bWrong').textContent=S.wrong.length;
 }
+function renderChat(box){
+  const ds=dayIds(S.day);
+  const learned=ds.filter(x=>S.done[x]&&S.done[x].level===2).length;
+  let h='<div class="card"><div class="top"><span class="sec" style="margin:0">聊天模式 · Day '+S.day+' · 已学 '+learned+'/'+PER+'</span><button class="mini soft" id="chatBtn">切回卡片</button></div>'+
+     '<div class="note" style="margin:0 0 10px">下面 '+PER+' 句直接发给我批改；也可粘贴你的释义，重合 ≥'+AUTO+'% 自动记为「认识」。</div>'+
+     ds.map(x=>'<div class="chatline"><b>'+x+'.</b>'+esc(BYID[x].en)+'</div>').join('')+
+     '<div class="sec">粘贴你的释义（1. 意思 / 2. 意思…）批量自查</div><textarea id="chatIn" placeholder="1. 我亲耳听到…&#10;2. …"></textarea>'+
+     '<div class="row act"><button class="primary" id="chatCheck">批量对照参考译文</button><button class="soft" id="copyDay">复制今日</button></div><div id="chatOut"></div></div>';
+  box.innerHTML=h;
+  const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
+  bind('chatBtn',()=>{S.chat=false;save();renderToday()});
+  bind('copyDay',()=>{
+    const txt='Day '+S.day+' · 句子斩 '+PER+' 句\n'+ds.map(x=>x+'. '+BYID[x].en).join('\n');
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('已复制，可发给我批改'));
+    else toast('请手动选中复制');
+  });
+  bind('chatCheck',()=>{
+    const lines=document.getElementById('chatIn').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+    let autoN=0;
+    const rows=ds.map((x,i)=>{
+      const m=(lines[i]||'').replace(/^\d+\s*[.、]\s*/,''); const sc=similarity(m,BYID[x].cn);
+      const auto=sc>=AUTO&&m.length>=4;
+      if(auto&&(!S.done[x]||S.done[x].level!==2)){markLearned(x,2,true);autoN++}
+      return '<tr><td class="mono">'+(i+1)+'</td><td>'+esc(m||'—')+'</td><td>'+esc(BYID[x].cn)+'</td>'+
+        '<td class="mono '+(sc>=AUTO?'good':sc>=25?'mid':'low')+'">'+sc+'%</td>'+
+        '<td>'+(auto?'<span class="okb">已记认识</span>':(S.done[x]?['不认识','模糊','认识'][S.done[x].level]:'未学'))+'</td></tr>';
+    });
+    save();renderTop();
+    document.getElementById('chatOut').innerHTML=
+      '<div class="note">'+(autoN?'已自动把 '+autoN+' 句记为「认识」。':'暂无达到 '+AUTO+'% 的句子；可切回卡片自评，或把释义发我逐句批改。')+'</div>'+
+      '<table><tr><th>#</th><th>你的理解</th><th>参考译文</th><th>重合</th><th>状态</th></tr>'+rows.join('')+'</table>';
+  });
+}
 function renderToday(){
   const box=document.getElementById('v-today');
+  if(S.chat){renderChat(box);return}
   if(!SESSION.ids.length){
     if(SESSION.kind==='wrong'){
       box.innerHTML='<div class="card done"><div class="big">✨</div><b>生句本已清空</b><p>没有待复习的句子</p><button class="primary" id="goDay">回到 Day '+S.day+'</button></div>';
@@ -182,7 +227,7 @@ function renderToday(){
     h+='<div class="note">不显示答案，先自己译；实在译不出就点「看释义」，会给出参考译文和句中每个单词的意思。</div>';
   }else{
     h+='<div class="ref"><div class="lb">参考译文</div><div class="cn">'+esc(s.cn)+'</div>'+
-       (SESSION.submitted?'<div class="sim">与参考译文关键词重合 <b class="'+(sim>=60?'good':sim>=30?'mid':'low')+'">'+sim+'%</b> · '+(sim>=60?'大致对上了':sim>=30?'部分理解，建议对照词汇':'差异较大，建议重看')+'</div>':'')+'</div>';
+       (SESSION.submitted?'<div class="sim">与参考译文关键词重合 <b class="'+(sim>=AUTO?'good':sim>=25?'mid':'low')+'">'+sim+'%</b> · '+(sim>=AUTO?'意思基本一致，已自动记为「认识」':sim>=25?'部分理解，请自评或对照词汇':'差异较大，建议重看')+'</div>':'')+'</div>';
     h+='<div class="sec">句中词汇 · 点单词看完整释义（扩展词汇）</div><div class="chips">'+
        s.words.map((w,i)=>'<button class="chip" data-wi="'+i+'"><span class="w">'+esc(w.w)+'</span>'+(w.pos?'<span class="p">'+esc(w.pos)+'</span>':'')+'<span class="d">'+esc(w.def)+'</span></button>').join('')+'</div>';
     const lv=d?d.level:null;
@@ -191,52 +236,34 @@ function renderToday(){
     h+='<div class="row act"><button class="primary" id="nextC">'+(SESSION.idx+1>=SESSION.ids.length?'完成本组':'下一句 →')+'</button></div>';
   }
   h+='</div>';
-  h+='<div class="card"><div class="top"><span class="sec" style="margin:0">今日 '+PER+' 句进度</span><button class="mini soft" id="chatBtn">'+(S.chat?'切回卡片':'聊天模式 / 复制今日')+'</button></div>'+
-     '<div class="days">'+dayIds(S.day).map((x,i)=>{const dd=S.done[x];return '<div class="day '+(x===id?'on':'')+' '+(dd&&dd.level===2?'full':'')+'" data-jump="'+i+'"><b>'+(i+1)+'</b><small>'+(dd?['不认识','模糊','认识'][dd.level]:'未学')+'</small></div>'}).join('')+'</div></div>';
-  if(S.chat){
-    const ds=dayIds(S.day);
-    h+='<div class="card"><div class="top"><span class="sec" style="margin:0">Day '+S.day+' · '+PER+' 句清单（发给我，我逐句批改）</span><button class="mini soft" id="copyDay">复制</button></div>'+
-       ds.map(x=>'<div class="chatline"><b>'+x+'.</b>'+esc(BYID[x].en)+'</div>').join('')+
-       '<div class="sec">粘贴你的释义（1. 意思 / 2. 意思…）批量自查</div><textarea id="chatIn" placeholder="1. 我亲耳听到…&#10;2. …"></textarea>'+
-       '<div class="row act"><button class="primary" id="chatCheck">批量对照参考译文</button></div><div id="chatOut"></div></div>';
-  }
+  h+='<div class="card"><div class="top"><span class="sec" style="margin:0">今日 '+PER+' 句进度</span><button class="mini soft" id="chatBtn">聊天模式 / 复制今日</button></div>'+
+     '<div class="days">'+dayIds(S.day).map((x,i)=>{const dd=S.done[x];return '<div class="day '+(x===id?'on':'')+' '+(dd&&dd.level===2?'full':'')+'" data-jump="'+i+'"><b>'+(i+1)+'</b><small>'+(dd?(dd.auto?'自动认识':['不认识','模糊','认识'][dd.level]):'未学')+'</small></div>'}).join('')+'</div>'+
+     '<div class="note">重合 ≥'+AUTO+'% 自动记为「认识」；也可点下方按钮手动改判。</div></div>';
   box.innerHTML=h;
   const bind=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn};
   bind('speak',()=>speak(s.en));
-  bind('sub',()=>{const t=document.getElementById('inp').value.trim();SESSION.input=t;SESSION.submitted=true;SESSION.revealed=false;renderToday()});
+  bind('sub',()=>{
+    const t=document.getElementById('inp').value.trim();
+    SESSION.input=t;SESSION.submitted=true;SESSION.revealed=false;
+    if(similarity(t,s.cn)>=AUTO){markLearned(id,2,true);save();renderTop();toast('意思基本一致 · 已自动记为认识')}
+    renderToday();
+  });
   bind('rev',()=>{SESSION.revealed=true;SESSION.submitted=false;renderToday()});
   bind('nextC',()=>{
-    const lv=S.done[id]?S.done[id].level:0;
+    if(SESSION.submitted&&similarity(SESSION.input,s.cn)>=AUTO&&(!S.done[id]||S.done[id].level!==2)){markLearned(id,2,true)}
     if(!S.checkins[today()])S.checkins[today()]=0;
     S.checkins[today()]++; save();
     SESSION.idx++;SESSION.input='';SESSION.revealed=false;SESSION.submitted=false;
     renderToday();renderTop();
   });
   box.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{
-    const lv=+b.dataset.lv, d=S.done[id]||{hits:0,miss:0};
-    d.level=lv;d.last=today();S.done[id]=d;
-    const wi=S.wrong.indexOf(id);
-    if(lv===2&&wi>=0)S.wrong.splice(wi,1);
-    if(lv!==2&&wi<0)S.wrong.unshift(id);
+    const lv=+b.dataset.lv;
+    markLearned(id,lv,false);
     save();renderToday();renderTop();toast('已记：'+['不认识','模糊','认识'][lv]);
   });
   box.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>openWord(s.words[+b.dataset.wi]));
   box.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{SESSION.idx=+b.dataset.jump;SESSION.input='';SESSION.revealed=false;SESSION.submitted=false;renderToday()});
-  bind('chatBtn',()=>{S.chat=!S.chat;save();renderToday()});
-  bind('copyDay',()=>{
-    const txt='Day '+S.day+' · 句子斩 '+PER+' 句\n'+dayIds(S.day).map(x=>x+'. '+BYID[x].en).join('\n');
-    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('已复制，可发给我批改'));
-    else toast('请手动选中复制');
-  });
-  bind('chatCheck',()=>{
-    const lines=document.getElementById('chatIn').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
-    const out=document.getElementById('chatOut');
-    out.innerHTML='<table><tr><th>#</th><th>你的理解</th><th>参考译文</th><th>重合度</th></tr>'+
-      dayIds(S.day).map((x,i)=>{
-        const m=(lines[i]||'').replace(/^\d+\s*[.、]\s*/,''); const sc=similarity(m,BYID[x].cn);
-        return '<tr><td class="mono">'+(i+1)+'</td><td>'+esc(m||'—')+'</td><td>'+esc(BYID[x].cn)+'</td><td class="mono '+(sc>=60?'':'')+'">'+sc+'%</td></tr>';
-      }).join('')+'</table>';
-  });
+  bind('chatBtn',()=>{S.chat=true;save();renderToday()});
 }
 function openWord(w){
   const fd=(w.fd||[]).map(g=>'<div><b>'+esc(g[0])+'</b> '+esc(g[1])+'</div>').join('');
